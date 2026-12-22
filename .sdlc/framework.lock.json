@@ -1,26 +1,27 @@
 {
-  "commit": "a75c4d2d9ccad432c6740c47c23f449eda688a01",
+  "commit": "937878bb52d2ee56cc91a1d46cd51ec5c65b3215",
   "files": {
     ".agents/skills/sdlc-cerrar/SKILL.md": "fcbccf0c17fea05eca4a505df56dbb76169c027884de821ddd6c764913eca958",
     ".agents/skills/sdlc-definir/SKILL.md": "827964ef33312e7f45d6875118845701668bbc4edb60c51bd5c0bc9554b46b38",
-    ".agents/skills/sdlc-implementar/SKILL.md": "e84c190b5a893ed0e52ff8633389443f0b9ddd272a27d2a95525fc842b81160f",
+    ".agents/skills/sdlc-implementar/SKILL.md": "c5fc874cf335145f4d8cf4bbeb03e9fbc4e5c7b81795d705637a2d981ba2f605",
     ".agents/skills/sdlc-planificar/SKILL.md": "5882b071fa14c3af00cc46cda6565b83eb3186ed9bf4ffc6480912639b9888d9",
     ".agents/skills/sdlc-publicar/SKILL.md": "8a69c2eeb9e14ec62ea3ccd530710f65b23d6fb4c77107806330c39aed20e26f",
-    ".agents/skills/sdlc-revisar/SKILL.md": "3538dc4b09bcba3097e6ca51ff9501e98451116d091b1db949c3b7c50334b3b6",
+    ".agents/skills/sdlc-revisar/SKILL.md": "6d7f2ed01dc0cc0fdc80c3390ca104a3047b5c5b4139bb9a8f126aa2d7250e0f",
     ".agents/skills/sdlc/SKILL.md": "8d81aaf8d991ded191312e5b6c907bb0be27c2f61754aa75cf4ee9b2c5a9aa0a",
     ".agents/skills/sync/SKILL.md": "e2362d6cb7688a9efd64e919aab73699ba647abbdad6db8fdfdf96fc67bb1286",
     ".codex/agents/sdlc-qa.toml": "152bd97f63648474dfdaef8d5a284e41de7f01230bbe800a2ae83503fc3a3e51",
     ".codex/agents/sdlc-revisor.toml": "0cc61a371f975c442999354f60475675593757f269de3c98c7e98b874edf4060",
     "templates/codex/hooks.json": "efb6d638dbaa95fee5115fed190e5eb79327d9071d0f00f60ca60f9b3bebd52e",
-    "tools/sdlc/framework-manifest.json": "33ababba281ad61d77edec339b529ca28fe88564cd653ca0ed00624b6956e8b8",
+    "tools/sdlc/framework-manifest.json": "8a287d3e0ceec9181b1ce4d104294caab5f5dc3e4f2e6b1078adebd53aaf5827",
     "tools/sdlc/hook.py": "62edf66e82f477d546ba434a81f68bcfba263d49e7b0a8ed86fdf7c86e4647b8",
     "tools/sdlc/publication.py": "27c907bb646cc778daa80664afef76ffda8f3aa2cc3731a7a1263e57f402b012",
     "tools/sdlc/publication_github.py": "584523d7093d98a96a504dc24e4a26ffcdeab1106dbf663842b31aa21124d08f",
     "tools/sdlc/publication_semver.py": "99095b62eb51eecc2e1c4eb8071649681fdff941d77f7889e75e9a414c154b5f",
-    "tools/sdlc/sdlc.py": "65aaaf45bab593438ccfc89a690fefe58d9982f544c457a03a96dbadad1a350e",
-    "tools/sdlc/sync.py": "6beb3568f3762c291e78893297277b82baed80f2d200ea9313637e821b9a2e40"
+    "tools/sdlc/sdlc.py": "cd97858c65d0763dfa72a9606e9288d7481a6e7f5977c4b95fbb8f95e68566bf",
+    "tools/sdlc/sync.py": "6beb3568f3762c291e78893297277b82baed80f2d200ea9313637e821b9a2e40",
+    "tools/sdlc/unittest_adapter.py": "2bf56074d55d136abdc81b1fb72275eaf947b285c4ce48553cf6fb4d8178a789"
   },
   "schema_version": 1,
   "source": "https://github.com/joseangelsosa/sdlc-framework.git",
-  "version": "v1.1.0"
+  "version": "v1.1.1"
 }
