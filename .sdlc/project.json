@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "responsibility_mode": "single",
+  "max_correction_cycles": 2,
+  "checks": [
+    {
+      "id": "unit",
+      "argv": ["python3", "-m", "unittest", "discover", "-s", "tests"],
+      "timeout_seconds": 180
+    },
+    {
+      "id": "openspec",
+      "argv": ["openspec", "validate", "--all", "--strict", "--no-interactive"],
+      "timeout_seconds": 60
+    }
+  ]
+}

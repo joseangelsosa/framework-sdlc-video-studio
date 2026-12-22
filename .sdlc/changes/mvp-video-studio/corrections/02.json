@@ -1,0 +1,7 @@
+{
+  "change": "mvp-video-studio",
+  "number": 2,
+  "reason": "La síntesis en segundo plano puede reemplazar un audio importado mientras se ejecuta; validar también la carpeta y la velocidad de entrada",
+  "candidate": "212263b3f6350a1dddd3e819ec18f72ef49310475de55e05a5ce51680a275e7e",
+  "date": "2026-12-22T12:04:31.610584+00:00"
+}

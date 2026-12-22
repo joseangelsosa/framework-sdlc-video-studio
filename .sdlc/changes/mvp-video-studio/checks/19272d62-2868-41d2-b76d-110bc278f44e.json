@@ -1,0 +1,19 @@
+{
+  "change": "mvp-video-studio",
+  "check": "unit",
+  "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests"
+  ],
+  "date": "2026-12-22T12:04:09.339841+00:00",
+  "duration_seconds": 0.079,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "212263b3f6350a1dddd3e819ec18f72ef49310475de55e05a5ce51680a275e7e",
+  "candidate_after": "212263b3f6350a1dddd3e819ec18f72ef49310475de55e05a5ce51680a275e7e",
+  "local_log": ".sdlc/local/19272d62-2868-41d2-b76d-110bc278f44e.log"
+}

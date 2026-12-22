@@ -1,0 +1,18 @@
+{
+  "change": "mvp-video-studio",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "mvp-video-studio",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-22T12:13:00.337842+00:00",
+  "duration_seconds": 0.139,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "bae3c9d1fd8532d0cd167c53273a1fdfad8a6d631e87d60d2918c384887dfd91",
+  "candidate_after": "bae3c9d1fd8532d0cd167c53273a1fdfad8a6d631e87d60d2918c384887dfd91",
+  "local_log": ".sdlc/local/54d94362-dc40-4c41-b967-9271b7e17073.log"
+}

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "video-studio"
+version = "0.1.0"
+description = "Montaje local de vídeo por escenas"
+requires-python = ">=3.11"
+dependencies = ["nicegui>=3,<4"]
+
+[project.scripts]
+video-studio = "video_studio.ui:main"
+
+[tool.setuptools.packages.find]
+include = ["video_studio*"]

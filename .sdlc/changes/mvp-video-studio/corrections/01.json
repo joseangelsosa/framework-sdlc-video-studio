@@ -1,0 +1,7 @@
+{
+  "change": "mvp-video-studio",
+  "number": 1,
+  "reason": "La prueba de montaje compara rutas temporales sin resolver en macOS",
+  "candidate": "f56a60e5a7e2a564d05ee727b527f4820044a6260dafd43a82348a9bcb2f3a77",
+  "date": "2026-12-22T12:02:36.846094+00:00"
+}

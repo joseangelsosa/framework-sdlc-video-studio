@@ -1,0 +1,52 @@
+"""Proceso ejecutado con el Python del entorno existente de Kokoro."""
+from contextlib import redirect_stdout
+from importlib.metadata import version
+import json
+import os
+from pathlib import Path
+import sys
+import time
+
+
+def main():
+    request = json.load(sys.stdin)
+    with redirect_stdout(sys.stderr):
+        import numpy as np
+        import soundfile as sf
+        from kokoro import KPipeline
+
+        started = time.perf_counter()
+        pipeline = KPipeline(lang_code={"es": "e", "en-US": "a", "en-GB": "b"}[request["language"]],
+                             repo_id="hexgrad/Kokoro-82M")
+        load_seconds = time.perf_counter() - started
+        started = time.perf_counter()
+        pieces = []
+        for segment in request["segments"]:
+            generated = [np.asarray(audio, dtype=np.float32)
+                         for _, _, audio in pipeline(segment, voice=request["voice"],
+                                                      speed=request["speed"])]
+            if not generated:
+                raise ValueError("Un segmento no produjo audio")
+            pieces.extend(generated)
+        audio = np.concatenate(pieces)
+        if not audio.size or not np.isfinite(audio).all():
+            raise ValueError("Audio vacío o con valores no finitos")
+        sf.write(request["output"], audio, 24000, subtype="PCM_16")
+        synthesis_seconds = time.perf_counter() - started
+        ref = Path(os.environ["HF_HOME"]) / "hub/models--hexgrad--Kokoro-82M/refs/main"
+        revision = ref.read_text().strip() if ref.is_file() else None
+        try:
+            backend = str(next(pipeline.model.parameters()).device)
+        except (AttributeError, StopIteration):
+            backend = "desconocido"
+        metadata = {"model": "hexgrad/Kokoro-82M",
+                    "model_revision": revision,
+                    "versions": {name: version(name) for name in ("kokoro", "torch", "soundfile")},
+                    "load_seconds": load_seconds, "synthesis_seconds": synthesis_seconds,
+                    "rtf": synthesis_seconds / (audio.size / 24000),
+                    "backend_observed": backend}
+    print(json.dumps(metadata))
+
+
+if __name__ == "__main__":
+    main()

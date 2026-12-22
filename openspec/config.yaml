@@ -1,0 +1,4 @@
+schema: spec-driven
+context: |
+  Video Studio. Proyecto piloto independiente para montaje determinista de vídeo.
+  Los contenidos se generan externamente y se importan mediante contratos de la aplicación.
