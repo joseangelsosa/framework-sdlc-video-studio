@@ -1,0 +1,19 @@
+{
+  "change": "autoplay-project-voice",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T19:49:40.631752+00:00",
+  "duration_seconds": 0.152,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "6c984aae61b1955fed3eb18d630b18b5b05515beb69ec84fa2f9dbbec53d3d11",
+  "candidate_after": "6c984aae61b1955fed3eb18d630b18b5b05515beb69ec84fa2f9dbbec53d3d11",
+  "local_log": ".sdlc/local/dcb8f17c-fd76-421c-b0d7-18658fe34e89.log",
+  "type": "generic"
+}

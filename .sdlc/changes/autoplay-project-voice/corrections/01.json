@@ -1,0 +1,7 @@
+{
+  "change": "autoplay-project-voice",
+  "number": 1,
+  "reason": "Corrección tras prueba humana: evitar sintetizar bloques o pistas de voz eliminados del montaje",
+  "candidate": "811848e99fd093deb735c689fede17e68a3e2b8d48327bda72e9a5a1b16f579a",
+  "date": "2026-12-23T19:58:23.909468+00:00"
+}

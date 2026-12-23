@@ -4,7 +4,7 @@ import json
 from math import ceil
 from pathlib import Path
 
-from video_studio.timeline import FPS
+from video_studio.timeline import FPS, editor_clips
 
 STYLE_AND_SCRIPT = """
 <style>
@@ -65,9 +65,11 @@ body.body--light {background:#dbe3ee}
  overflow:hidden; box-sizing:border-box; touch-action:none}
 .vs-clip.audio {background:#166534; border-color:#4ade80}
 .vs-clip.music {background:#6b21a8; border-color:#c084fc}
-.vs-caption {position:absolute; top:8px; height:40px; border:1px solid #fbbf24; border-radius:4px;
- background:#854d0e; color:white; overflow:hidden; padding:4px; white-space:nowrap; text-overflow:ellipsis}
-.vs-caption.off {opacity:.45}
+.vs-clip.subtitle {background:#713f1255; border-color:#d97706}
+.vs-clip.subtitle.off, .vs-clip.music.off {opacity:.5}
+.vs-caption {position:absolute; top:0; bottom:0; border-right:1px solid #fbbf24; border-radius:3px;
+ background:#854d0e; color:white; overflow:hidden; padding:4px; white-space:nowrap; text-overflow:ellipsis;
+ box-sizing:border-box}
 .vs-thumbnail {position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
  object-position:left center; pointer-events:none}
 .vs-clip.has-thumbnail .vs-label {position:absolute; bottom:0; left:0; right:0; background:#0f172aaa;
@@ -101,6 +103,8 @@ body.body--light {background:#dbe3ee}
 .vs-block-link svg {width:14px; height:14px}
 .vs-boundary {position:absolute; top:28px; height:116px; width:2px; background:#fbbf24;
  pointer-events:none; z-index:3}
+.vs-snap-guide {position:absolute; top:0; bottom:0; width:2px; background:#22d3ee;
+ box-shadow:0 0 5px #22d3ee; pointer-events:none; z-index:7; display:none}
 .vs-clip.selected {outline:2px solid #fbbf24; z-index:2}
 .vs-handle {width:9px; flex:none; height:100%; cursor:ew-resize; background:#ffffff30}
 .vs-label {overflow:hidden; white-space:nowrap; text-overflow:ellipsis; flex:1; padding:0 4px; pointer-events:none}
@@ -158,12 +162,9 @@ body.body--light {background:#dbe3ee}
      el.style.left=c.start*scale+'px';
      el.style.width=(c.end-c.start)*scale+'px';
      const wave=el.querySelector('.vs-wave');
-     const resizing=gesture && ['left','right'].includes(gesture.mode);
-     const edge=gesture?.mode==='left' ? 'start' : 'end';
-     const linked=resizing && gesture.el?.dataset.link && gesture.el.dataset.link===el.dataset.link &&
-       gesture.el.dataset[edge]===el.dataset[edge];
-     const active=resizing && (gesture.el===el || linked);
-     const offset=Math.max(0,+el.dataset.offset + (active && gesture.mode==='left' ? c.start-(+el.dataset.start) : 0));
+     const offset=c.offset || 0;
+     const active=gesture && ['left','right'].includes(gesture.mode) &&
+       (c.end-c.start!==(Number(el.dataset.end)-Number(el.dataset.start)) || offset!==+el.dataset.offset);
      if (wave) {
        wave.setAttribute('viewBox', offset+' 0 '+Math.max(1,c.end-c.start)+' 32');
        const guide=canvas.querySelector('.vs-audio-limit[data-id="'+CSS.escape(c.id)+'"]');
@@ -172,21 +173,28 @@ body.body--light {background:#dbe3ee}
          guide.style.display=active ? 'block' : 'none';
        }
      }
+     for (const cue of el.querySelectorAll('.vs-caption')) {
+       const start=Math.max(+cue.dataset.start,offset);
+       const end=Math.min(+cue.dataset.end,offset+c.end-c.start);
+       cue.style.display=end>start ? 'block' : 'none';
+       cue.style.left=(start-offset)*scale+'px';
+       cue.style.width=Math.max(0,end-start)*scale+'px';
+     }
    }
    for (const el of canvas.querySelectorAll('.vs-link')) {
-     const c=positions.find(c=>c.scene===el.dataset.scene && c.kind==='image');
+     const c=byId.get(el.dataset.clip);
      if (c) el.style.left=c.start*scale+3+'px';
    }
    for (const el of canvas.querySelectorAll('.vs-block-link, .vs-boundary')) {
-     const starts=positions.filter(c=>c.scene===el.dataset.right && c.kind!=='music').map(c=>c.start);
+     const starts=positions.filter(c=>c.scene===el.dataset.right && ['image','audio'].includes(c.kind)).map(c=>c.start);
      if (starts.length) el.style.left=126+Math.min(...starts)*scale-(el.matches('.vs-block-link') ? 10 : 1)+'px';
    }
  }
  const clips = canvas => [...canvas.querySelectorAll('.vs-clip')];
  const selected = canvas => clips(canvas).filter(el => el.classList.contains('selected'));
  const withLinks = (canvas, elements) => {
-   const links = new Set(elements.map(el => el.dataset.link).filter(Boolean));
-   return clips(canvas).filter(el => elements.includes(el) || (el.dataset.link && links.has(el.dataset.link)));
+   const ids=window.videoStudioRipple.linkedIds(layout(canvas),elements.map(el=>el.dataset.id),false);
+   return clips(canvas).filter(el=>ids.has(el.dataset.id));
  };
  const select = (canvas, elements, primary) => {
    const ids = new Set(elements.map(el => el.dataset.id));
@@ -279,10 +287,13 @@ body.body--light {background:#dbe3ee}
    }
    if (g.mode === 'empty') return;
    const requested = Math.round((p.x-g.x)*30 / +canvas.dataset.scale);
-   const plan=window.videoStudioRipple.plan(layout(canvas),g.mode,g.items.map(i=>i.el.dataset.id),
-     g.items[0].el.dataset.id,requested);
+   const plan=window.videoStudioRipple.magneticPlan(layout(canvas),g.mode,g.items.map(i=>i.el.dataset.id),
+     g.items[0].el.dataset.id,requested,+canvas.dataset.scale);
    g.delta=plan.delta;
    draw(canvas,plan.clips);
+   const guide=canvas.querySelector('.vs-snap-guide');
+   guide.style.display=plan.snap===null ? 'none' : 'block';
+   if (plan.snap!==null) guide.style.left=(126+plan.snap * +canvas.dataset.scale/30)+'px';
  });
  document.addEventListener('pointerdown', e => {
    const canvas = e.target.closest('.vs-canvas');
@@ -304,7 +315,7 @@ body.body--light {background:#dbe3ee}
      }
      items = (mode === 'move' ? withLinks(canvas, selected(canvas)) : [el]).map(item => ({
        el:item, start:+item.dataset.start, end:+item.dataset.end, offset:+item.dataset.offset,
-       audio:item.classList.contains('audio') || item.classList.contains('music')
+       audio:['audio','subtitle','music'].some(kind=>item.classList.contains(kind))
      }));
    } else {
      mode = e.shiftKey && !e.target.closest('.vs-ruler') ? 'box' : 'empty';
@@ -318,6 +329,7 @@ body.body--light {background:#dbe3ee}
    if (!gesture || gesture.pointer !== e.pointerId) return;
    const g = gesture; gesture = null;
    g.canvas.querySelector('.vs-marquee').style.display = 'none';
+   g.canvas.querySelector('.vs-snap-guide').style.display = 'none';
    for (const guide of g.canvas.querySelectorAll('.vs-audio-limit')) guide.style.display='none';
    if (cancel) {
      draw(g.canvas,layout(g.canvas).clips);
@@ -370,7 +382,8 @@ body.body--light {background:#dbe3ee}
    const link = e.target.closest('.vs-link');
    if (link) {
      e.preventDefault();
-     emitEvent('vs_link', {scene:link.dataset.scene});
+     if (link.dataset.pair==='subtitle') emitEvent('vs_subtitle_link',{id:link.dataset.clip});
+     else emitEvent('vs_link', {scene:link.dataset.scene});
    }
  });
  document.addEventListener('keydown', e => {
@@ -412,8 +425,9 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
     from video_studio.ripple import block_spans, neighboring_blocks
     from video_studio.project import asset_path
     from video_studio.waveform import waveform, svg_wave
+    from video_studio.subtitles import scene_cues
     import hashlib
-    clips = project.clips or []
+    clips = editor_clips(project)
     seconds = max(10, ceil(max((c.end for c in clips), default=0) / FPS) + 2,
                   ceil(project.playhead_frame / FPS) + 2)
     width = seconds * scale
@@ -422,10 +436,15 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
     statuses = {scene.id: "Generando" if scene.id == generating else
                 narration_status(scene, project.narration_defaults, project.pronunciations) for scene in project.scenes}
     audio_ids = {scene.id for scene in project.scenes if scene.audio}
+    subtitle_ids = {scene.id for scene in project.scenes if scene.audio and scene.script.strip()}
     scenes = {scene.id: scene for scene in project.scenes}
     layout = {
         "clips": [{"id": c.id, "scene": c.scene_id, "kind": c.kind, "start": c.start, "end": c.end,
-                   "vertical": c.kind in ("image", "audio") and scenes[c.scene_id].linked} for c in clips],
+                   "offset": c.offset, "visible": ((c.kind != "audio" or c.scene_id in audio_ids) and
+                                                    (c.kind != "subtitle" or c.scene_id in subtitle_ids)),
+                   "vertical": c.kind in ("image", "audio") and scenes[c.scene_id].linked,
+                   "voice": c.id.removeprefix("subtitle:") if c.kind == "subtitle" else None,
+                   "subtitleLinked": c.subtitle_linked} for c in clips],
         "links": project.block_links,
     }
     layout_json = escape(json.dumps(layout, separators=(",", ":")), quote=True)
@@ -438,18 +457,20 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
     tick = max(1, ceil(55 / scale))
     out.extend(f'<span class="vs-tick" style="left:{s * scale}px">{s}s</span>' for s in range(0, seconds, tick))
     out.append('</div>')
-    for kind, name in (("image", "Imagen"), ("audio", "Voz"), ("subtitles", "Subtítulos"), ("music", "Música")):
+    for kind, name in (("image", "Imagen"), ("audio", "Voz"), ("subtitle", "Subtítulos"), ("music", "Música")):
         actions = []
         if kind == "image":
             actions = [("image_upload", "add_photo_alternate", "Añadir imagen en el cursor")]
         elif kind == "audio":
             actions = [("voice_volume", "volume_up", "Volumen de voz")]
-        elif kind == "subtitles":
+        elif kind == "subtitle":
             toggle = ("subtitles_toggle", "visibility" if project.subtitles_enabled else "visibility_off",
                       "Desactivar subtítulos" if project.subtitles_enabled else "Activar subtítulos")
             actions = [toggle, ("subtitles", "tune", "Editar subtítulos y estilo")]
         elif kind == "music":
-            actions = [("music_volume", "volume_up", "Volumen de música"),
+            toggle = ("music_toggle", "visibility" if project.music_enabled else "visibility_off",
+                      "Desactivar música" if project.music_enabled else "Activar música")
+            actions = [toggle, ("music_volume", "volume_up", "Volumen de música"),
                        ("music", "library_music", "Añadir música")]
         if not controls:
             actions = []
@@ -459,28 +480,35 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
             for action, icon, label in actions)
         out.append(f'<div class="vs-track-row"><div class="vs-name"><span>{name}</span>{buttons}</div>'
                    f'<div class="vs-track" data-kind="{kind}" style="width:{width}px">')
-        if kind == "subtitles":
-            from video_studio.subtitles import timeline_cues
-            css = "" if project.subtitles_enabled else " off"
-            for cue in timeline_cues(project, include_disabled=True):
-                text = escape(cue.text, quote=True)
-                out.append(f'<div class="vs-caption{css}" title="{text}" style="left:{cue.start * scale / FPS}px;'
-                           f'width:{(cue.end - cue.start) * scale / FPS}px">{text}</div>')
-            out.append('</div></div>')
-            continue
         for clip in clips:
-            if clip.kind != kind or (kind == "audio" and clip.scene_id not in audio_ids):
+            if (clip.kind != kind or (kind == "audio" and clip.scene_id not in audio_ids)
+                    or (kind == "subtitle" and clip.scene_id not in subtitle_ids)):
                 continue
             css = " selected" if clip.id in selected_ids else ""
             if kind == "music":
                 label = escape(project.music.get("title", "Música de fondo"), quote=True)
+                if not project.music_enabled:
+                    css += " off"
+            elif kind == "subtitle":
+                label = escape(f"Subtítulos · Bloque {numbers[clip.scene_id]}", quote=True)
+                if not project.subtitles_enabled:
+                    css += " off"
             else:
                 label = (escape(f"Cortinilla · Bloque {numbers[clip.scene_id]}", quote=True)
                          if scenes[clip.scene_id].visual_only else
                          escape(f"Bloque {numbers[clip.scene_id]} · {statuses[clip.scene_id]} · {labels.get(clip.scene_id, '')}", quote=True))
-            link = clip.scene_id if kind != "music" and scenes[clip.scene_id].linked else ""
             wave = ""
             thumbnail = ""
+            captions = ""
+            if kind == "subtitle" and statuses[clip.scene_id] == "Lista":
+                for cue in scene_cues(scenes[clip.scene_id], project.clips or []):
+                    start = max(cue.start, clip.offset)
+                    end = min(cue.end, clip.offset + clip.end - clip.start)
+                    text = escape(cue.text, quote=True)
+                    captions += (f'<span class="vs-caption" data-start="{cue.start}" data-end="{cue.end}" title="{text}" '
+                                 f'style="display:{"block" if end > start else "none"};'
+                                 f'left:{(start - clip.offset) * scale / FPS}px;'
+                                 f'width:{max(0, end - start) * scale / FPS}px">{text}</span>')
             if root and image_url and kind == "image" and scenes[clip.scene_id].image:
                 try:
                     path = asset_path(root, scenes[clip.scene_id].image)
@@ -502,23 +530,31 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
             if thumbnail:
                 css += " has-thumbnail"
             out.append(f'<div class="vs-clip {kind}{css}" data-id="{escape(clip.id, quote=True)}" '
-                       f'data-link="{escape(link, quote=True)}" '
                        f'data-start="{clip.start}" data-end="{clip.end}" data-offset="{clip.offset}" '
                        f'title="{label}" style="left:{clip.start * scale / FPS}px;'
                        f'width:{(clip.end - clip.start) * scale / FPS}px">'
-                       f'{wave}{thumbnail}<span class="vs-handle" data-edge="left"></span><span class="vs-label">{label}</span>'
+                       f'{wave}{thumbnail}{captions}<span class="vs-handle" data-edge="left"></span>'
+                       f'<span class="vs-label">{"" if captions else label}</span>'
                        '<span class="vs-handle" data-edge="right"></span></div>')
             if data:
                 limit = clip.start + max(0, data[0] - clip.offset)
                 text = "Fin del audio" if kind == "audio" else "Fin del audio original"
                 out.append(f'<div class="vs-audio-limit" data-id="{escape(clip.id, quote=True)}" '
                            f'style="left:{limit * scale / FPS}px"><span>{text}</span></div>')
+            pair = None
             if kind == "image" and any(c.scene_id == clip.scene_id and c.kind == "audio" for c in clips):
+                pair = "image"
                 linked = scenes[clip.scene_id].linked
                 title = "Romper enlace con la voz" if linked else "Enlazar imagen y voz"
+            elif kind == "audio" and clip.scene_id in subtitle_ids and any(c.id == "subtitle:" + clip.id for c in clips):
+                pair = "subtitle"
+                linked = clip.subtitle_linked
+                title = "Romper enlace con los subtítulos" if linked else "Enlazar voz y subtítulos"
+            if pair:
                 icon = ('<path d="M10 6l2-2a3 3 0 0 1 4 4l-2 2M8 10l-2 2a3 3 0 0 0 4 4l2-2M7 13l6-6"/>'
                         + ('' if linked else '<path d="M3 3l14 14"/>'))
                 out.append(f'<button type="button" class="vs-link{"" if linked else " off"}" '
+                           f'data-pair="{pair}" data-clip="{escape(clip.id, quote=True)}" '
                            f'data-scene="{escape(clip.scene_id, quote=True)}" title="{title}" aria-label="{title}" '
                            f'style="left:{clip.start * scale / FPS + 3}px">'
                            f'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" '
@@ -544,7 +580,7 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
         for frame, label, css in ((start, "Inicio", "start"), (end, "Fin", "end")):
             out.append(f'<div class="vs-range-mark {css}" style="left:{126 + frame * scale / FPS}px">'
                        f'<span>{label}</span></div>')
-    out.append(f'<div class="vs-hover"></div><div class="vs-playhead" '
+    out.append(f'<div class="vs-hover"></div><div class="vs-snap-guide"></div><div class="vs-playhead" '
                f'style="left:{126 + project.playhead_frame * scale / FPS}px"></div>'
                '<div class="vs-marquee"></div></div></div>')
     return "".join(out)

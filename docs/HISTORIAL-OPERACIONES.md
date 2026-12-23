@@ -12,6 +12,8 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | delete | delete | Eliminar · {target} |
 | link_pair | link | Enlace de voz · {target} |
 | unlink_pair | link_off | Separar voz · {target} |
+| link_subtitle | link | Enlazar subtítulos · {target} |
+| unlink_subtitle | link_off | Separar subtítulos · {target} |
 | link_blocks | link | Enlace · {target} |
 | unlink_blocks | link_off | Separar · {target} |
 | script | edit | Guion · {target} |
@@ -19,7 +21,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | audio | graphic_eq | Voz · {target} |
 | narration | mic | Narración · {target} |
 | scene_voice | record_voice_over | Voz · {target} |
-| project_voice | record_voice_over | Voz del proyecto |
+| project_voice | record_voice_over | Voz del proyecto · regenerar narraciones presentes |
 | pronunciations | record_voice_over | Pronunciación del proyecto |
 | music | music_note | Música · {target} |
 | voice_volume | volume_up | Volumen de voz · {target} |
@@ -30,6 +32,8 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | video_auto | movie | Intervalo del vídeo |
 | video_colors | gradient | Colores de fundido del vídeo |
 | subtitles | subtitles | Subtítulos · estilo o visibilidad |
+| subtitles_toggle | visibility | Subtítulos · {target} |
+| music_toggle | visibility | Música · {target} |
 
 ## Operaciones de archivo
 
@@ -37,3 +41,10 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 |---|---|---|
 | open_project | folder_open | Abrir proyecto |
 | save_project | save | Guardar proyecto |
+
+## Operaciones de generación
+
+| Operación | Icono | Texto |
+|---|---|---|
+| preview | play_arrow | Generar y reproducir vista previa |
+| cancel_render | stop_circle | Cancelar generación de vídeo |

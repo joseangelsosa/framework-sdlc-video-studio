@@ -38,7 +38,7 @@ class ProjectFilesTests(unittest.TestCase):
             Clip("music", "", "music", 0, 100, 3, False)],
             narration_defaults={"language": "es", "voice": "em_alex", "speed": 1.0},
             music={"file": "assets/music/track.mp3", "title": "Pista", "source": "local"},
-            voice_volume=.7, music_volume=.15, playhead_frame=22, video_start=4, video_end=99,
+            voice_volume=.7, music_volume=.15, music_enabled=False, playhead_frame=22, video_start=4, video_end=99,
             video_auto=False, start_color="white", end_color="black", subtitles_enabled=True,
             subtitle_size=6, subtitle_color="black", subtitle_opacity=.5, pronunciations={"API": "api"})
         self.view = editor_state(self.project, "A", ["image", "voice"], 140, "480p")

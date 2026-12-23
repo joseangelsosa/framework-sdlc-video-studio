@@ -1,5 +1,5 @@
 """Tiempos de la línea de tiempo expresados en fotogramas a 30 fps."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 from uuid import uuid4
 
@@ -16,6 +16,30 @@ class Clip:
     end: int
     offset: int = 0
     automatic: bool = True
+    subtitle_linked: bool = True
+    subtitle_shift: int = 0
+    subtitle_removed: bool = False
+
+
+def subtitle_clips(project):
+    """Grupos editables derivados de la voz, con su mismo recorte de origen."""
+    return [replace(voice, id="subtitle:" + voice.id, kind="subtitle",
+                    start=voice.start + voice.subtitle_shift, end=voice.end + voice.subtitle_shift)
+            for voice in project.clips or [] if voice.kind == "audio" and not voice.subtitle_removed]
+
+
+def editor_clips(project):
+    return [*(project.clips or []), *subtitle_clips(project)]
+
+
+def live_scene_ids(project, kind=None):
+    """Identificadores de bloques con elementos presentes en el montaje."""
+    if project.clips is None:
+        # Los proyectos antiguos aún no tienen clips inicializados.
+        return {scene.id for scene in project.scenes
+                if kind != "audio" or not scene.visual_only}
+    return {clip.scene_id for clip in editor_clips(project)
+            if clip.scene_id and (kind is None or clip.kind == kind)}
 
 
 def frames(seconds):
@@ -33,15 +57,20 @@ def validate_clips(project):
     tracks = {"image": [], "audio": [], "music": []}
     for clip in project.clips:
         valid_owner = (clip.scene_id == "" and bool(project.music.get("file") or project.music.get("pending") is True)) if clip.kind == "music" else clip.scene_id in scenes
-        if (not clip.id or clip.id in ids or not valid_owner or clip.kind not in tracks
+        if (not isinstance(clip.id, str) or not clip.id or clip.id in ids or not valid_owner or clip.kind not in tracks
                 or (clip.scene_id in visual_only and clip.kind != "image")
-                or any(type(value) is not int for value in (clip.start, clip.end, clip.offset))
+                or any(type(value) is not int for value in (clip.start, clip.end, clip.offset, clip.subtitle_shift))
+                or type(clip.subtitle_linked) is not bool or type(clip.subtitle_removed) is not bool
                 or clip.start < 0 or clip.end <= clip.start or clip.offset < 0):
             raise ValueError("Elemento temporal inválido")
         ids.add(clip.id)
         tracks[clip.kind].append(clip)
     if len(tracks["music"]) > 1:
         raise ValueError("Solo se admite una pista de música de fondo")
+    tracks["subtitle"] = subtitle_clips(project)
+    for clip in tracks["subtitle"]:
+        if clip.start < 0 or clip.id in ids:
+            raise ValueError("Posición de subtítulos inválida")
     for track in tracks.values():
         ordered = sorted(track, key=lambda clip: clip.start)
         if any(left.end > right.start for left, right in zip(ordered, ordered[1:])):
@@ -52,7 +81,7 @@ def append_scene(project, scene, duration=DEFAULT_FRAMES):
     from video_studio.ripple import neighboring_blocks
     if project.clips is None:
         project.clips = []
-    start = max((clip.end for clip in project.clips if clip.kind != "music"), default=0)
+    start = max((clip.end for clip in editor_clips(project) if clip.kind != "music"), default=0)
     if scene.visual_only:
         project.clips.append(Clip(uuid4().hex, scene.id, "image", start, start + duration))
         sync_music_extent(project)
@@ -79,13 +108,11 @@ def sync_music_extent(project):
 
 
 def linked_clip_ids(project, clip_ids):
-    """Añade los compañeros de imagen y voz cuando su enlace está activo."""
-    ids = set(clip_ids)
-    linked = {scene.id for scene in project.scenes if scene.linked}
-    scenes = {c.scene_id for c in project.clips or [] if c.id in ids and c.kind in ("image", "audio")}
-    ids.update(c.id for c in project.clips or []
-               if c.scene_id in scenes & linked and c.kind in ("image", "audio"))
-    return ids
+    """Añade los compañeros conectados entre las pistas del mismo bloque."""
+    from video_studio.ripple import groups_for
+    groups = groups_for(project, include_block_links=False)
+    selected = {groups[key] for key in clip_ids if key in groups}
+    return {key for key, group in groups.items() if group in selected} | set(clip_ids)
 
 
 def initialize(project, directory, ffprobe="ffprobe"):
@@ -122,8 +149,12 @@ def delete_clips(project, clip_ids):
     ids = set(clip_ids)
     if not ids or not project.clips:
         return False
+    removed_subtitles = {clip.id.removeprefix("subtitle:") for clip in subtitle_clips(project) if clip.id in ids}
+    for clip in project.clips:
+        if clip.id in removed_subtitles:
+            clip.subtitle_removed = True
     remaining = [clip for clip in project.clips if clip.id not in ids]
-    if len(remaining) == len(project.clips):
+    if len(remaining) == len(project.clips) and not removed_subtitles:
         return False
     removed_music = any(c.kind == "music" and c.id in ids for c in project.clips)
     project.clips = remaining
@@ -138,13 +169,24 @@ def delete_clips(project, clip_ids):
 
 def resize_automatic(project, scene_id, duration):
     """Reorganiza las escenas iniciales solo si ninguna fue editada manualmente."""
-    if project.clips is None or any(not clip.automatic for clip in project.clips if clip.kind != "music"):
+    if project.clips is None or any(not clip.automatic or (clip.kind == "audio" and clip.subtitle_shift)
+                                    for clip in project.clips if clip.kind != "music"):
+        return False
+    # Un borrado parcial o completo también es una edición del montaje.
+    for scene in project.scenes:
+        kinds = {clip.kind for clip in project.clips if clip.scene_id == scene.id}
+        if not ({"image"} if scene.visual_only else {"image", "audio"}) <= kinds:
+            return False
+    live = live_scene_ids(project)
+    if scene_id not in live:
         return False
     lengths = {scene.id: max((c.end - c.start for c in project.clips if c.scene_id == scene.id and c.kind != "music"),
-                             default=DEFAULT_FRAMES) for scene in project.scenes}
+                             default=DEFAULT_FRAMES) for scene in project.scenes if scene.id in live}
     lengths[scene_id] = duration
     start = 0
     for scene in project.scenes:
+        if scene.id not in live:
+            continue
         for clip in project.clips:
             if clip.scene_id == scene.id:
                 clip.start, clip.end, clip.offset = start, start + lengths[scene.id], 0

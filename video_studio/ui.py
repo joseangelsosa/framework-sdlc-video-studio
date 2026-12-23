@@ -21,18 +21,18 @@ from video_studio.help_center import create_help_center
 from video_studio.edit_history import EditHistory
 from video_studio.editor_controls import set_track_volume, zoom_scale
 from video_studio.image_track import MAX_IMAGE, add_curtain
-from video_studio.operation_catalog import Description, FILE_OPERATIONS, describe
-from video_studio.operation_progress import reserve_export
+from video_studio.operation_catalog import Description, FILE_OPERATIONS, RENDER_OPERATIONS, describe
+from video_studio.operation_progress import RenderCancellation, RenderCancelled, reserve_export
 from video_studio.pronunciation import from_rows, spoken_text
-from video_studio.ripple import toggle_link, validate_links
+from video_studio.ripple import toggle_link, toggle_subtitle_link, validate_links
 from video_studio.package_import import MAX_ZIP, create_from_package
 from video_studio.project import Project, asset_path, store_asset
 from video_studio.project_files import (SessionWorkspace, copy_legacy, default_project_directory, editor_state, project_filename,
                                         read_archive, snapshot, write_archive)
 from video_studio.render import RESOLUTIONS, audio_duration, render_timeline, validate_media
-from video_studio.subtitles import Cue, scene_cues, source_duration, estimate_cues, validate_cues
+from video_studio.subtitles import Cue, scene_cues, source_duration, estimate_cues, retime_cues, validate_cues
 from video_studio.subtitle_image import render_subtitle
-from video_studio.timeline import (FPS, append_scene, delete_clips, edit_clip, frames, move_clips,
+from video_studio.timeline import (FPS, append_scene, delete_clips, edit_clip, editor_clips, frames, move_clips,
                                    resize_automatic, sync_music_extent)
 from video_studio.timeline_view import STYLE_AND_SCRIPT, timeline_html
 from video_studio.video_range import set_automatic, set_boundary
@@ -53,18 +53,23 @@ def fingerprint(project):
 def build_editor():
     client = ui.context.client
 
-    operation = {"active": False}
+    operation = {"active": False, "cancellation": None}
 
-    def begin_operation(message, measurable=False):
+    def begin_operation(message, measurable=False, cancellation=None):
         operation["active"] = True
+        operation["cancellation"] = cancellation
         operation_message.text = message
         operation_bar.value = 0
         operation_bar.props(remove="indeterminate")
         if not measurable:
             operation_bar.props("indeterminate")
         operation_bar.set_visibility(True)
+        cancel_button.set_enabled(cancellation is not None)
+        cancel_button.set_visibility(cancellation is not None)
 
     def advance_operation(value, message):
+        if operation["cancellation"] is not None and operation["cancellation"].cancelled:
+            return
         operation_message.text = message
         operation_bar.props(remove="indeterminate")
         operation_bar.value = max(0, min(1, value))
@@ -72,8 +77,17 @@ def build_editor():
 
     def finish_operation(message):
         operation["active"] = False
+        operation["cancellation"] = None
         operation_message.text = message
         operation_bar.set_visibility(False)
+        cancel_button.set_visibility(False)
+
+    def cancel_render():
+        cancellation = operation["cancellation"]
+        if cancellation is not None and cancellation.request():
+            cancel_button.set_enabled(False)
+            operation_message.text = "Cancelando generación de vídeo…"
+            operation_bar.props("indeterminate")
 
     def notify(message, **kwargs):
         with client:
@@ -85,10 +99,13 @@ def build_editor():
              "preview": None, "scale": 70, "generating": None, "track_token": ""}
     history = EditHistory()
     workspace = SessionWorkspace()
-    state.update(saved_hash=None, save_path=None, closing=False, resolution="720p")
+    state.update(saved_hash=None, save_path=None, closing=False, resolution="720p", autoplay_preview=False)
 
     async def close_session():
         state["closing"] = True
+        cancellation = operation["cancellation"]
+        if cancellation is not None:
+            cancellation.request()
         while state["busy"]:
             await asyncio.sleep(0.1)
         await background.io_bound(workspace.close)
@@ -248,7 +265,7 @@ def build_editor():
     def schedule_narration(project):
         async def generate_pending():
             if state["project"] is project and not state["busy"] and not state["closing"]:
-                pending = [scene for scene in project.scenes if not scene.audio and scene.script.strip()]
+                pending = [scene for scene in narration.live_narration_scenes(project) if not scene.audio]
                 if pending:
                     await generate_scenes(pending)
         with client:
@@ -373,7 +390,7 @@ def build_editor():
         project = state["project"]
         if not project:
             return
-        available = {c.id: c for c in project.clips or []}
+        available = {c.id: c for c in editor_clips(project)}
         ids = event.args.get("ids", [])
         if not isinstance(ids, list):
             return
@@ -387,13 +404,16 @@ def build_editor():
 
     def open_event(event):
         project = state["project"]
-        clip = next((c for c in project.clips or [] if c.id == event.args.get("id")), None) if project else None
+        clip = next((c for c in editor_clips(project) if c.id == event.args.get("id")), None) if project else None
         if clip:
             if clip.kind == "music":
                 music_dialog()
                 return
             state["selected"] = clip.scene_id
             save_working()
+            if clip.kind == "subtitle":
+                subtitles_dialog()
+                return
             details.refresh()
             details_dialog.open()
 
@@ -444,6 +464,18 @@ def build_editor():
             error(exc)
         tracks.refresh()
 
+    def subtitle_link_event(event):
+        project = state["project"]
+        if not project or state["busy"]:
+            return
+        try:
+            voice_id = event.args["id"]
+            linked = toggle_subtitle_link(project, voice_id)
+            save("link_subtitle" if linked else "unlink_subtitle", clip_ids=["subtitle:" + voice_id])
+        except (ValueError, KeyError, TypeError) as exc:
+            error(exc)
+        tracks.refresh()
+
     def edit_event(event):
         if not state["project"]:
             return
@@ -460,6 +492,7 @@ def build_editor():
     ui.on("vs_mark", mark_event)
     ui.on("vs_move", move_event)
     ui.on("vs_link", link_event)
+    ui.on("vs_subtitle_link", subtitle_link_event)
     ui.on("vs_block_link", block_link_event)
     ui.on("vs_edit", edit_event)
 
@@ -559,9 +592,11 @@ def build_editor():
         if state["busy"] or not state["project"]:
             return
         project, root = state["project"], state["root"]
+        live = {id(scene) for scene in narration.live_narration_scenes(project)}
         if scenes is None:
-            scenes = [s for s in project.scenes if not s.visual_only and s.script.strip()
-                      and narration.narration_status(s, project.narration_defaults, project.pronunciations) != "Lista"]
+            scenes = [s for s in narration.live_narration_scenes(project)
+                      if narration.narration_status(s, project.narration_defaults, project.pronunciations) != "Lista"]
+        scenes = [scene for scene in scenes if id(scene) in live]
         if not scenes:
             notify("No hay narraciones pendientes")
             return
@@ -571,7 +606,9 @@ def build_editor():
         completed = 0
         try:
             for scene in scenes:
-                if scene is None:
+                if (state["project"] is not project or state["closing"] or
+                        not any(s is scene for s in narration.live_narration_scenes(project))):
+                    completed += 1
                     continue
                 advance_operation(completed / len(scenes), f"Narraciones · {completed} de {len(scenes)} bloques terminados")
                 state["generating"] = scene.id
@@ -579,6 +616,7 @@ def build_editor():
                 tracks.refresh()
                 snapshot = deepcopy(scene)
                 previous = scene.audio
+                applied = False
                 try:
                     language, voice, speed = narration.voice_config(snapshot, project.narration_defaults)
                     with tempfile.TemporaryDirectory(prefix="video-progress-") as temp:
@@ -598,18 +636,30 @@ def build_editor():
                                                       language, voice, speed, progress_path, project.pronunciations)
                         finally:
                             timer.deactivate()
-                    if (scene not in project.scenes or scene.script != snapshot.script or scene.audio != previous
-                            or scene.voice_settings != snapshot.voice_settings):
+                    if (state["project"] is not project or state["closing"] or
+                            not any(s is scene for s in narration.live_narration_scenes(project))):
+                        continue
+                    if (scene.script != snapshot.script or scene.audio != previous
+                            or scene.voice_settings != snapshot.voice_settings
+                            or scene.subtitle_cues != snapshot.subtitle_cues):
                         failures.append(f"{scene.id} cambió durante la síntesis")
                         continue
+                    cues = retime_cues(scene.subtitle_cues, source_duration(scene, project.clips or []),
+                                       source_duration(snapshot, project.clips or []))
                     scene.audio, scene.narration = snapshot.audio, snapshot.narration
-                    scene.subtitle_cues = None
+                    scene.subtitle_cues = cues
+                    applied = True
                     if not resize_automatic(project, scene.id, frames(snapshot.narration["duration_seconds"])):
                         failures.append(f"{scene.id} conserva sus tiempos editados")
                     save("narration", scene_ids=[scene.id])
                 except (OSError, ValueError, RuntimeError) as exc:
                     failures.append(f"{scene.id} {exc}")
                 finally:
+                    if not applied and snapshot.audio and snapshot.audio != previous:
+                        try:
+                            asset_path(root, snapshot.audio).unlink(missing_ok=True)
+                        except (OSError, ValueError):
+                            pass
                     completed += 1
             finish_operation("\n".join(failures) if failures else "Narraciones guardadas")
             notify("\n".join(failures) if failures else "Narraciones guardadas",
@@ -703,8 +753,10 @@ def build_editor():
         project, root = deepcopy(state["project"]), state["root"]
         stamp = fingerprint(project)
         target = None
+        cancellation = RenderCancellation()
         state["busy"] = True
-        begin_operation("Generando vista previa" if preview else "Exportando vídeo", measurable=True)
+        begin_operation("Generando vista previa" if preview else "Exportando vídeo", measurable=True,
+                        cancellation=cancellation)
         updates = SimpleQueue()
         def drain():
             latest = None
@@ -721,10 +773,11 @@ def build_editor():
             target = (root / "preview" / (uuid4().hex + ".mp4") if preview
                       else reserve_export(Path.cwd() / "workspace" / "exports", project.title))
             await background.io_bound(render_timeline, project, root, target, ffmpeg.value, ffprobe.value,
-                                      resolution, preview, lambda value, message: updates.put((value, message)))
+                                      resolution, preview, lambda value, message: updates.put((value, message)),
+                                      cancellation)
             drain()
             if preview:
-                state.update(preview=target, preview_hash=stamp)
+                state.update(preview=target, preview_hash=stamp, autoplay_preview=True)
                 player.refresh()
                 update_status()
                 finish_operation("Vista previa preparada")
@@ -733,11 +786,22 @@ def build_editor():
                 notify(f"Vídeo guardado en {target}", type="positive", timeout=10000)
                 with client:
                     ui.download(str(target))
-        except (OSError, ValueError, RuntimeError) as exc:
-            if target and not preview:
+        except RenderCancelled:
+            if target:
                 target.unlink(missing_ok=True)
-            finish_operation(f"No se pudo completar el vídeo: {exc}")
-            error(exc)
+            finish_operation("Vista previa cancelada" if preview else "Exportación cancelada")
+        except (OSError, ValueError, RuntimeError) as exc:
+            if cancellation.published:
+                finish_operation("Vista previa preparada" if preview else f"Vídeo guardado en {target}")
+                notify(f"No se pudo presentar el resultado: {exc}", type="warning")
+            else:
+                if target:
+                    target.unlink(missing_ok=True)
+                if cancellation.cancelled:
+                    finish_operation("Vista previa cancelada" if preview else "Exportación cancelada")
+                else:
+                    finish_operation(f"No se pudo completar el vídeo: {exc}")
+                    error(exc)
         finally:
             timer.deactivate()
             if operation["active"]:
@@ -767,9 +831,23 @@ def build_editor():
     def player():
         project = state["project"]
         scene = selected_scene()
+        autoplay = state.pop("autoplay_preview", False)
         with ui.element("div").classes("vs-preview"):
             if project and state["preview"] and state["preview_hash"] == fingerprint(project):
-                ui.video(state["preview"]).classes("w-full h-full")
+                video = ui.video(state["preview"], autoplay=autoplay).classes("w-full h-full")
+                if autoplay:
+                    video.on("canplay", lambda _: ui.notify("La vista previa se reproduce sin sonido por la configuración del navegador.",
+                                                            type="warning"), js_handler="""event => {
+                        const video = event.target;
+                        if (video.dataset.vsAutoStarted) return;
+                        video.dataset.vsAutoStarted = 'true';
+                        video.play().catch(error => {
+                            if (error.name === 'NotAllowedError') {
+                                video.muted = true;
+                                video.play().then(() => emit(true)).catch(() => {});
+                            }
+                        });
+                    }""")
             elif scene and scene.image:
                 ui.image(asset_path(state["root"], scene.image)).props("fit=contain").classes("w-full h-full")
             else:
@@ -1006,7 +1084,7 @@ def build_editor():
                               and clip.scene_id == selected and clip.offset < cue["end"]
                               and cue["start"] < clip.offset + clip.end - clip.start), None)
                 if voice:
-                    frame = voice.start + max(0, cue["start"] - voice.offset)
+                    frame = voice.start + voice.subtitle_shift + max(0, cue["start"] - voice.offset)
                     image_clip = next((clip for clip in project.clips or [] if clip.kind == "image"
                                        and clip.start <= frame < clip.end), None)
                     if image_clip:
@@ -1152,11 +1230,15 @@ def build_editor():
             music_dialog()
         elif action == "subtitles":
             subtitles_dialog()
-        elif action == "subtitles_toggle":
+        elif action in ("subtitles_toggle", "music_toggle"):
             project = state["project"]
             if project and not state["busy"]:
-                project.subtitles_enabled = not project.subtitles_enabled
-                save("subtitles")
+                if action == "subtitles_toggle":
+                    project.subtitles_enabled = not project.subtitles_enabled
+                    save("subtitles_toggle")
+                else:
+                    project.music_enabled = not project.music_enabled
+                    save("music_toggle")
                 tracks.refresh()
                 player.refresh()
 
@@ -1275,16 +1357,22 @@ def build_editor():
             language.on_value_change(update_voice)
             voice.set_enabled(language.value != "Automático")
             speed.set_enabled(language.value != "Automático")
-            def apply_voice():
+            async def apply_voice():
+                if state["project"] is not project or state["busy"] or state["closing"]:
+                    return
                 if language.value != "Automático" and (speed.value is None or not 0.5 <= speed.value <= 2):
                     error("Velocidad inválida")
                     return
-                project.narration_defaults = {} if language.value == "Automático" else {
+                updated = {} if language.value == "Automático" else {
                     "language": language.value, "voice": voice.value, "speed": speed.value}
+                if updated == project.narration_defaults:
+                    dialog.close()
+                    return
+                project.narration_defaults = updated
                 save("project_voice")
                 dialog.close()
                 tracks.refresh()
-                schedule_narration(project)
+                await generate_scenes(narration.project_voice_scenes(project))
             with ui.row():
                 ui.button("Guardar selección", on_click=apply_voice)
                 ui.button("Cancelar", on_click=dialog.close).props("flat")
@@ -1338,7 +1426,8 @@ def build_editor():
                 ui.label("Vista previa").classes("vs-section-title")
                 player()
                 with ui.element("div").classes("vs-output-actions"):
-                    described(ui.button("Vista previa", icon="play_arrow", on_click=lambda: make_video(True)).props("outline"),
+                    described(ui.button("Vista previa", icon=RENDER_OPERATIONS["preview"].icon,
+                                        on_click=lambda: make_video(True)).props("outline"),
                               "Generar vista previa").set_enabled(bool(project))
                     described(ui.button("Exportar", icon="file_download", on_click=export_dialog),
                               "Exportar vídeo").set_enabled(bool(project))
@@ -1379,7 +1468,11 @@ def build_editor():
         editor()
     with ui.element("div").classes("sticky bottom-0 z-10 w-full px-4 py-2 bg-slate-800 text-white").props(
             'role="status" aria-live="polite"'):
-        operation_message = ui.label("Sin operaciones pendientes").classes("whitespace-pre-wrap")
+        with ui.row().classes("w-full items-center justify-between gap-2"):
+            operation_message = ui.label("Sin operaciones pendientes").classes("whitespace-pre-wrap")
+            cancel_button = ui.button("Cancelar", icon=RENDER_OPERATIONS["cancel_render"].icon,
+                                      on_click=cancel_render).props("flat dense color=white")
+            cancel_button.set_visibility(False)
         operation_bar = ui.linear_progress(value=0, show_value=False).classes("w-full")
         operation_bar.set_visibility(False)
 

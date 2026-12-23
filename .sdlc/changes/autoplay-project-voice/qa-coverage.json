@@ -1,0 +1,144 @@
+{
+  "refinement": "8fe2062e8b148452a95b9fb0fa7d435bbacafe9827dfee55c9cc8578217ce7f9",
+  "scenarios": {
+    "guided-editor::Vista previa de imágenes::Imagen antes del vídeo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_preview_autoplays"
+        }
+      ]
+    },
+    "guided-editor::Vista previa de imágenes::Reproducción automática": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_preview_autoplays"
+        },
+        {
+          "check": "unit",
+          "id": "test_operation_catalog.OperationCatalogTests.test_render_cancel_is_documented_and_wired"
+        }
+      ]
+    },
+    "guided-editor::Vista previa de imágenes::Vista previa cancelada o refresco posterior": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_preview_autoplays"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render_ui.CancelRenderUITests.test_interactive_cancel_button_and_retry"
+        }
+      ]
+    },
+    "local-narration::Regenerar al cambiar voz general::Cambio de voz general": {
+      "decisions": [
+        "project-voice"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_regeneration.ProjectVoiceRegenerationTests.test_select_all_kokoro_and_pending_with_effective_voices"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_preview_autoplays"
+        }
+      ]
+    },
+    "local-narration::Regenerar al cambiar voz general::Selección idéntica": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_preview_autoplays"
+        }
+      ]
+    },
+    "local-narration::Regenerar al cambiar voz general::Fallo parcial y reintento": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_preview_autoplays"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_voice_regeneration.ProjectVoiceRegenerationTests.test_auto_voice_change_marks_old_synthesis_for_retry"
+        },
+        {
+          "check": "unit",
+          "id": "test_narration.NarrationTests.test_failure_preserves_previous_audio"
+        }
+      ]
+    },
+    "voice-subtitles::Actualización de frases por síntesis::Duración diferente": {
+      "decisions": [
+        "retiming"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_regeneration.ProjectVoiceRegenerationTests.test_retime_manual_text_gaps_and_equal_duration"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_preview_autoplays"
+        }
+      ]
+    },
+    "voice-subtitles::Actualización de frases por síntesis::Duración igual": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_regeneration.ProjectVoiceRegenerationTests.test_retime_manual_text_gaps_and_equal_duration"
+        }
+      ]
+    },
+    "voice-subtitles::Actualización de frases por síntesis::No se puede conservar el ajuste": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_regeneration.ProjectVoiceRegenerationTests.test_retime_manual_text_gaps_and_equal_duration"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_preview_autoplays"
+        }
+      ]
+    },
+    "local-narration::Regenerar al cambiar voz general::Bloques o voces eliminados": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_regeneration.ProjectVoiceRegenerationTests.test_deleted_blocks_and_voice_clips_are_not_live_and_undo_restores_them"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_voice_regeneration.ProjectVoiceRegenerationTests.test_pending_and_split_voice_require_a_live_clip"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_preview_autoplays"
+        }
+      ]
+    },
+    "local-narration::Regenerar al cambiar voz general::Clip eliminado durante la síntesis": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_preview_autoplays"
+        }
+      ]
+    }
+  }
+}

@@ -1,4 +1,5 @@
 """Inspección y montaje de medios mediante FFmpeg."""
+from contextlib import nullcontext
 import json
 import math
 from pathlib import Path
@@ -8,6 +9,7 @@ import tempfile
 import wave
 
 from .project import asset_path, validate
+from .operation_progress import RenderCancellation
 from .timeline import FPS as TIMELINE_FPS, frames, validate_clips
 
 FPS = 30
@@ -45,24 +47,36 @@ def image_inputs(image, previous, fade_frames, width, height):
     return inputs + ["-filter_complex_threads", "1", "-filter_complex", graph]
 
 
-def run(arguments, cwd=None):
+def run(arguments, cwd=None, cancellation=None):
+    if cancellation is not None:
+        cancellation.check()
     try:
-        result = subprocess.run(arguments, cwd=cwd, capture_output=True, text=True, check=False)
+        if cancellation is None:
+            result = subprocess.run(arguments, cwd=cwd, capture_output=True, text=True, check=False)
+            stdout, stderr, code = result.stdout, result.stderr, result.returncode
+        else:
+            with subprocess.Popen(arguments, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  text=True) as process, cancellation.track(process):
+                stdout, stderr = process.communicate()
+                code = process.returncode
     except OSError as exc:
         raise RuntimeError(f"No se pudo ejecutar {arguments[0]}: {exc}") from exc
-    if result.returncode:
-        raise RuntimeError(result.stderr.strip()[-3000:] or f"Error de {arguments[0]}")
-    return result.stdout
+    if code:
+        raise RuntimeError(stderr.strip()[-3000:] or f"Error de {arguments[0]}")
+    return stdout
 
 
-def run_encoding(arguments, cwd, seconds, progress):
+def run_encoding(arguments, cwd, seconds, progress, cancellation=None):
     """Lee el reloj de salida de FFmpeg sin bloquear su salida de errores."""
     if progress is None:
-        return run(arguments, cwd)
+        return run(arguments, cwd, cancellation)
+    if cancellation is not None:
+        cancellation.check()
     with tempfile.TemporaryFile(mode="w+t") as errors:
         try:
             with subprocess.Popen([arguments[0], "-progress", "pipe:1", "-nostats", *arguments[1:]],
-                                  cwd=cwd, stdout=subprocess.PIPE, stderr=errors, text=True) as process:
+                                  cwd=cwd, stdout=subprocess.PIPE, stderr=errors, text=True) as process, (
+                    cancellation.track(process) if cancellation is not None else nullcontext()):
                 for line in process.stdout:
                     key, _, value = line.strip().partition("=")
                     if key == "out_time_us":
@@ -79,14 +93,14 @@ def run_encoding(arguments, cwd, seconds, progress):
             raise RuntimeError(errors.read()[-3000:] or f"Error de {arguments[0]}")
 
 
-def probe(path, ffprobe="ffprobe"):
+def probe(path, ffprobe="ffprobe", cancellation=None):
     output = run([ffprobe, "-v", "error", "-show_streams", "-show_format",
-                  "-of", "json", str(path)])
+                  "-of", "json", str(path)], cancellation=cancellation)
     return json.loads(output)
 
 
-def audio_duration(path, ffprobe="ffprobe"):
-    info = probe(path, ffprobe)
+def audio_duration(path, ffprobe="ffprobe", cancellation=None):
+    info = probe(path, ffprobe, cancellation)
     streams = [s for s in info.get("streams", []) if s.get("codec_type") == "audio"]
     if not streams:
         raise ValueError("El archivo no contiene audio")
@@ -100,29 +114,35 @@ def audio_duration(path, ffprobe="ffprobe"):
     raise ValueError("No se pudo determinar la duración del audio")
 
 
-def validate_media(project, directory, ffprobe="ffprobe"):
+def validate_media(project, directory, ffprobe="ffprobe", cancellation=None):
+    if cancellation is not None:
+        cancellation.check()
     errors = validate(project, directory)
+    if cancellation is not None:
+        cancellation.check()
     if errors:
         return errors
     for index, scene in enumerate(project.scenes, 1):
+        if cancellation is not None:
+            cancellation.check()
         kinds = ({"image", "audio"} if project.clips is None else
                  {c.kind for c in project.clips if c.scene_id == scene.id})
         try:
             if "image" in kinds:
-                image = probe(asset_path(directory, scene.image), ffprobe)
+                image = probe(asset_path(directory, scene.image), ffprobe, cancellation)
                 if not any(s.get("codec_type") == "video" and s.get("width", 0) > 0
                            and s.get("height", 0) > 0 for s in image.get("streams", [])):
                     raise ValueError("Imagen incompatible")
             if "audio" in kinds:
-                audio_duration(asset_path(directory, scene.audio), ffprobe)
+                audio_duration(asset_path(directory, scene.audio), ffprobe, cancellation)
         except (ValueError, RuntimeError, OSError) as exc:
             errors.append(f"Escena {index}: {exc}")
-    if project.music:
+    if project.music_enabled and project.music:
         if project.music.get("pending"):
             errors.append("Música de fondo pendiente de descargar. Reintenta desde el selector.")
         else:
             try:
-                audio_duration(asset_path(directory, project.music["file"]), ffprobe)
+                audio_duration(asset_path(directory, project.music["file"]), ffprobe, cancellation)
             except (KeyError, ValueError, RuntimeError, OSError) as exc:
                 errors.append(f"Música de fondo: {exc}")
     return errors
@@ -176,10 +196,13 @@ def render(project, directory, destination, ffmpeg="ffmpeg", ffprobe="ffprobe"):
 
 
 def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="ffprobe",
-                    resolution="720p", preview=False, progress=None):
+                    resolution="720p", preview=False, progress=None, cancellation=None):
     """Montaje de pistas independientes desde una instantánea del proyecto."""
+    cancellation = cancellation or RenderCancellation()
+    cancellation.check()
     validate_clips(project)
-    errors = validate_media(project, directory, ffprobe)
+    errors = validate_media(project, directory, ffprobe, cancellation)
+    cancellation.check()
     if errors:
         raise ValueError("\n".join(errors))
     if resolution not in RESOLUTIONS:
@@ -194,6 +217,7 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
     from video_studio.subtitles import Cue, timeline_cues, write_sequence
     captions = [Cue(max(cue.start, start) - start, min(cue.end, end) - start, cue.text)
                 for cue in timeline_cues(project) if cue.start < end and cue.end > start]
+    cancellation.check()
     project = replace(project, clips=cropped_clips(project.clips, start, end))
     total = end - start
     target = Path(destination).resolve()
@@ -205,6 +229,7 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
         rendered_frames = 0
         def segment(scene, length, previous=None, fade=0):
             nonlocal rendered_frames
+            cancellation.check()
             name = f"part-{len(videos)}.mp4"
             args = [ffmpeg, "-v", "error", "-y"]
             if scene is None:
@@ -220,9 +245,9 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
                 start = rendered_frames
                 run_encoding(args, work, length / FPS,
                              lambda fraction: progress(0.05 + 0.60 * (start + length * fraction) / total,
-                                                       "Montando imágenes"))
+                                                       "Montando imágenes"), cancellation)
             else:
-                run(args, work)
+                run(args, work, cancellation)
             videos.append(name)
             rendered_frames += length
         previous_clip = None
@@ -245,30 +270,34 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
             def silence(frame_count):
                 samples = frame_count * (48000 // FPS)
                 while samples:
+                    cancellation.check()
                     count = min(samples, 65536)
                     output.writeframesraw(b"\0" * (count * 4))
                     samples -= count
             for clip in sorted((c for c in project.clips if c.kind == "audio"), key=lambda c: c.start):
+                cancellation.check()
                 if progress:
                     progress(0.65 + 0.08 * clip.start / total, "Preparando narraciones")
                 silence(clip.start - cursor)
                 audio = asset_path(directory, scenes[clip.scene_id].audio)
                 duration = (clip.end - clip.start) / FPS
-                if clip.offset / FPS >= audio_duration(audio, ffprobe):
+                if clip.offset / FPS >= audio_duration(audio, ffprobe, cancellation):
                     silence(clip.end - clip.start)
                     cursor = clip.end
                     continue
                 run([ffmpeg, "-v", "error", "-y", "-ss", f"{clip.offset / FPS:.9f}", "-i", str(audio),
                      "-af", f"apad,atrim=duration={duration:.9f},asetpts=PTS-STARTPTS", "-ar", "48000",
-                     "-ac", "2", "-c:a", "pcm_s16le", "part.wav"], work)
+                     "-ac", "2", "-c:a", "pcm_s16le", "part.wav"], work, cancellation)
                 with wave.open(str(work / "part.wav"), "rb") as source:
                     while data := source.readframes(65536):
+                        cancellation.check()
                         output.writeframesraw(data)
                 cursor = clip.end
             silence(total - cursor)
         args = [ffmpeg, "-v", "error", "-y", "-f", "concat", "-safe", "1", "-i", "videos.txt",
                 "-i", "audio.wav"]
-        music = next((c for c in project.clips if c.kind == "music" and c.start < total), None)
+        music = (next((c for c in project.clips if c.kind == "music" and c.start < total), None)
+                 if project.music_enabled else None)
         graph = f"[1:a]volume={project.voice_volume:.6f}[voice]"
         if music:
             args += ["-stream_loop", "-1", "-i", str(asset_path(directory, project.music["file"]))]
@@ -289,7 +318,7 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
             if progress:
                 progress(0.73, "Preparando subtítulos")
             write_sequence(captions, total, width, height, project.subtitle_size, work,
-                           project.subtitle_color, project.subtitle_opacity)
+                           project.subtitle_color, project.subtitle_opacity, cancellation)
             index = 3 if music else 2
             args += ["-f", "concat", "-safe", "0", "-i", "subtitles.txt"]
             graph += (f";[0:v]{edge_fades(project, total)}[base];"
@@ -303,6 +332,7 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
              "-b:a", "96k" if preview else "192k", "-t", f"{total / FPS:.9f}",
              "-movflags", "+faststart", "result.mp4"]
         run_encoding(final_args, work, total / FPS,
-                     (lambda fraction: progress(0.75 + 0.24 * fraction, "Codificando vídeo")) if progress else None)
-        (work / "result.mp4").replace(target)
+                     (lambda fraction: progress(0.75 + 0.24 * fraction, "Codificando vídeo")) if progress else None,
+                     cancellation)
+        cancellation.publish(work / "result.mp4", target)
     return target

@@ -1,7 +1,7 @@
 """Enlaces entre bloques y desplazamientos de la línea de tiempo."""
 from dataclasses import replace
 
-from video_studio.timeline import sync_music_extent, validate_clips
+from video_studio.timeline import editor_clips, subtitle_clips, sync_music_extent, validate_clips
 
 
 def block_spans(project):
@@ -40,9 +40,9 @@ def validate_links(project):
         seen.add((a, b))
 
 
-def groups_for(project, omit_scene=None):
+def groups_for(project, omit_scene=None, include_block_links=True):
     """Agrupa clips unidos verticalmente y bloques unidos por sus bordes."""
-    clips = project.clips or []
+    clips = editor_clips(project)
     parent = {c.id: c.id for c in clips}
 
     def find(key):
@@ -62,8 +62,11 @@ def groups_for(project, omit_scene=None):
                 union(by_scene[c.scene_id], c.id)
             else:
                 by_scene[c.scene_id] = c.id
+    for c in clips:
+        if c.kind == "subtitle" and c.subtitle_linked:
+            union(c.id.removeprefix("subtitle:"), c.id)
     for a, b in project.block_links or []:
-        if omit_scene not in (a, b) and a in by_scene and b in by_scene:
+        if include_block_links and omit_scene not in (a, b) and a in by_scene and b in by_scene:
             union(by_scene[a], by_scene[b])
     return {key: find(key) for key in parent}
 
@@ -75,7 +78,7 @@ def solve(original, edited, groups, seeds, direction):
     fixed = set(seeds)
     changed = {c.id: c for c in edited}
     pairs = []
-    for kind in ("image", "audio", "music"):
+    for kind in ("image", "audio", "subtitle", "music"):
         track = sorted((c for c in original if c.kind == kind), key=lambda c: (c.start, c.end, c.id))
         pairs.extend(zip(track, track[1:]))
     for _ in range(len(displacement) + 1):
@@ -113,17 +116,24 @@ def solve(original, edited, groups, seeds, direction):
 
 def apply_result(project, result):
     previous = project.clips
-    project.clips = result
+    updated = {c.id: c for c in result if c.kind != "subtitle"}
+    for caption in (c for c in result if c.kind == "subtitle"):
+        voice = updated[caption.id.removeprefix("subtitle:")]
+        if caption.end - caption.start != voice.end - voice.start or caption.offset != voice.offset:
+            raise ValueError("El subtítulo debe conservar el recorte de su narración")
+        updated[voice.id] = replace(voice, subtitle_shift=caption.start - voice.start)
+    project.clips = list(updated.values())
     try:
         validate_clips(project)
         validate_links(project)
     finally:
         project.clips = previous
     old = {c.id: c for c in previous}
-    for c in result:
+    for c in updated.values():
         before = old[c.id]
-        if (c.start, c.end, c.offset) != (before.start, before.end, before.offset):
+        if (c.start, c.end, c.offset, c.subtitle_shift) != (before.start, before.end, before.offset, before.subtitle_shift):
             before.start, before.end, before.offset = c.start, c.end, c.offset
+            before.subtitle_shift = c.subtitle_shift
             before.automatic = False
     sync_music_extent(project)
 
@@ -151,7 +161,7 @@ def move(project, clip_ids, delta):
     if type(delta) is not int or not isinstance(clip_ids, list) or not clip_ids or any(
             not isinstance(key, str) for key in clip_ids):
         raise ValueError("Movimiento inválido")
-    clips = project.clips or []
+    clips = editor_clips(project)
     groups = groups_for(project)
     if any(key not in groups for key in clip_ids):
         raise ValueError("Elemento temporal desconocido")
@@ -167,7 +177,7 @@ def move(project, clip_ids, delta):
 def resize(project, clip_id, start, end, offset):
     if any(type(value) is not int for value in (start, end, offset)):
         raise ValueError("Ajuste inválido")
-    clips = project.clips or []
+    clips = editor_clips(project)
     target = next((c for c in clips if c.id == clip_id), None)
     if target is None:
         raise ValueError("Elemento temporal desconocido")
@@ -180,6 +190,9 @@ def resize(project, clip_id, start, end, offset):
     requested = left or right
     if not requested:
         return
+    # Los límites de la capa de subtítulos corresponden siempre a la misma voz fuente.
+    if target.kind == "subtitle":
+        target = next(c for c in clips if c.id == target.id.removeprefix("subtitle:"))
     groups = groups_for(project, omit_scene=target.scene_id)
     active = groups[target.id]
     spans = block_spans(project)
@@ -190,27 +203,41 @@ def resize(project, clip_id, start, end, offset):
         if edge == "right" and a == target.scene_id and target.end == spans[a][1]:
             neighbors.append(b)
     neighbor_groups = {groups[c.id] for c in clips if c.scene_id in neighbors and c.kind in ("image", "audio")}
+    boundary = target.start if edge == "left" else target.end
+    trimmed = {c.id for c in clips if c.kind != "subtitle" and groups[c.id] == active
+               and (c.start if edge == "left" else c.end) == boundary}
+    subtitled = {c.id for c in clips if c.kind == "subtitle" and c.id.removeprefix("subtitle:") in trimmed}
 
     def calculate(amount):
         edited = []
         for c in clips:
-            if groups[c.id] != active or (c.start if edge == "left" else c.end) != (
-                    target.start if edge == "left" else target.end):
+            if c.id not in trimmed and c.id not in subtitled:
                 edited.append(c)
                 continue
             if edge == "left":
                 new_start = c.start + amount
-                new_offset = max(0, c.offset + amount) if c.kind in ("audio", "music") else c.offset
+                new_offset = max(0, c.offset + amount) if c.kind in ("audio", "subtitle", "music") else c.offset
                 edited.append(replace(c, start=new_start, offset=new_offset))
             else:
                 edited.append(replace(c, end=c.end + amount))
         if any(c.start < 0 or c.end <= c.start for c in edited):
             raise ValueError("Duración inválida")
-        seeds = {active: 0, **dict.fromkeys(neighbor_groups, amount)}
+        seeds = {active: 0, **dict.fromkeys((groups[key] for key in subtitled), 0),
+                 **dict.fromkeys(neighbor_groups, amount)}
         result = solve(clips, edited, groups, seeds, amount)
         return result
 
     apply_result(project, limited(requested, calculate))
+
+
+def toggle_subtitle_link(project, audio_id):
+    caption = next((c for c in subtitle_clips(project) if c.id == "subtitle:" + audio_id), None)
+    if caption is None or not any(scene.id == caption.scene_id and scene.audio and scene.script.strip()
+                                  for scene in project.scenes):
+        raise ValueError("La narración no tiene subtítulos disponibles")
+    voice = next(c for c in project.clips if c.id == audio_id)
+    voice.subtitle_linked = not voice.subtitle_linked
+    return voice.subtitle_linked
 
 
 def toggle_link(project, left, right):

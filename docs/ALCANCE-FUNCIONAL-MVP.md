@@ -99,3 +99,20 @@ La vista previa y la exportación mantienen la duración del intervalo visual au
 El montaje se guarda mediante el icono de disco en un único ZIP cuyo nombre propuesto es el título del vídeo y cuya carpeta predeterminada es `~/Documents/Video Studio/`, que se crea al primer guardado. El archivo incluye un JSON versionado con el estado completo del proyecto, referencias de recursos y selección, escala de la línea de tiempo y resolución de salida, además de las imágenes, narraciones y música referenciadas. El icono de carpeta permite abrirlo. El ZIP de creación guiada desde imágenes y guion sigue siendo el material de partida.
 
 La copia de trabajo automática y las vistas previas residen en un espacio temporal de sesión. Se liberan al cambiar de proyecto o cerrar la sesión. Si hay cambios pendientes se avisa antes de descartar el montaje. Los ZIP guardados, los proyectos anteriores y los vídeos exportados se conservan; los MP4 se guardan en `workspace/exports/`. El panel Proyecto y ajustes se sustituye por los iconos de apertura y guardado, y la configuración local de herramientas se accede desde la cabecera. Los proyectos anteriores pueden abrirse desde su JSON y se copian al espacio temporal.
+
+
+## Enlaces de subtítulos y ajuste magnético
+
+Cada narración dispone de un grupo de subtítulos enlazado inicialmente a la voz para el movimiento. La conexión es independiente del enlace imagen-voz. Si se separa, la voz y sus subtítulos pueden desplazarse de forma independiente; los recortes siguen sincronizados y los tiempos de las frases se expresan sobre el audio original. Al recuperar el enlace se conserva la posición relativa. El estado se guarda en el archivo de proyecto y se incluye en el historial.
+
+Al mover clips, incluida una selección, o arrastrar un borde izquierdo o derecho, se indica con una guía vertical una frontera próxima de otro elemento visible. Si el ajuste es válido, al soltar ambos bordes coinciden en el mismo fotograma. Alejar el puntero o cancelar el gesto retira la guía; se conservan las restricciones y conexiones existentes.
+
+Los subtítulos y la música están activos por defecto. Cada pista dispone de un icono de activación independiente que controla su inclusión en vista previa y exportación, conserva el estado explícito al reabrir y admite deshacer. Desactivar música conserva los recursos, tiempos y volumen de la pista.
+
+## Cancelación de vista previa y exportación
+
+La barra inferior incluye Cancelar mientras se está generando una vista previa o exportando un vídeo. La operación se detiene, se liberan sus archivos temporales y se conserva la vista previa anterior y las exportaciones completas. El montaje permanece disponible y se puede repetir la generación al finalizar la cancelación.
+
+## Reproducción automática y regeneración general de voz
+
+La vista previa se reproduce al terminar una generación válida. Las reproducciones posteriores conservan los controles del visor. Al confirmar una voz general diferente se inicia un lote para todos los bloques de Kokoro y pendientes respetando las preferencias específicas de cada bloque y conservando los audios importados anteriores. Si cambia la duración de la narración, las frases manuales se reajustan sin modificar el texto; las automáticas se recalculan, conservando el estilo y los enlaces. Los bloques que fallen conservan los recursos anteriores y se pueden reintentar.

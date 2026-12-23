@@ -1,0 +1,247 @@
+{
+  "refinement": "4f3382a3d07e11cbe7c09254952dfd67ddd720993a1c07fb4df53d8593ec8e59",
+  "scenarios": {
+    "guided-editor::Enlace de voz y subtítulos::Borrar subtítulos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_reconnect_keeps_shift_and_history_and_delete"
+        }
+      ]
+    },
+    "guided-editor::Enlace de voz y subtítulos::Control y movimiento transitivo": {
+      "decisions": [
+        "subtitle-link"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_transitive_movement_and_independent_pair_links"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_visible_symbol_and_group"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_detached_subtitle_preserves_existing_horizontal_links"
+        }
+      ]
+    },
+    "guided-editor::Enlace de voz y subtítulos::Reconectar y deshacer": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_reconnect_keeps_shift_and_history_and_delete"
+        }
+      ]
+    },
+    "timeline-editor::Ajuste magnético de fronteras::Ajustar bordes izquierda y derecha": {
+      "decisions": [
+        "snap"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_magnetic_snap.MagneticSnapTests.test_right_and_left_resize_align_to_adjacent_clip"
+        },
+        {
+          "check": "unit",
+          "id": "test_magnetic_snap.MagneticSnapTests.test_detached_subtitle_resize_keeps_source_with_cross_track_snap"
+        }
+      ]
+    },
+    "timeline-editor::Ajuste magnético de fronteras::Alejar o cancelar el gesto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_magnetic_snap.MagneticSnapTests.test_no_snap_to_pushed_neighbor_or_when_far"
+        },
+        {
+          "check": "unit",
+          "id": "test_magnetic_snap.MagneticSnapTests.test_guide_wires_pointer_and_cancellation"
+        },
+        {
+          "check": "unit",
+          "id": "test_magnetic_snap.MagneticSnapTests.test_zoom_tolerance_and_invisible_voice_placeholder"
+        }
+      ]
+    },
+    "timeline-editor::Ajuste magnético de fronteras::Frontera incompatible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_magnetic_snap.MagneticSnapTests.test_no_snap_to_pushed_neighbor_or_when_far"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_collision_prevents_overlap_and_negative_start"
+        }
+      ]
+    },
+    "timeline-editor::Ajuste magnético de fronteras::Mover grupo cerca de otra frontera": {
+      "decisions": [
+        "snap"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_magnetic_snap.MagneticSnapTests.test_moving_multiple_clips_toward_voice_boundary"
+        },
+        {
+          "check": "unit",
+          "id": "test_magnetic_snap.MagneticSnapTests.test_guide_wires_pointer_and_cancellation"
+        }
+      ]
+    },
+    "voice-subtitles::Frases vinculadas::Editar frases": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_invalid_times_are_rejected"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_persistence_and_legacy_defaults"
+        }
+      ]
+    },
+    "voice-subtitles::Frases vinculadas::Mover o recortar voz": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_transitive_movement_and_independent_pair_links"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_voice_move_trim_and_source_offset"
+        }
+      ]
+    },
+    "voice-subtitles::Frases vinculadas::Movimiento independiente": {
+      "decisions": [
+        "subtitle-link"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_transitive_movement_and_independent_pair_links"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_collision_prevents_overlap_and_negative_start"
+        }
+      ]
+    },
+    "voice-subtitles::Frases vinculadas::Reapertura y salida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_archive_roundtrip_and_legacy_defaults"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_real_render_caption_only_during_voice_cue"
+        }
+      ]
+    },
+    "voice-subtitles::Frases vinculadas::Recortes sincronizados": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_detached_recuts_keep_source_and_relative_position"
+        },
+        {
+          "check": "unit",
+          "id": "test_magnetic_snap.MagneticSnapTests.test_detached_subtitle_resize_keeps_source_with_cross_track_snap"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_detached_subtitle_preserves_existing_horizontal_links"
+        }
+      ]
+    },
+    "guided-editor::Activación de música::Activar y desactivar música": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_track_activation_icons_and_history"
+        },
+        {
+          "check": "unit",
+          "id": "test_render_integration.RenderIntegrationTests.test_music_activation_in_preview_and_export"
+        }
+      ]
+    },
+    "guided-editor::Activación de música::Música pendiente desactivada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_edit_history.EditHistoryTests.test_pending_music_blocks_export"
+        }
+      ]
+    },
+    "guided-editor::Activación de música::Preferencia de música guardada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_music_activation_persistence_and_legacy_default"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_roundtrip_after_cleanup"
+        }
+      ]
+    },
+    "subtitle-track-controls::Activación de pista::Activar y desactivar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_real_render_caption_only_during_voice_cue"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_track_activation_icons_and_history"
+        }
+      ]
+    },
+    "subtitle-track-controls::Activación de pista::Abrir un proyecto anterior": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_persistence_and_legacy_defaults"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_style_defaults_and_saved_preferences"
+        }
+      ]
+    },
+    "subtitle-track-controls::Activación de pista::Respetar preferencia guardada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_explicit_disabled_preference_survives_without_style"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_style_defaults_and_saved_preferences"
+        }
+      ]
+    }
+  }
+}

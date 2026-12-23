@@ -1,0 +1,73 @@
+{
+  "refinement": "83b5487951736e159fe0c1ea0b875575d317ca26fe47b51b3de99dbb3893e8c7",
+  "scenarios": {
+    "operation-progress::Cancelación de render::Cancelar render activo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_cancel_active_ffmpeg_with_progress"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_cancel_plain_subprocess_without_progress"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render_ui.CancelRenderUITests.test_interactive_cancel_button_and_retry"
+        }
+      ]
+    },
+    "operation-progress::Cancelación de render::Cancelar durante preparación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_cancel_before_launch_and_repeated_request"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_registration_after_cancel_stops_child"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_cancel_during_subtitle_preparation"
+        }
+      ]
+    },
+    "operation-progress::Cancelación de render::Conservar archivos y montaje": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_full_render_cancellation_cleans_work_and_allows_retry"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render_ui.CancelRenderUITests.test_interactive_cancel_button_and_retry"
+        }
+      ]
+    },
+    "operation-progress::Cancelación de render::Finalización concurrente y reintento": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_atomic_completion_and_cancel"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_cancel_before_launch_and_repeated_request"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_full_render_cancellation_cleans_work_and_allows_retry"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render_ui.CancelRenderUITests.test_interactive_cancel_button_and_retry"
+        }
+      ]
+    }
+  }
+}

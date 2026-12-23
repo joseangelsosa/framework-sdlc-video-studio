@@ -1,0 +1,7 @@
+{
+  "change": "subtitle-links-magnetic-snap",
+  "number": 1,
+  "reason": "Corregir la llamada de la nueva prueba de renderizado para seleccionar resolución mediante su argumento nominal y verificar la activación cuando hay música pendiente.",
+  "candidate": "7adbf25585dc7696ce08c86db93e47e9c4d1f4bf293088d8bcb061a659ae4c46",
+  "date": "2026-12-23T19:26:22.244025+00:00"
+}

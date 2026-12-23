@@ -59,11 +59,26 @@ def narration_status(scene, defaults=None, pronunciations=None):
         return "Pendiente"
     if not text_is_current(scene, pronunciations):
         return "Desactualizada"
-    if (scene.voice_settings or defaults) and scene.narration.get("voice"):
+    if scene.narration.get("voice"):
         language, voice, speed = voice_config(scene, defaults)
         if (scene.narration.get("language"), scene.narration.get("voice"), scene.narration.get("speed")) != (language, voice, speed):
             return "Desactualizada"
     return "Lista"
+
+
+def live_narration_scenes(project):
+    """Bloques narrables cuya pista de voz sigue presente en el montaje."""
+    from .timeline import live_scene_ids
+    live = live_scene_ids(project, "audio")
+    return [scene for scene in project.scenes
+            if scene.id in live and not scene.visual_only and scene.script.strip()]
+
+
+def project_voice_scenes(project):
+    """Bloques vivos de Kokoro y pendientes afectados por la selección general."""
+    return [scene for scene in live_narration_scenes(project)
+            if (not scene.audio or (not scene.narration.get("imported") and
+                 (scene.narration.get("voice") or scene.narration.get("text_sha256"))))]
 
 
 def segments(text, limit=350):

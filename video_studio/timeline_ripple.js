@@ -1,7 +1,7 @@
 // Vista previa local de los desplazamientos que también valida el servidor.
 window.videoStudioRipple = (() => {
  const compare = (a,b) => a.start-b.start || a.end-b.end || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
- function groups(layout, omit) {
+ function groups(layout, omit, includeBlocks=true) {
    const parent = new Map(layout.clips.map(c => [c.id,c.id]));
    function find(id) {
      while (parent.get(id) !== id) { parent.set(id,parent.get(parent.get(id))); id=parent.get(id); }
@@ -14,8 +14,11 @@ window.videoStudioRipple = (() => {
      if (scenes.has(c.scene)) union(scenes.get(c.scene),c.id);
      else scenes.set(c.scene,c.id);
    }
+   for (const c of layout.clips) {
+     if (c.kind==='subtitle' && c.subtitleLinked) union(c.voice,c.id);
+   }
    for (const [a,b] of layout.links) {
-     if (a !== omit && b !== omit && scenes.has(a) && scenes.has(b)) union(scenes.get(a),scenes.get(b));
+     if (includeBlocks && a !== omit && b !== omit && scenes.has(a) && scenes.has(b)) union(scenes.get(a),scenes.get(b));
    }
    return new Map(layout.clips.map(c => [c.id,find(c.id)]));
  }
@@ -25,7 +28,7 @@ window.videoStudioRipple = (() => {
    for (const [g,n] of seeds) d.set(g,n);
    const byId = new Map(edited.map(c=>[c.id,c]));
    const pairs = [];
-   for (const kind of ['image','audio','music']) {
+   for (const kind of ['image','audio','subtitle','music']) {
      const track = layout.clips.filter(c=>c.kind===kind).sort(compare);
      for (let i=1;i<track.length;i++) pairs.push([track[i-1],track[i]]);
    }
@@ -59,7 +62,8 @@ window.videoStudioRipple = (() => {
    throw Error();
  }
  function plan(layout, mode, ids, targetId, requested) {
-   const target=layout.clips.find(c=>c.id===targetId);
+   const selected=layout.clips.find(c=>c.id===targetId);
+   const target=selected?.kind==='subtitle' ? layout.clips.find(c=>c.id===selected.voice) : selected;
    function calculate(amount) {
      if (mode==='move') {
        const group=groups(layout,null);
@@ -80,10 +84,22 @@ window.videoStudioRipple = (() => {
        }
      }
      const seeds=new Map([[active,0]]);
-     for (const c of layout.clips) if (neighbors.includes(c.scene)) seeds.set(group.get(c.id),amount);
+     for (const c of layout.clips) {
+       if (neighbors.includes(c.scene) && ['image','audio'].includes(c.kind)) seeds.set(group.get(c.id),amount);
+     }
+     const trimmed=new Set(layout.clips.filter(c=>c.kind!=='subtitle' && group.get(c.id)===active &&
+       c[side]===target[side]).map(c=>c.id));
+     for (const c of layout.clips) {
+       if (c.kind==='subtitle' && trimmed.has(c.voice)) {
+         trimmed.add(c.id);
+         seeds.set(group.get(c.id),0);
+       }
+     }
      const edited=layout.clips.map(c=>{
-       if (group.get(c.id)!==active || c[side]!==target[side]) return c;
-       return {...c,[side]:c[side]+amount};
+       if (!trimmed.has(c.id)) return c;
+       const offset=side==='start' && ['audio','subtitle','music'].includes(c.kind)
+         ? Math.max(0,(c.offset||0)+amount) : (c.offset||0);
+       return {...c,[side]:c[side]+amount,offset};
      });
      return solve(layout,edited,group,seeds,amount);
    }
@@ -99,5 +115,47 @@ window.videoStudioRipple = (() => {
      return {delta:sign*low,clips:best};
    }
  }
- return {plan};
+ function linkedIds(layout, ids, includeBlocks=true) {
+   const group=groups(layout,null,includeBlocks);
+   const selected=new Set(ids.map(id=>group.get(id)));
+   return new Set(layout.clips.filter(c=>selected.has(group.get(c.id))).map(c=>c.id));
+ }
+ function magneticPlan(layout, mode, ids, targetId, requested, scale) {
+   const raw=plan(layout,mode,ids,targetId,requested);
+   if (raw.delta!==requested) return {...raw,snap:null};
+   const tolerance=Math.max(1,Math.min(6,Math.floor(8*30/scale)));
+   const rawById=new Map(raw.clips.map(c=>[c.id,c]));
+   const moving=mode==='move' ? linkedIds(layout,ids) : new Set([targetId]);
+   const movingEdges=mode==='move' ? ['start','end'] : [mode==='left' ? 'start' : 'end'];
+   const candidates=[];
+   for (const id of moving) {
+     const clip=rawById.get(id);
+     if (!clip || clip.visible===false) continue;
+     for (const edge of movingEdges) {
+       for (const other of layout.clips) {
+         if (other.visible===false || moving.has(other.id)) continue;
+         const position=rawById.get(other.id);
+         if (position.start!==other.start || position.end!==other.end) continue;
+         for (const boundary of ['start','end']) {
+           const frame=other[boundary];
+           const difference=frame-clip[edge];
+           if (Math.abs(difference)<=tolerance) candidates.push({id,edge,other,boundary,frame,difference});
+         }
+       }
+     }
+   }
+   candidates.sort((a,b)=>Math.abs(a.difference)-Math.abs(b.difference) || a.frame-b.frame);
+   for (const candidate of candidates) {
+     const delta=raw.delta+candidate.difference;
+     const snapped=plan(layout,mode,ids,targetId,delta);
+     const positions=new Map(snapped.clips.map(c=>[c.id,c]));
+     const destination=positions.get(candidate.other.id);
+     if (snapped.delta===delta && positions.get(candidate.id)[candidate.edge]===candidate.frame &&
+         destination.start===candidate.other.start && destination.end===candidate.other.end) {
+       return {...snapped,snap:candidate.frame};
+     }
+   }
+   return {...raw,snap:null};
+ }
+ return {plan,magneticPlan,linkedIds};
 })();

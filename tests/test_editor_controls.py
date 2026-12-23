@@ -1,4 +1,5 @@
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -6,7 +7,8 @@ import unittest
 from video_studio.edit_history import EditHistory
 from video_studio.editor_controls import set_track_volume, zoom_scale
 from video_studio.project import Project
-from video_studio.timeline import append_scene
+from video_studio.timeline import append_scene, Clip
+from video_studio.operation_catalog import describe
 from video_studio.timeline_view import STYLE_AND_SCRIPT, timeline_html
 
 
@@ -29,7 +31,7 @@ class EditorControlsTests(unittest.TestCase):
         parser = Buttons()
         parser.feed(html)
         self.assertEqual([a["data-action"] for a in parser.actions],
-                         ["image_upload", "voice_volume", "subtitles_toggle", "subtitles", "music_volume", "music"])
+                         ["image_upload", "voice_volume", "subtitles_toggle", "subtitles", "music_toggle", "music_volume", "music"])
         for action in parser.actions:
             self.assertEqual(action["aria-label"], action["data-tip"])
         self.assertNotIn('type="range"', html)
@@ -38,6 +40,45 @@ class EditorControlsTests(unittest.TestCase):
         empty = Buttons()
         empty.feed(timeline_html(Project("", clips=[]), None, controls=False))
         self.assertEqual(empty.actions, [])
+
+    def test_track_activation_icons_and_history(self):
+        project = Project("Prueba", clips=[Clip("music", "", "music", 0, 60)],
+                          music={"file": "music.wav"}, music_volume=.35)
+        html = timeline_html(project, None)
+        self.assertIn('data-tip="Desactivar subtítulos"', html)
+        self.assertIn('data-tip="Desactivar música"', html)
+        history = EditHistory()
+        history.reset(project)
+        project.music_enabled = False
+        entry = describe("music_toggle", project)
+        history.record(project, entry.text, entry.icon)
+        self.assertIn("Desactivada", entry.text)
+        html = timeline_html(project, None)
+        self.assertIn('data-tip="Activar música"', html)
+        self.assertIn('class="vs-clip music off"', html)
+        self.assertIn('data-tip="Desactivar subtítulos"', html)
+        self.assertEqual(project.music_volume, .35)
+        self.assertTrue(history.undo(project))
+        self.assertTrue(project.music_enabled)
+        self.assertTrue(history.redo(project))
+        self.assertFalse(project.music_enabled)
+        self.assertEqual((project.clips[0].start, project.clips[0].end), (0, 60))
+
+    def test_music_activation_persistence_and_legacy_default(self):
+        self.assertTrue(Project("Nuevo").music_enabled)
+        project = Project("Guardado", music_enabled=False)
+        with tempfile.TemporaryDirectory() as directory:
+            project.save(directory)
+            self.assertFalse(Project.load(directory).music_enabled)
+            path = Path(directory) / "project.json"
+            data = json.loads(path.read_text())
+            del data["music_enabled"]
+            path.write_text(json.dumps(data))
+            self.assertTrue(Project.load(directory).music_enabled)
+            data["music_enabled"] = "no"
+            path.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                Project.load(directory)
 
     def test_volume_save_undo_and_independence(self):
         project = Project("Prueba")

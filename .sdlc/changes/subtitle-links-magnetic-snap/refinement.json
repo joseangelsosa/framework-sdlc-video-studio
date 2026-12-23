@@ -1,0 +1,49 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Permitir enlaces independientes de voz y subtítulos y sugerir el ajuste exacto de fronteras durante la edición de la línea de tiempo.",
+    "alcance": "Enlace voz-subtítulos por bloque, cambios de posición y recorte según la decisión del responsable, y guía magnética al mover o redimensionar clips. Persistencia de los enlaces y ajuste temporal. Activar por defecto la pista de subtítulos y añadir activación independiente de música.",
+    "actores": "Persona que edita el vídeo localmente.",
+    "reglas": "Un enlace independiente voz-subtítulos por clip de voz, activado por defecto. Mover con enlace activo desplaza ambos manteniendo su distancia; desactivar separa solo el movimiento. Los recortes de ambos coinciden en tiempos de audio fuente aunque sus posiciones difieran. Se muestra una guía vertical al aproximar un borde a otro elemento visible y al soltar se aplica el fotograma exacto si es válido. La tolerancia es de 8 píxeles limitada a seis fotogramas (mínimo uno). Subtítulos y música se incluyen por defecto cuando no se ha guardado una preferencia. Cada pista dispone de un icono de activación que conserva los recursos, tiempos, volumen y límites del montaje y se aplica a la vista previa y la exportación; desactivar música excluye su audio y su validación de la salida.",
+    "datos": "Clips de narración con estado de enlace y desplazamiento firmado de subtítulos respecto a su inicio, frases en tiempos del audio fuente, selección de grupo y fronteras del montaje. Preferencias booleanas de activación de subtítulos y música.",
+    "excepciones": "Sin solapamientos, tiempos negativos, duración nula o pérdida de enlaces horizontales existentes. Se conservan las posiciones al reconectar. No se snapearán elementos arrastrados o desplazados por el propio gesto. Los proyectos anteriores mantienen sincronización inicial. Borrar un grupo de subtítulos conserva la voz; borrar voz elimina sus subtítulos asociados, pues siguen su recorte. La duración de salida conserva las pistas de imagen, voz y música.",
+    "escenarios": "Enlace activo e independiente, mover y recortar, guardar y reabrir, guías al acercar bordes a ambos lados, movimiento de varios clips, candidato magnético válido o rechazado, deshacer y borrar selección.",
+    "fuentes": "Petición del responsable y especificaciones `voice-subtitles`, `guided-editor`, `timeline-editor`. Implementación actual en subtitles.py, timeline_ripple.js, ripple.py y timeline_view.py. Petición posterior del responsable de activar subtítulos por defecto y añadir el mismo botón a la pista de música."
+  },
+  "preguntas": [
+    {
+      "id": "subtitle-link",
+      "tipo": "refinamiento",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "El subtítulo actual sigue automáticamente los tiempos de su narración. ¿Qué quieres que ocurra al desactivar el nuevo enlace?",
+      "motivo": "El subtítulo actualmente es una proyección de la voz, sin clip editable independiente.",
+      "opciones": [
+        "Mover y recortar el grupo de subtítulos de ese bloque independientemente de la voz (recomendado)",
+        "Desvincular solo el movimiento y mantener los recortes sincronizados con la voz"
+      ],
+      "recomendacion": "Mover y recortar el grupo de subtítulos de ese bloque independientemente de la voz (recomendado)",
+      "justificacion": "El subtítulo actualmente es una proyección de la voz, sin clip editable independiente.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Desvincular solo el movimiento y mantener los recortes sincronizados con la voz",
+      "estado": "respondida"
+    },
+    {
+      "id": "snap",
+      "tipo": "refinamiento",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "Cuando acerques un clip o uno de sus límites a una frontera de otro elemento, ¿cómo debe actuar el ajuste magnético?",
+      "motivo": "Precisar si la sugerencia magnética aplica automáticamente el ajuste.",
+      "opciones": [
+        "Mostrar una guía vertical y ajustar automáticamente al fotograma exacto al soltar (recomendado)",
+        "Mostrar la guía y dejar que el usuario ajuste manualmente el límite"
+      ],
+      "recomendacion": "Mostrar una guía vertical y ajustar automáticamente al fotograma exacto al soltar (recomendado)",
+      "justificacion": "Precisar si la sugerencia magnética aplica automáticamente el ajuste.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Mostrar una guía vertical y ajustar automáticamente al fotograma exacto al soltar (recomendado)",
+      "estado": "respondida"
+    }
+  ]
+}

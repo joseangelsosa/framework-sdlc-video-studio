@@ -1,8 +1,69 @@
 """Nombres de salida y comunicación de avances de operaciones."""
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 import re
+from threading import Lock
 import unicodedata
+
+
+class RenderCancelled(Exception):
+    """El usuario ha detenido un render antes de publicar su resultado."""
+
+
+class RenderCancellation:
+    """Coordina la petición de la interfaz con el trabajador y su proceso hijo."""
+
+    def __init__(self):
+        self._lock = Lock()
+        self._cancelled = False
+        self._published = False
+        self._process = None
+
+    @property
+    def cancelled(self):
+        with self._lock:
+            return self._cancelled
+
+    @property
+    def published(self):
+        with self._lock:
+            return self._published
+
+    def check(self):
+        if self.cancelled:
+            raise RenderCancelled("Render cancelado")
+
+    def request(self):
+        """Detiene solo el proceso de este render, sin bloquear la interfaz."""
+        with self._lock:
+            if self._cancelled or self._published:
+                return False
+            self._cancelled = True
+            if self._process is not None:
+                self._process.kill()
+            return True
+
+    @contextmanager
+    def track(self, process):
+        with self._lock:
+            self._process = process
+            if self._cancelled:
+                process.kill()
+        try:
+            yield
+        finally:
+            with self._lock:
+                self._process = None
+            self.check()
+
+    def publish(self, result, destination):
+        """La publicación y la petición de cancelar son mutuamente excluyentes."""
+        with self._lock:
+            if self._cancelled:
+                raise RenderCancelled("Render cancelado")
+            result.replace(destination)
+            self._published = True
 
 
 def reserve_export(directory, title, now=None):

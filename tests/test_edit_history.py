@@ -84,10 +84,12 @@ class EditHistoryTests(unittest.TestCase):
 
     def test_pending_music_blocks_export(self):
         self.project.music = {"pending": True}
-        with patch("video_studio.render.validate", return_value=[]), patch("video_studio.render.probe",
+        with patch("video_studio.render.validate", side_effect=[[], []]), patch("video_studio.render.probe",
                 return_value={"streams": [{"codec_type": "video", "width": 1, "height": 1}]}), \
                 patch("video_studio.render.audio_duration", return_value=1):
             errors = validate_media(self.project, ".")
+            self.project.music_enabled = False
+            self.assertEqual(validate_media(self.project, "."), [])
         self.assertIn("pendiente", errors[0])
 
     def test_missing_default_preserves_project(self):

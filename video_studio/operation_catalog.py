@@ -1,6 +1,8 @@
 """Catálogo de operaciones visibles en el historial del editor."""
 from dataclasses import dataclass
 
+from video_studio.timeline import editor_clips
+
 
 @dataclass(frozen=True)
 class Operation:
@@ -23,6 +25,8 @@ OPERATIONS = {
     "delete": Operation("delete", "Eliminar · {target}"),
     "link_pair": Operation("link", "Enlace de voz · {target}"),
     "unlink_pair": Operation("link_off", "Separar voz · {target}"),
+    "link_subtitle": Operation("link", "Enlazar subtítulos · {target}"),
+    "unlink_subtitle": Operation("link_off", "Separar subtítulos · {target}"),
     "link_blocks": Operation("link", "Enlace · {target}"),
     "unlink_blocks": Operation("link_off", "Separar · {target}"),
     "script": Operation("edit", "Guion · {target}"),
@@ -30,7 +34,7 @@ OPERATIONS = {
     "audio": Operation("graphic_eq", "Voz · {target}"),
     "narration": Operation("mic", "Narración · {target}"),
     "scene_voice": Operation("record_voice_over", "Voz · {target}"),
-    "project_voice": Operation("record_voice_over", "Voz del proyecto"),
+    "project_voice": Operation("record_voice_over", "Voz del proyecto · regenerar narraciones presentes"),
     "pronunciations": Operation("record_voice_over", "Pronunciación del proyecto"),
     "music": Operation("music_note", "Música · {target}"),
     "voice_volume": Operation("volume_up", "Volumen de voz · {target}"),
@@ -41,6 +45,8 @@ OPERATIONS = {
     "video_auto": Operation("movie", "Intervalo del vídeo"),
     "video_colors": Operation("gradient", "Colores de fundido del vídeo"),
     "subtitles": Operation("subtitles", "Subtítulos · estilo o visibilidad"),
+    "subtitles_toggle": Operation("visibility", "Subtítulos · {target}"),
+    "music_toggle": Operation("visibility", "Música · {target}"),
 }
 
 # Las operaciones de archivo pertenecen a la sesión y no al historial reversible.
@@ -49,8 +55,13 @@ FILE_OPERATIONS = {
     "save_project": Operation("save", "Guardar proyecto"),
 }
 
-CLIP_NAMES = {"image": "Imagen", "audio": "Voz", "music": "Música"}
-CLIP_PLURALS = {"image": "imágenes", "audio": "voces", "music": "pistas de música"}
+RENDER_OPERATIONS = {
+    "preview": Operation("play_arrow", "Generar y reproducir vista previa"),
+    "cancel_render": Operation("stop_circle", "Cancelar generación de vídeo"),
+}
+
+CLIP_NAMES = {"image": "Imagen", "audio": "Voz", "subtitle": "Subtítulos", "music": "Música"}
+CLIP_PLURALS = {"image": "imágenes", "audio": "voces", "subtitle": "grupos de subtítulos", "music": "pistas de música"}
 
 
 def describe(operation, project, scene_ids=(), clip_ids=()):
@@ -58,7 +69,7 @@ def describe(operation, project, scene_ids=(), clip_ids=()):
     spec = OPERATIONS[operation]
     numbers = {scene.id: i for i, scene in enumerate(project.scenes, 1)}
     selected = set(clip_ids)
-    clips = [c for c in project.clips or [] if c.id in selected]
+    clips = [c for c in editor_clips(project) if c.id in selected]
     if len(clips) > 1:
         kinds = {c.kind for c in clips}
         target = f"{len(clips)} {CLIP_PLURALS[next(iter(kinds))] if len(kinds) == 1 else 'clips'}"
@@ -72,6 +83,10 @@ def describe(operation, project, scene_ids=(), clip_ids=()):
     elif operation in ("voice_volume", "music_volume"):
         volume = project.voice_volume if operation == "voice_volume" else project.music_volume
         target = f"{volume * 100:.0f}%"
+    elif operation == "subtitles_toggle":
+        target = "Activados" if project.subtitles_enabled else "Desactivados"
+    elif operation == "music_toggle":
+        target = "Activada" if project.music_enabled else "Desactivada"
     else:
         blocks = [f"Bloque {numbers[s]}" for s in dict.fromkeys(scene_ids) if s in numbers]
         target = " y ".join(blocks) if blocks else "Proyecto"
@@ -85,6 +100,8 @@ def markdown():
     lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in OPERATIONS.items())
     lines.extend(["", "## Operaciones de archivo", "", "| Operación | Icono | Texto |", "|---|---|---|"])
     lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in FILE_OPERATIONS.items())
+    lines.extend(["", "## Operaciones de generación", "", "| Operación | Icono | Texto |", "|---|---|---|"])
+    lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in RENDER_OPERATIONS.items())
     return "\n".join(lines) + "\n"
 
 

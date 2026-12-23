@@ -46,11 +46,12 @@ class Project:
     video_auto: bool | None = None
     start_color: str = "black"
     end_color: str = "black"
-    subtitles_enabled: bool = False
+    subtitles_enabled: bool = True
     subtitle_size: float = 4.5
     subtitle_color: str = "white"
     subtitle_opacity: float = 0.68
     pronunciations: dict[str, str] = field(default_factory=dict)
+    music_enabled: bool = True
 
     def add_scene(self):
         scene = Scene()
@@ -121,7 +122,8 @@ class Project:
                       block_links=data.get("block_links", []), video_start=data.get("video_start", 0),
                       video_end=data.get("video_end"), video_auto=data.get("video_auto"),
                       start_color=data.get("start_color", "black"), end_color=data.get("end_color", "black"))
-        project.subtitles_enabled = data.get("subtitles_enabled", False) if "subtitle_color" in data else False
+        project.subtitles_enabled = data.get("subtitles_enabled", True)
+        project.music_enabled = data.get("music_enabled", True)
         from video_studio.pronunciation import validate_map
         project.pronunciations = validate_map(data.get("pronunciations", {}))
         project.subtitle_size = data.get("subtitle_size", 4.5)
@@ -133,7 +135,8 @@ class Project:
             raise ValueError("Configuración de subtítulos inválida")
         if project.start_color not in ("black", "white") or project.end_color not in ("black", "white"):
             raise ValueError("Color de fundido inválido")
-        if (not isinstance(project.music, dict) or not isinstance(project.narration_defaults, dict)
+        if (type(project.music_enabled) is not bool or not isinstance(project.music, dict)
+                or not isinstance(project.narration_defaults, dict)
                 or any(type(v) not in (int, float) or not 0 <= v <= 1
                 for v in (project.voice_volume, project.music_volume))):
             raise ValueError("Configuración de música o volumen inválida")
@@ -212,9 +215,13 @@ def validate(project, directory):
         expected = scene.narration.get("text_sha256")
         if expected and expected != hashlib.sha256(scene.script.encode()).hexdigest():
             errors.append(f"Escena {index}: el guion cambió después de generar la narración")
-        from video_studio.narration import text_is_current
+        from video_studio.narration import narration_status, text_is_current
         if expected and expected == hashlib.sha256(scene.script.encode()).hexdigest() and not text_is_current(scene, project.pronunciations):
             errors.append(f"Escena {index}: la narración necesita regenerarse")
+        if ("audio" in kinds and scene.audio and scene.narration.get("voice")
+                and text_is_current(scene, project.pronunciations)
+                and narration_status(scene, project.narration_defaults, project.pronunciations) == "Desactualizada"):
+            errors.append(f"Escena {index}: la voz de la narración está desactualizada")
         for kind, extensions in (("image", {".png", ".jpg", ".jpeg", ".webp"}),
                                  ("audio", {".wav", ".mp3", ".m4a", ".flac", ".ogg"})):
             if kind not in kinds:

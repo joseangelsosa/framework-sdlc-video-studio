@@ -1,0 +1,13 @@
+{
+  "huella": "4f3382a3d07e11cbe7c09254952dfd67ddd720993a1c07fb4df53d8593ec8e59",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Dos cambios antes de la versión 1.0: enlace por narración de su grupo de subtítulos y guía de ajuste durante arrastres. Se mantiene la edición de frases y estilo existentes. Se incluye la activación por defecto de subtítulos y el mismo control para música, por petición directa posterior.",
+    "reglas": "Las respuestas confirman separar solo el movimiento y conservar recortes sincronizados, y ajustar automáticamente al soltar. El enlace funciona de manera independiente y transitiva con imagen-voz. La tolerancia acotada permite una sugerencia precisa al fotograma. Ambas pistas se incluyen por defecto cuando no conste un valor guardado; la música desactivada conserva su posición y ajustes y se omite de la salida.",
+    "escenarios": "Se cubre movimiento enlazado y separado, recorte en ambos sentidos, reconexión, persistencia, borrado reversible, salida y propuestas magnéticas en desplazamiento y bordes, selección múltiple y cancelación. Se añaden casos de activación, reapertura con valores explícitos y música pendiente desactivada.",
+    "excepciones": "El solver descarta posiciones inválidas y la propuesta magnética exige una frontera visible estable. Un proyecto anterior conserva los subtítulos sobre la narración y los archivos previos siguen siendo válidos.",
+    "coherencia": "Voice-subtitles conserva los tiempos de fuente y modifica únicamente su posición en montaje, guided-editor expresa el control reversible, timeline-editor define la guía y las restricciones; el diseño reutiliza solver y persistencia y excluye la guía de los enlaces permanentes. El delta de subtitle-track-controls reemplaza la activación predeterminada anterior; la activación de música no cambia las reglas del montaje ni de sus intervalos."
+  }
+}

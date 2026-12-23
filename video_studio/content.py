@@ -43,9 +43,10 @@ def create_default_project(title):
 
 def add_content_scene(project):
     """Inserta el contenido antes de la cortinilla final automática si está al final."""
+    from video_studio.timeline import editor_clips
     closing = project.scenes[-1] if project.scenes and project.scenes[-1].role == "closing" else None
     tail = [c for c in project.clips or [] if closing and c.scene_id == closing.id]
-    others = [c for c in project.clips or [] if c.kind != "music" and c not in tail]
+    others = [c for c in editor_clips(project) if c.kind != "music" and c not in tail]
     if (len(tail) == 1 and tail[0].kind == "image" and tail[0].automatic
             and tail[0].start >= max((c.end for c in others), default=0)):
         from video_studio.timeline import sync_music_extent

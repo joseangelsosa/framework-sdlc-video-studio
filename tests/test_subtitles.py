@@ -62,12 +62,12 @@ class SubtitleTests(unittest.TestCase):
             del data["subtitles_enabled"], data["subtitle_size"], data["scenes"][0]["subtitle_cues"]
             path.write_text(json.dumps(data))
             legacy = Project.load(directory)
-            self.assertFalse(legacy.subtitles_enabled)
+            self.assertTrue(legacy.subtitles_enabled)
             self.assertIsNone(legacy.scenes[0].subtitle_cues)
 
     def test_style_defaults_and_saved_preferences(self):
         project = Project("Nuevo", clips=[])
-        self.assertFalse(project.subtitles_enabled)
+        self.assertTrue(project.subtitles_enabled)
         self.assertEqual((project.subtitle_color, project.subtitle_opacity), ("white", 0.68))
         project.subtitles_enabled = True
         project.subtitle_size = 7
@@ -84,9 +84,20 @@ class SubtitleTests(unittest.TestCase):
             del data["subtitle_color"], data["subtitle_opacity"]
             path.write_text(json.dumps(data))
             legacy = Project.load(directory)
-            self.assertFalse(legacy.subtitles_enabled)
+            self.assertTrue(legacy.subtitles_enabled)
             self.assertEqual(legacy.subtitle_size, 7)
             self.assertEqual((legacy.subtitle_color, legacy.subtitle_opacity), ("white", 0.68))
+
+    def test_explicit_disabled_preference_survives_without_style(self):
+        project = Project("Subtítulos", subtitles_enabled=False)
+        with tempfile.TemporaryDirectory() as directory:
+            project.save(directory)
+            self.assertFalse(Project.load(directory).subtitles_enabled)
+            path = Path(directory) / "project.json"
+            data = json.loads(path.read_text())
+            del data["subtitle_color"], data["subtitle_opacity"]
+            path.write_text(json.dumps(data))
+            self.assertFalse(Project.load(directory).subtitles_enabled)
 
     def test_invalid_styles_are_rejected_on_load(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -167,6 +178,18 @@ class SubtitleTests(unittest.TestCase):
                 background = (int(height * .90) * width + int(width * .06)) * 3
                 self.assertGreater(min(early[background:background + 3]), 165)
                 self.assertLess(max(late[background:background + 3]), 30)
+
+            from video_studio.ripple import toggle_subtitle_link
+            from video_studio.timeline import move_clips
+            toggle_subtitle_link(project, "voice")
+            move_clips(project, ["subtitle:voice"], 30)
+            for preview in (True, False):
+                output = render_timeline(project, root, root / f"shifted-{preview}.mp4", resolution="360p", preview=preview)
+                width, height = (480, 270) if preview else (640, 360)
+                early, late = frame(.5), frame(1.5)
+                background = (int(height * .90) * width + int(width * .06)) * 3
+                self.assertLess(max(early[background:background + 3]), 30)
+                self.assertGreater(min(late[background:background + 3]), 165)
 
             project.subtitles_enabled = False
             output = render_timeline(project, root, root / "disabled.mp4", preview=True)

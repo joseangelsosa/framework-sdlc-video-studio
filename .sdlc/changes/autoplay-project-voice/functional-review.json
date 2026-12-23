@@ -1,0 +1,13 @@
+{
+  "huella": "8fe2062e8b148452a95b9fb0fa7d435bbacafe9827dfee55c9cc8578217ce7f9",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Últimos dos cambios pedidos antes de la versión 1.0: reproducción automática de vista previa y regeneración de voz general con los subtítulos afectados. La versión del paquete se prepara para la etiqueta posterior a la aceptación.",
+    "reglas": "El responsable confirma que usa Kokoro y que el texto de subtítulos editados debe conservarse. Las voces específicas del bloque se mantienen por la regla vigente de local-narration y se regeneran con su voz efectiva; los pendientes y las voces de Kokoro están incluidos. Solo una nueva vista previa válida solicita reproducción autónoma. La presencia del clip de voz en el montaje determina la elegibilidad.",
+    "escenarios": "Se verifican autoplay, cancelación/refresco, cambio real o idéntico de voz, generación de bloques y preferencias específicas, fallo parcial, reintento, subtítulos retocados con distinta o igual duración y fondos de error. Borrado completo, borrado de voz, borrado durante síntesis y deshacer.",
+    "excepciones": "Un audio importado de un proyecto anterior se conserva, y una frase retocada que no cabe en la nueva duración impide reemplazar el audio anterior de ese bloque. Si el navegador impide reproducir automáticamente con audio se intenta reproducir silenciada y se informa. Las escenas sin clips de voz se excluyen incluso si conservan guion o audio.",
+    "coherencia": "Se mantiene el recorte manual y la sincronización de tiempo fuente, el enlace voz-subtítulos independiente para movimiento y la activación del track. Se reutilizan las reglas de generación inicial, se conserva la configuración específica de voz y se amplía solo la regeneración al cambio general. La misma consulta de clips vivos se utiliza en lotes, reintentos y aplicación."
+  }
+}

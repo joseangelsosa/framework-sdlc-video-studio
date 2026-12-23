@@ -1,0 +1,13 @@
+{
+  "huella": "83b5487951736e159fe0c1ea0b875575d317ca26fe47b51b3de99dbb3893e8c7",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La petición menciona la vista previa y la exportación; se añade el mismo botón a la barra durante esos renders, sin ampliar a importaciones ni síntesis de voz.",
+    "reglas": "Cada render tiene un control aislado que puede detener FFmpeg/FFprobe y comprobar la cancelación en las fases Python. La publicación y la cancelación comparten una decisión atómica; la sesión sigue ocupada hasta limpiar.",
+    "escenarios": "Se verifican la petición durante el proceso y antes de iniciar otro, el descarte de parciales, la conservación de resultados anteriores y el nuevo intento.",
+    "excepciones": "Interrupción repetida, carrera con el resultado publicado, error de proceso y cierre de sesión tienen comportamientos diferenciados; solo se elimina el destino reservado por la operación.",
+    "coherencia": "Proposal y design se apoyan en el uso real de subprocess y la carpeta temporal de render. El nuevo requisito complementa el mensaje persistente de operation-progress y la interfaz conserva las salidas existentes."
+  }
+}

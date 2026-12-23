@@ -1,0 +1,19 @@
+{
+  "change": "cancel-video-render",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T19:36:48.134687+00:00",
+  "duration_seconds": 0.225,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "396e8ae186814b38d581848049c2be6afa166a2c7426ffb53c5361c8192751f6",
+  "candidate_after": "396e8ae186814b38d581848049c2be6afa166a2c7426ffb53c5361c8192751f6",
+  "local_log": ".sdlc/local/eee49168-fe4b-4877-8a3e-fdcdf75a7718.log",
+  "type": "generic"
+}

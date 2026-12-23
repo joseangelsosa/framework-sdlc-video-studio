@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Permitir cancelar la generación de vista previa y la exportación desde la barra de operaciones.",
+    "alcance": "Botón Cancelar visible durante los renders, interrupción del FFmpeg/FFprobe que pertenezca a la operación activa y salida cooperativa de las fases Python. Limpieza de archivos parciales y recuperación de la interfaz.",
+    "actores": "Persona que edita o exporta un vídeo localmente.",
+    "reglas": "Cancelar solo afecta a la vista previa o exportación en curso, no al montaje ni demás operaciones. La barra informa de cancelación y mantiene el estado ocupado hasta que concluye la limpieza. Se puede volver a generar después. Si se cancela antes de publicar el resultado, no se guarda ni descarga un archivo incompleto; si el resultado ya fue publicado, se conserva como correcto.",
+    "datos": "Control de cancelación por ejecución, proceso hijo activo, avances, destino reservado y carpeta temporal de render.",
+    "excepciones": "Cancelaciones antes de iniciar FFmpeg, durante cualquier proceso hijo o durante preparación Python; cancelaciones repetidas; finalización concurrente; errores normales siguen mostrando error; se conserva cualquier archivo previo y vista previa anterior válida.",
+    "escenarios": "Cancelar durante preparación o codificación; limpiar un destino reservado; mantener el montaje y la vista previa anterior; volver a exportar; distinguir finalización y cancelación.",
+    "fuentes": "Petición del responsable y especificación operation-progress. Implementación de FFmpeg mediante subprocess.Popen/run en render.py, NiceGUI io_bound en ui.py y reserva de destinos en operation_progress.py."
+  },
+  "preguntas": []
+}

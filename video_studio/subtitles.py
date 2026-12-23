@@ -1,9 +1,9 @@
 """Frases de subtítulos en tiempos del audio fuente y composición de su capa."""
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import math
 import re
 
-from video_studio.timeline import FPS
+from video_studio.timeline import FPS, subtitle_clips
 
 
 @dataclass(frozen=True)
@@ -73,6 +73,28 @@ def scene_cues(scene, clips):
     return cues
 
 
+def retime_cues(items, previous_duration, duration):
+    """Ajusta los tiempos de las frases manuales sin cambiar textos ni orden."""
+    if items is None:
+        return None
+    cues = [Cue(**item) for item in items]
+    validate_cues(cues, previous_duration)
+    if not cues or previous_duration == duration:
+        return [asdict(cue) for cue in cues]
+    if duration < len(cues):
+        raise ValueError("La nueva narración es demasiado corta para conservar todos los subtítulos editados")
+    result = []
+    cursor = 0
+    for index, cue in enumerate(cues):
+        remaining = len(cues) - index - 1
+        start = max(cursor, min(duration - remaining - 1, round(cue.start * duration / previous_duration)))
+        end = min(duration - remaining, max(start + 1, round(cue.end * duration / previous_duration)))
+        result.append(Cue(start, end, cue.text))
+        cursor = end
+    validate_cues(result, duration)
+    return [asdict(cue) for cue in result]
+
+
 def timeline_cues(project, include_disabled=False):
     """Devuelve frases en tiempos del montaje, respetando los recortes de voz."""
     if not project.subtitles_enabled and not include_disabled:
@@ -81,7 +103,7 @@ def timeline_cues(project, include_disabled=False):
     scenes = {scene.id: scene for scene in project.scenes}
     result = []
     from video_studio.narration import narration_status
-    for clip in sorted((c for c in clips if c.kind == "audio"), key=lambda c: c.start):
+    for clip in sorted(subtitle_clips(project), key=lambda c: c.start):
         scene = scenes[clip.scene_id]
         if not scene.audio or not scene.script.strip() or narration_status(scene, project.narration_defaults, project.pronunciations) != "Lista":
             continue
@@ -93,7 +115,7 @@ def timeline_cues(project, include_disabled=False):
     return result
 
 
-def write_sequence(cues, total, width, height, size, directory, color="white", opacity=0.68):
+def write_sequence(cues, total, width, height, size, directory, color="white", opacity=0.68, cancellation=None):
     """Prepara una secuencia PNG con duraciones de fotogramas para FFmpeg."""
     from pathlib import Path
     from video_studio.subtitle_image import render_subtitle
@@ -104,6 +126,8 @@ def write_sequence(cues, total, width, height, size, directory, color="white", o
     cursor = 0
 
     def append(text, frames):
+        if cancellation is not None:
+            cancellation.check()
         if frames <= 0:
             return
         if text not in images:

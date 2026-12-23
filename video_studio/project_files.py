@@ -12,7 +12,7 @@ from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
 
 from video_studio.project import Project, asset_path
 from video_studio.render import RESOLUTIONS
-from video_studio.timeline import initialize
+from video_studio.timeline import editor_clips, initialize
 
 FORMAT = "video-studio-project"
 ARCHIVE_VERSION = 1
@@ -39,7 +39,7 @@ def editor_state(project, selected=None, selected_ids=(), scale=70, resolution="
     if not isinstance(resolution, str) or resolution not in RESOLUTIONS:
         raise ValueError("Resolución final inválida")
     scenes = {scene.id for scene in project.scenes}
-    clips = {clip.id for clip in project.clips or []}
+    clips = {clip.id for clip in editor_clips(project)}
     return {"selected": selected if selected in scenes else None,
             "selected_ids": list(dict.fromkeys(i for i in selected_ids if i in clips)),
             "scale": scale, "resolution": resolution}

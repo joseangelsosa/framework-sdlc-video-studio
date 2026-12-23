@@ -46,11 +46,19 @@ La aplicación SHALL permitir editar el guion y generar la narración del bloque
 - **THEN** se muestra el espacio de montaje vacío con la opción de abrir ZIP
 
 ### Requirement: Vista previa de imágenes
-La aplicación SHALL mostrar la imagen del bloque seleccionado mientras no haya un vídeo de ejemplo actualizado y mostrar el vídeo generado cuando esté disponible.
+La aplicación SHALL mostrar la imagen del bloque seleccionado mientras no haya un vídeo de ejemplo actualizado y mostrar el vídeo generado cuando esté disponible. La nueva vista previa SHALL solicitar reproducción automática al finalizar correctamente, sin un clic adicional. Si el navegador impide la reproducción con sonido, se intentará reproducir silenciada y se informará.
 
 #### Scenario: Imagen antes del vídeo
 - **WHEN** se selecciona una imagen sin vista previa de vídeo actualizada
 - **THEN** la vista previa muestra esa imagen
+
+#### Scenario: Reproducción automática
+- **WHEN** termina correctamente una nueva vista previa del montaje actual
+- **THEN** se solicita autoplay una sola vez, conservando los controles de reproducción
+
+#### Scenario: Vista previa cancelada o refresco posterior
+- **WHEN** se cancela la generación o se refresca el visor sin generar otra vista previa
+- **THEN** no se inicia automáticamente otra reproducción
 
 ### Requirement: Selección múltiple de clips
 La aplicación SHALL permitir añadir clips con Shift y clic y seleccionar por intersección al mantener Shift y arrastrar desde un hueco.
@@ -315,3 +323,33 @@ La aplicación SHALL incluir en el ZIP la posición del cursor, selección, esca
 #### Scenario: Cambios pendientes
 - **WHEN** el montaje cambia después de guardar y se intenta abrir otro o cerrar la página
 - **THEN** se advierte antes de perder el trabajo temporal y se permite mantener el montaje
+
+### Requirement: Enlace de voz y subtítulos
+El editor SHALL representar por cada narración disponible un grupo seleccionable de subtítulos con un símbolo de enlace independiente del enlace imagen-voz. El enlace estará activo por defecto también al abrir proyectos anteriores. Cambiarlo conservará la posición actual; los movimientos, recortes y cambios de enlace se guardarán y admitirán deshacer/repetir. Los grupos de subtítulos permitirán eliminar la selección conservando la voz.
+
+#### Scenario: Control y movimiento transitivo
+- **WHEN** ambas conexiones están activas y se desplaza cualquiera de los tres clips asociados
+- **THEN** se conserva la distancia entre imagen, voz y subtítulos; cada conexión se puede desactivar independientemente
+
+#### Scenario: Reconectar y deshacer
+- **WHEN** se desplaza un grupo separado, se recupera el enlace y se deshace la acción
+- **THEN** se conserva la posición al reconectar y se recupera el estado precedente al deshacer
+
+#### Scenario: Borrar subtítulos
+- **WHEN** se borra un grupo de subtítulos seleccionado
+- **THEN** se conserva el audio y el resto de clips y se puede deshacer
+
+### Requirement: Activación de música
+La pista de música SHALL comenzar activada y ofrecer el mismo icono de activación que la pista de subtítulos. Su estado SHALL guardarse, admitir deshacer y respetarse en la vista previa y exportación. Desactivar la pista conserva su recurso, posiciones, volumen y límites de montaje y omite la mezcla y validación de su audio para la salida.
+
+#### Scenario: Activar y desactivar música
+- **WHEN** se pulsa el icono de música y se genera la salida
+- **THEN** la música se incluye solo al estar activa y conserva sus ajustes para reactivarla
+
+#### Scenario: Música pendiente desactivada
+- **WHEN** una música pendiente está desactivada
+- **THEN** no impide exportar las demás pistas válidas
+
+#### Scenario: Preferencia de música guardada
+- **WHEN** se guarda y reabre un proyecto con la música desactivada
+- **THEN** se recupera el estado y los proyectos anteriores sin preferencia tienen música activada

@@ -1,0 +1,50 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Iniciar automáticamente la reproducción de una vista previa recién generada y regenerar las narraciones al cambiar la voz general del proyecto.",
+    "alcance": "Reproductor de vista previa, cambio de voz del proyecto y generación de todos los bloques narrados con Kokoro o pendientes, retiming de subtítulos editados, preservación de la edición y preparación de la versión 1.0.",
+    "actores": "Persona que edita el vídeo localmente.",
+    "reglas": "Una vista previa recién completada comienza a reproducirse por sí sola, con sonido si el navegador lo permite. No se repite automáticamente al refrescar otros controles o si se cancela. Cambiar la voz general regenera todas las narraciones de Kokoro y pendientes con su voz efectiva, conservando selecciones específicas del bloque y cualquier audio importado presente en un archivo anterior. Una selección idéntica no inicia una nueva regeneración. Se recalculan los tiempos de las frases cuando cambia la duración preservando los textos editados; las frases automáticas se recalculan sobre el nuevo audio. Se conserva el montaje editado y se reajustan los tiempos automáticos según el comportamiento existente. Solo se generan narraciones si existe un clip de voz del bloque en el montaje actual. Los bloques sin clips o sin pista de voz quedan excluidos de cualquier lote y se comprueba de nuevo antes de aplicar el resultado.",
+    "datos": "Preferencias de voz, guion, metadatos de síntesis y duración en fotogramas, subtítulos manuales/automáticos, enlace y desplazamiento, vista previa recién generada, versión del paquete 1.0.0. Inventario de clips vivos por identificador de bloque y tipo.",
+    "excepciones": "Si falla una síntesis, conserva el audio y subtítulos anteriores y señala los bloques afectados, que se pueden reintentar. No se sobrescriben clips manuales ni audio importado; si la reproducción audible se bloquea por el navegador, iniciar en silencio e informar. Si una duración nueva no permite mantener las frases editadas sin solaparse, conservar el resultado anterior de ese bloque e informar.",
+    "escenarios": "Autoplay solo al finalizar correctamente; cancelación y refrescos no arrancan el vídeo; voz general distinta y selección idéntica; regeneración de todos los bloques generados y pendientes con selección específica; preservar audios importados existentes; subtítulos ajustados proporcionalmente al cambiar la duración, texto manual y estilo conservados; fallo parcial y regeneración pendiente. Borrado del bloque completo o de su clip de voz, reintento y desaparición durante la síntesis; deshacer restaura la elegibilidad.",
+    "fuentes": "Petición del responsable y respuestas sobre Kokoro y mantenimiento de texto editado; documentación y especificaciones `guided-editor`, `local-narration`, `voice-subtitles`; implementación de `ui.video`, `generate_scenes`, `narration_status` y `scene_cues`. La conservación de selecciones explícitas por bloque se deduce de los requisitos vigentes y se comunicó al responsable. Prueba humana del responsable que detectó intentos de síntesis de bloques borrados."
+  },
+  "preguntas": [
+    {
+      "id": "project-voice",
+      "tipo": "refinamiento",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "Al cambiar la voz general del proyecto, algunos bloques pueden tener una voz específica o un audio importado. ¿Qué quieres regenerar?",
+      "motivo": "Precisar el tratamiento de selecciones específicas y audio ajeno a Kokoro.",
+      "opciones": [
+        "Todas las narraciones de Kokoro y pendientes, respetando voces específicas y audios importados (recomendado)",
+        "Todas las narraciones de Kokoro y pendientes con la nueva voz general, conservando los audios importados",
+        "Todos los bloques con guion con la nueva voz general, incluso los que tienen audio importado"
+      ],
+      "recomendacion": "Todas las narraciones de Kokoro y pendientes, respetando voces específicas y audios importados (recomendado)",
+      "justificacion": "La voz general conserva las excepciones propias de cada bloque previstas por la aplicación.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "No hay audios importados, las voces se generan solo desde kokoro.",
+      "estado": "respondida"
+    },
+    {
+      "id": "retiming",
+      "tipo": "refinamiento",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "Si cambia la duración de una narración que tenía subtítulos editados manualmente, ¿cómo quieres regenerarlos?",
+      "motivo": "Conservar las ediciones de texto durante el recálculo de los tiempos del audio.",
+      "opciones": [
+        "Reajustar sus tiempos conservando el texto editado (recomendado)",
+        "Regenerar las frases y los tiempos desde el guion"
+      ],
+      "recomendacion": "Reajustar sus tiempos conservando el texto editado (recomendado)",
+      "justificacion": "Los textos editados pueden ajustarse a la nueva duración sin descartarlos.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Reajustar sus tiempos conservando el texto editado (recomendado)",
+      "estado": "respondida"
+    }
+  ]
+}

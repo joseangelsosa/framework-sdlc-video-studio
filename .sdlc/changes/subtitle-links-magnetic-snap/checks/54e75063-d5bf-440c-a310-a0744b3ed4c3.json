@@ -1,0 +1,19 @@
+{
+  "change": "subtitle-links-magnetic-snap",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T18:50:38.456795+00:00",
+  "duration_seconds": 0.161,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "beb74fe10b672b3c5b1728e1b8e7629efe4b201b7522291c1c9a1eafd279c983",
+  "candidate_after": "beb74fe10b672b3c5b1728e1b8e7629efe4b201b7522291c1c9a1eafd279c983",
+  "local_log": ".sdlc/local/54e75063-d5bf-440c-a310-a0744b3ed4c3.log",
+  "type": "generic"
+}
