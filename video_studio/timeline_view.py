@@ -8,16 +8,29 @@ from video_studio.timeline import FPS
 
 STYLE_AND_SCRIPT = """
 <style>
-html, body, #q-app {height:100%; overflow:hidden}
-.nicegui-content {height:100dvh; max-height:100dvh; overflow:hidden; padding:8px 16px; gap:8px; flex-wrap:nowrap}
+html, body, #q-app {min-height:100%; overflow:auto}
+body {background:#0b101a}
+body.body--light {background:#dbe3ee}
+.nicegui-content {--vs-frame-width:max(1100px, min(100vw, 177.7778dvh));
+ width:var(--vs-frame-width); height:calc(var(--vs-frame-width) * .5625); min-height:0;
+ max-height:none; margin:0 auto; padding:10px 16px; gap:8px; overflow:hidden; flex-wrap:nowrap}
+.vs-header {display:grid; grid-template-columns:1fr auto 1fr; align-items:center; width:100%; flex:none}
+.vs-header > :last-child {justify-self:end}
 .vs-editor {flex:1; min-height:0; width:100%; display:flex; flex-direction:column; align-items:stretch; gap:8px}
-.vs-top {display:flex; justify-content:space-between; align-items:flex-start; width:100%; gap:16px; flex:none}
-.vs-preview {width:min(36vw, 360px, 42vh); aspect-ratio:16/9; background:#111827; overflow:hidden;
- border-radius:8px; display:flex; align-items:center; justify-content:center; flex:none}
+.vs-top {display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+ align-items:start; width:100%; gap:16px; flex:none}
+.vs-project-panel {display:flex; flex-direction:column; gap:8px; min-width:0}
+.vs-player-panel {display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0}
+.vs-preview {width:100%; max-width:clamp(280px, calc(var(--vs-frame-width) * .275), 440px); aspect-ratio:16/9; background:#111827; overflow:hidden;
+ border:1px solid #64748b66; border-radius:8px; display:flex; align-items:center; justify-content:center}
 .vs-preview img, .vs-preview video {width:100%; height:100%; object-fit:contain}
+.vs-output-actions {display:flex; justify-content:center; gap:8px; width:100%}
+.vs-toolbar {display:flex; align-items:center; flex-wrap:wrap; gap:8px; width:100%; flex:none}
+.vs-timeline-area {flex:1; min-height:0; width:100%; display:flex; flex-direction:column; gap:3px}
+.vs-range-tools {display:flex; align-items:center; gap:5px; padding-left:72px; min-height:28px; flex:none}
 .vs-timeline {flex:1; min-height:0; width:100%; overflow:hidden; border:1px solid #64748b55; border-radius:8px}
 .vs-modal {width:min(640px, 94vw); max-height:90dvh; overflow-y:auto}
-.vs-scroll {overflow-x:auto; overflow-y:hidden; height:100%; width:100%; padding:8px 0 16px}
+.vs-scroll {overflow-x:auto; overflow-y:auto; height:100%; width:100%; padding:8px 0 16px}
 .vs-canvas {position:relative; min-width:100%; min-height:100%; user-select:none; font:13px sans-serif; outline:none; touch-action:pan-x}
 .vs-ruler,.vs-track {position:relative; margin-left:72px; min-width:calc(100% - 72px);
  background:repeating-linear-gradient(to right,#64748b55 0px,#64748b55 1px,transparent 1px,transparent var(--vs-scale))}
@@ -30,6 +43,22 @@ html, body, #q-app {height:100%; overflow:hidden}
  overflow:hidden; box-sizing:border-box; touch-action:none}
 .vs-clip.audio {background:#166534; border-color:#4ade80}
 .vs-clip.music {background:#6b21a8; border-color:#c084fc}
+.vs-wave {position:absolute; inset:3px 0; width:100%; height:calc(100% - 6px);
+ color:#dcfce7; opacity:.72; pointer-events:none}
+.music .vs-wave {color:#f3e8ff}
+.vs-clip .vs-label, .vs-handle {position:relative; z-index:1}
+.vs-clip.audio .vs-label, .vs-clip.music .vs-label {text-shadow:0 1px 3px #111827;
+ align-self:flex-start; font-size:11px}
+.vs-audio-limit {display:none; position:absolute; top:0; height:56px; width:2px; background:#facc15;
+ z-index:7; pointer-events:none}
+.vs-audio-limit span {position:absolute; top:0; left:3px; white-space:nowrap; background:#422006;
+ color:#fef08a; font-size:11px; padding:1px 4px; border-radius:3px}
+.vs-range-mark {position:absolute; top:0; bottom:0; width:2px; background:#22d3ee;
+ pointer-events:none; z-index:4}
+.vs-range-mark span {position:absolute; top:0; left:2px; background:#155e75; color:white;
+ font-size:10px; white-space:nowrap; padding:1px 3px}
+.vs-range-mark.end {background:#fb923c}
+.vs-range-mark.end span {background:#9a3412; left:auto; right:2px}
 .vs-link {position:absolute; top:32px; width:20px; height:18px; padding:1px; border:1px solid #94a3b8;
  border-radius:4px; background:#334155; color:white; cursor:pointer; z-index:3; display:flex; align-items:center}
 .vs-link.off {background:#475569; color:#cbd5e1}
@@ -68,6 +97,21 @@ html, body, #q-app {height:100%; overflow:hidden}
      const c=byId.get(el.dataset.id);
      el.style.left=c.start*scale+'px';
      el.style.width=(c.end-c.start)*scale+'px';
+     const wave=el.querySelector('.vs-wave');
+     const resizing=gesture && ['left','right'].includes(gesture.mode);
+     const edge=gesture?.mode==='left' ? 'start' : 'end';
+     const linked=resizing && gesture.el?.dataset.link && gesture.el.dataset.link===el.dataset.link &&
+       gesture.el.dataset[edge]===el.dataset[edge];
+     const active=resizing && (gesture.el===el || linked);
+     const offset=Math.max(0,+el.dataset.offset + (active && gesture.mode==='left' ? c.start-(+el.dataset.start) : 0));
+     if (wave) {
+       wave.setAttribute('viewBox', offset+' 0 '+Math.max(1,c.end-c.start)+' 32');
+       const guide=canvas.querySelector('.vs-audio-limit[data-id="'+CSS.escape(c.id)+'"]');
+       if (guide) {
+         guide.style.left=(c.start + Math.max(0,+wave.dataset.duration-offset))*scale+'px';
+         guide.style.display=active ? 'block' : 'none';
+       }
+     }
    }
    for (const el of canvas.querySelectorAll('.vs-link')) {
      const c=positions.find(c=>c.scene===el.dataset.scene && c.kind==='image');
@@ -191,6 +235,7 @@ html, body, #q-app {height:100%; overflow:hidden}
    if (!gesture || gesture.pointer !== e.pointerId) return;
    const g = gesture; gesture = null;
    g.canvas.querySelector('.vs-marquee').style.display = 'none';
+   for (const guide of g.canvas.querySelectorAll('.vs-audio-limit')) guide.style.display='none';
    if (cancel) {
      draw(g.canvas,layout(g.canvas).clips);
      if (g.mode === 'box') select(g.canvas, g.base, g.base.at(-1));
@@ -244,9 +289,12 @@ html, body, #q-app {height:100%; overflow:hidden}
 """.replace("__RIPPLE_SCRIPT__", Path(__file__).with_name("timeline_ripple.js").read_text(encoding="utf-8"))
 
 
-def timeline_html(project, selected, scale=70, generating=None, selected_ids=()):
+def timeline_html(project, selected, scale=70, generating=None, selected_ids=(), root=None, ffmpeg="ffmpeg"):
     from video_studio.narration import narration_status
     from video_studio.ripple import block_spans, neighboring_blocks
+    from video_studio.project import asset_path
+    from video_studio.waveform import waveform, svg_wave
+    import hashlib
     clips = project.clips or []
     seconds = max(10, ceil(max((c.end for c in clips), default=0) / FPS) + 2,
                   ceil(project.playhead_frame / FPS) + 2)
@@ -281,13 +329,29 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=())
             else:
                 label = escape(f"Bloque {numbers[clip.scene_id]} · {statuses[clip.scene_id]} · {labels.get(clip.scene_id, '')}", quote=True)
             link = clip.scene_id if kind != "music" and scenes[clip.scene_id].linked else ""
+            wave = ""
+            data = None
+            if root and kind in ("audio", "music"):
+                ref = project.music.get("file") if kind == "music" else scenes[clip.scene_id].audio
+                if ref:
+                    try:
+                        data = waveform(asset_path(root, ref), ffmpeg)
+                    except (OSError, ValueError):
+                        pass
+                wave = svg_wave(data, hashlib.sha256(clip.id.encode()).hexdigest(),
+                                clip.offset, clip.end - clip.start, repeat=kind == "music")
             out.append(f'<div class="vs-clip {kind}{css}" data-id="{escape(clip.id, quote=True)}" '
                        f'data-link="{escape(link, quote=True)}" '
                        f'data-start="{clip.start}" data-end="{clip.end}" data-offset="{clip.offset}" '
                        f'title="{label}" style="left:{clip.start * scale / FPS}px;'
                        f'width:{(clip.end - clip.start) * scale / FPS}px">'
-                       f'<span class="vs-handle" data-edge="left"></span><span class="vs-label">{label}</span>'
+                       f'{wave}<span class="vs-handle" data-edge="left"></span><span class="vs-label">{label}</span>'
                        '<span class="vs-handle" data-edge="right"></span></div>')
+            if data:
+                limit = clip.start + max(0, data[0] - clip.offset)
+                text = "Fin del audio" if kind == "audio" else "Fin del audio original"
+                out.append(f'<div class="vs-audio-limit" data-id="{escape(clip.id, quote=True)}" '
+                           f'style="left:{limit * scale / FPS}px"><span>{text}</span></div>')
             if kind == "image" and any(c.scene_id == clip.scene_id and c.kind == "audio" for c in clips):
                 linked = scenes[clip.scene_id].linked
                 title = "Romper enlace con la voz" if linked else "Enlazar imagen y voz"
@@ -313,6 +377,12 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=())
                    f'title="{title}" aria-label="{title}" style="left:{x - 10}px">'
                    f'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" '
                    f'stroke-linecap="round">{icon}</svg></button>')
+    from video_studio.video_range import current_bounds
+    start, end = current_bounds(project)
+    if end > start:
+        for frame, label, css in ((start, "Inicio", "start"), (end, "Fin", "end")):
+            out.append(f'<div class="vs-range-mark {css}" style="left:{72 + frame * scale / FPS}px">'
+                       f'<span>{label}</span></div>')
     out.append(f'<div class="vs-hover"></div><div class="vs-playhead" '
                f'style="left:{72 + project.playhead_frame * scale / FPS}px"></div>'
                '<div class="vs-marquee"></div></div></div>')

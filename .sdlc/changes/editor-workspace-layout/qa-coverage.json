@@ -1,0 +1,92 @@
+{
+  "refinement": "af3a1c0fe266fb5a7637e330f674d385717e81276f2500b571c9f37e05db5b31",
+  "scenarios": {
+    "editor-workspace::Marcas automáticas::Editar montaje": {
+      "decisions": [
+        "refinamiento-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_auto_follows_clips"
+        }
+      ]
+    },
+    "editor-workspace::Marcas automáticas::Generar salida": {
+      "decisions": [
+        "refinamiento-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_preview_and_export_use_auto_bounds"
+        },
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.AudioRenderTests.test_export_range_and_fade"
+        }
+      ]
+    },
+    "editor-workspace::Marcas automáticas::Marcas manuales": {
+      "decisions": [
+        "refinamiento-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_manual_freezes_and_auto_restores"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_legacy_and_invalid_marks"
+        }
+      ]
+    },
+    "editor-workspace::Marco de edición::Acciones de salida": {
+      "decisions": [
+        "refinamiento-2"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_theme_and_output_controls"
+        }
+      ]
+    },
+    "editor-workspace::Marco de edición::Cambiar tamaño": {
+      "decisions": [
+        "refinamiento-3",
+        "refinamiento-5",
+        "refinamiento-6"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_frame_and_marks"
+        }
+      ]
+    },
+    "editor-workspace::Tema::Cambiar tema": {
+      "decisions": [
+        "refinamiento-4"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_theme_and_output_controls"
+        }
+      ]
+    },
+    "editor-workspace::Tema::Nueva sesión": {
+      "decisions": [
+        "refinamiento-4"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_theme_and_output_controls"
+        }
+      ]
+    }
+  }
+}

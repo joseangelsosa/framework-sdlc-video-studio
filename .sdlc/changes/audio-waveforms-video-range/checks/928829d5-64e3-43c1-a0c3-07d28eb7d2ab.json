@@ -1,0 +1,19 @@
+{
+  "change": "audio-waveforms-video-range",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T10:25:22.801983+00:00",
+  "duration_seconds": 0.152,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "12e902ac7a10f4e792deb179cd25b1f9b6dd50aa2a018133a1527e671d3dd745",
+  "candidate_after": "12e902ac7a10f4e792deb179cd25b1f9b6dd50aa2a018133a1527e671d3dd745",
+  "local_log": ".sdlc/local/928829d5-64e3-43c1-a0c3-07d28eb7d2ab.log",
+  "type": "generic"
+}

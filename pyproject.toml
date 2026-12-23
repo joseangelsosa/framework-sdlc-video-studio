@@ -14,3 +14,6 @@ video-studio = "video_studio.ui:main"
 
 [tool.setuptools.packages.find]
 include = ["video_studio*"]
+
+[tool.setuptools.package-data]
+video_studio = ["*.json", "*.js"]

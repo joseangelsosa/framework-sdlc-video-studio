@@ -48,3 +48,17 @@ El editor permite seleccionar varios clips con Shift y clic o con un rectángulo
 La imagen y la voz de cada bloque empiezan enlazadas para su movimiento conjunto. Un símbolo permite romper o recuperar el enlace. Una tercera pista admite música de fondo de un catálogo de Pixabay con muestras de 20 segundos y descarga al elegir. Los niveles iniciales de voz y música son 100% y 20%.
 
 Los bloques consecutivos que se tocan pueden mantener un enlace en su frontera. Al moverlos o ampliar un borde, los vecinos afectados se desplazan en la dirección del gesto hasta encontrar espacio. El símbolo de frontera permite romper el enlace o recuperarlo acercando los bloques. El movimiento se limita al inicio de la línea de tiempo.
+
+## Ondas e intervalo de salida
+
+Las pistas de voz y música muestran las ondas del audio disponible. Al redimensionar un clip se indica el final del archivo original. La música puede repetirse si el montaje supera su duración.
+
+El cursor permite fijar el inicio y el fin del vídeo con controles independientes. Las marcas se guardan en el proyecto y delimitan la exportación. Sin marcas se utiliza todo el montaje. La música se desvanece durante los dos últimos segundos de la salida, o durante el intervalo disponible si es más corto.
+
+El selector ofrece el catálogo de `video_studio/pixabay_music.json`, una búsqueda de Pixabay en otra pestaña y la importación mediante una URL HTTPS de una pista de Pixabay. La descarga requiere acceso a la página y al audio publicado.
+
+## Espacio de edición
+
+El editor mantiene un marco 16:9 centrado. En ventanas pequeñas conserva un tamaño mínimo y permite desplazar la aplicación. La vista previa se sitúa arriba, con los ajustes a la izquierda y las acciones Vista previa y Exportar debajo del reproductor.
+
+Cada sesión comienza en modo oscuro y permite cambiar al modo claro. Las marcas automáticas siguen los límites de los clips de imagen y voz. Al marcar manualmente un límite se conservan ambos valores hasta recuperar el ajuste automático. La vista previa y la exportación comparten el intervalo y el fade musical.

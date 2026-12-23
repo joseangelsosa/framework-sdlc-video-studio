@@ -1,0 +1,6 @@
+{
+  "candidate": "d0fdb13502bf9296909dfde2088764ca66dc5f193ccfe4007f6cdd52d6845720",
+  "findings": [],
+  "qa_coverage": "4fff6dd013fd214cac883c70c98e9050ba752724e6583ac0c61ce862b5116106",
+  "qa_notes": "Se contrastaron los siete escenarios y las decisiones de refinamiento. Se verificaron en navegador la distribución con proyecto temporal, el tema oscuro y el cambio a claro. Las pruebas cubren límites automáticos y manuales, persistencia y exportaciones reales. La adaptación a ventanas pequeñas se verificó por CSS y pruebas de estructura."
+}

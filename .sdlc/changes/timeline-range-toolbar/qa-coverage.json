@@ -1,0 +1,46 @@
+{
+  "refinement": "aff6e1e0ba7dcfeab6508148f387dc2e243d2d571c934eb2dc8b77200583e8a3",
+  "scenarios": {
+    "guided-editor::Barra de marcas de vídeo::Ajuste automático": {
+      "decisions": [
+        "refinamiento-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_range_toolbar.RangeToolbarTests.test_icon_actions_and_descriptions"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_manual_freezes_and_auto_restores"
+        }
+      ]
+    },
+    "guided-editor::Barra de marcas de vídeo::Descripción de acciones": {
+      "decisions": [
+        "refinamiento-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_range_toolbar.RangeToolbarTests.test_icon_actions_and_descriptions"
+        }
+      ]
+    },
+    "guided-editor::Barra de marcas de vídeo::Marcar límites": {
+      "decisions": [
+        "refinamiento-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_range_toolbar.RangeToolbarTests.test_icon_actions_and_descriptions"
+        },
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.RangeTests.test_marks_and_persistence"
+        }
+      ]
+    }
+  }
+}

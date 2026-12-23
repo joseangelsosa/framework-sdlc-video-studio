@@ -77,6 +77,7 @@ class TimelineTests(unittest.TestCase):
                 audio.writeframes(b"\0\0" * 12000)
             append_scene(project, scene, 15)
             edit_clip(project, project.clips[0].id, 15, 30, 0)
+            project.video_start, project.video_end, project.video_auto = 0, 30, False
             output = render_timeline(project, root, root / "preview.mp4", preview=True)
             streams = probe(output)["streams"]
             video = next(s for s in streams if s["codec_type"] == "video")

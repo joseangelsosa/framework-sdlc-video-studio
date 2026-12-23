@@ -1,0 +1,6 @@
+{
+  "candidate": "8f3e34d102a045cc3ad77a1ceb347b54558cff79a9c970f072029dfb9df0f27a",
+  "findings": [],
+  "qa_coverage": "f2738388b2334982148e749ee5c75ae2221f24d827bcdcee044ed351a7f9e428",
+  "qa_notes": "Se contrastaron los tres escenarios con los manejadores existentes y las etiquetas. El navegador mostró los iconos sobre las pistas y sus descripciones accesibles."
+}

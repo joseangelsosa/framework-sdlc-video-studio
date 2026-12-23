@@ -1,0 +1,7 @@
+{
+  "change": "audio-waveforms-video-range",
+  "number": 1,
+  "reason": "Corregir fixture de persistencia sin propietarios de clips y verificar render del intervalo",
+  "candidate": "3b8aacea1a54b87736d2415d61650d70ae82f03217376ddc2291bea274ea9975",
+  "date": "2026-12-23T10:23:28.898511+00:00"
+}

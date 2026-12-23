@@ -143,9 +143,11 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
         raise ValueError("La línea de tiempo está vacía")
     width, height = (480, 270) if preview else RESOLUTIONS[resolution]
     scenes = {scene.id: scene for scene in project.scenes}
-    total = max((clip.end for clip in project.clips if clip.kind != "music"), default=0)
-    if not total:
-        raise ValueError("El montaje no contiene imagen ni voz")
+    from dataclasses import replace
+    from video_studio.video_range import cropped_clips, music_fade, video_range
+    start, end = video_range(project)
+    project = replace(project, clips=cropped_clips(project.clips, start, end))
+    total = end - start
     target = Path(destination).resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".render-", dir=target.parent) as temp:
@@ -212,7 +214,8 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
             duration = (min(music.end, total) - music.start) / FPS
             delay_samples = music.start * (48000 // FPS)
             graph += (f";[2:a]aresample=48000,atrim=start={music.offset / FPS:.9f}:duration={duration:.9f},"
-                      f"asetpts=PTS-STARTPTS,volume={project.music_volume:.6f},"
+                      f"asetpts=PTS-STARTPTS,volume={project.music_volume:.6f}"
+                      f"{music_fade(duration, music.start / FPS, total / FPS)},"
                       f"adelay={delay_samples}S:all=1[bg];"
                       "[voice][bg]amix=inputs=2:duration=first:normalize=0,"
                       "alimiter=limit=0.98:level=0:latency=1[mix]")

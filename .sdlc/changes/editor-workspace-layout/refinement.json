@@ -1,0 +1,146 @@
+{
+  "version": 2,
+  "ficha": {
+    "objetivo": "Reorganizar el espacio de edición y automatizar marcas de vídeo.",
+    "alcance": "Marco 16:9, vista previa central superior con acciones debajo, ajustes a la izquierda, línea de tiempo inferior y tema oscuro inicial con selector.",
+    "actores": "Persona que edita el vídeo.",
+    "reglas": "Las marcas siguen imagen y voz hasta una edición manual. Un control recupera el modo automático. Vista previa y exportación usan el mismo intervalo.",
+    "datos": "Marcas en fotogramas, modo automático o manual, tema de sesión.",
+    "excepciones": "Ventanas pequeñas desplazan toda la aplicación manteniendo su tamaño mínimo. Los proyectos existentes conservan marcas manuales.",
+    "escenarios": "Cambiar tamaño y tema, generar ambas salidas, editar clips y recuperar marcas automáticas.",
+    "fuentes": "Petición, captura y respuestas del responsable en dos rondas de refinamiento."
+  },
+  "preguntas": [
+    {
+      "id": "refinamiento-1",
+      "tipo": "refinamiento",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "Marcas automáticas",
+      "motivo": "Concretar el comportamiento de Marcas automáticas",
+      "opciones": [
+        "Sincronización automática hasta editar manualmente",
+        "Calcular una vez al pulsar el control",
+        "Inicio y fin con modos automáticos independientes"
+      ],
+      "recomendacion": "Sincronización automática hasta editar manualmente",
+      "justificacion": "Decisión funcional sobre Marcas automáticas",
+      "presentacion": "Ronda interactiva de refinamiento en la conversación",
+      "respuesta": "Sincronización automática hasta editar manualmente",
+      "estado": "respondida"
+    },
+    {
+      "id": "refinamiento-2",
+      "tipo": "refinamiento",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "Distribución",
+      "motivo": "Concretar el comportamiento de Distribución",
+      "opciones": [
+        "Centro superior, ajustes a la izquierda",
+        "Izquierda superior, ajustes a la derecha",
+        "Centro superior a todo el ancho"
+      ],
+      "recomendacion": "Centro superior, ajustes a la izquierda",
+      "justificacion": "Decisión funcional sobre Distribución",
+      "presentacion": "Ronda interactiva de refinamiento en la conversación",
+      "respuesta": "Centro superior, ajustes a la izquierda",
+      "estado": "respondida"
+    },
+    {
+      "id": "refinamiento-3",
+      "tipo": "refinamiento",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "Tamaño",
+      "motivo": "Concretar el comportamiento de Tamaño",
+      "opciones": [
+        "Ocupar la ventana y adaptar paneles",
+        "Mantener una relación fija para toda la interfaz",
+        "Ventana con tamaño máximo centrado"
+      ],
+      "recomendacion": "Ocupar la ventana y adaptar paneles",
+      "justificacion": "Decisión funcional sobre Tamaño",
+      "presentacion": "Ronda interactiva de refinamiento en la conversación",
+      "respuesta": "Mantener una relación fija para toda la interfaz",
+      "estado": "respondida"
+    },
+    {
+      "id": "refinamiento-4",
+      "tipo": "refinamiento",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "Tema",
+      "motivo": "Concretar el comportamiento de Tema",
+      "opciones": [
+        "Recordar la elección localmente",
+        "Iniciar siempre en oscuro",
+        "Seguir el tema del sistema después de la primera visita"
+      ],
+      "recomendacion": "Recordar la elección localmente",
+      "justificacion": "Decisión funcional sobre Tema",
+      "presentacion": "Ronda interactiva de refinamiento en la conversación",
+      "respuesta": "Iniciar siempre en oscuro",
+      "estado": "respondida"
+    },
+    {
+      "id": "refinamiento-5",
+      "tipo": "refinamiento",
+      "ronda": 2,
+      "critica": true,
+      "pregunta": "Relación",
+      "motivo": "Concretar el comportamiento de Relación",
+      "opciones": [
+        "16:9",
+        "16:10",
+        "4:3"
+      ],
+      "recomendacion": "16:9",
+      "justificacion": "Decisión funcional sobre Relación",
+      "presentacion": "Ronda interactiva de refinamiento en la conversación",
+      "respuesta": "16:9",
+      "estado": "respondida"
+    },
+    {
+      "id": "refinamiento-6",
+      "tipo": "refinamiento",
+      "ronda": 2,
+      "critica": true,
+      "pregunta": "Ventana pequeña",
+      "motivo": "Concretar el comportamiento de Ventana pequeña",
+      "opciones": [
+        "Ajustar el marco y desplazar paneles",
+        "Mantener tamaño mínimo con desplazamiento de toda la app",
+        "Reducir todos los controles proporcionalmente"
+      ],
+      "recomendacion": "Ajustar el marco y desplazar paneles",
+      "justificacion": "Decisión funcional sobre Ventana pequeña",
+      "presentacion": "Ronda interactiva de refinamiento en la conversación",
+      "respuesta": "Mantener tamaño mínimo con desplazamiento de toda la app",
+      "estado": "respondida"
+    },
+    {
+      "id": "validacion-1",
+      "tipo": "validacion",
+      "ronda": 3,
+      "critica": true,
+      "pregunta": "¿Apruebas esta ficha para implementar el cambio?",
+      "motivo": "Validar la ficha refinada",
+      "opciones": [
+        "Aprobar",
+        "Corregir"
+      ],
+      "recomendacion": "Aprobar",
+      "justificacion": "Recoge las respuestas del responsable",
+      "presentacion": "Ficha funcional refinada presentada en la conversación",
+      "respuesta": "sí",
+      "estado": "aprobada",
+      "contenido": "b59dc9afe8a4dc866f2c06962a1cc46e4b2f1a3745d8d8fd670d62254ebd4475"
+    }
+  ],
+  "aprobacion": {
+    "huella": "af3a1c0fe266fb5a7637e330f674d385717e81276f2500b571c9f37e05db5b31",
+    "responsable": "Responsable del proyecto",
+    "decision": "sí"
+  }
+}

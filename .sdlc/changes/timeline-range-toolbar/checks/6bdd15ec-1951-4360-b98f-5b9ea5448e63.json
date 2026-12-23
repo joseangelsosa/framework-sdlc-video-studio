@@ -1,0 +1,19 @@
+{
+  "change": "timeline-range-toolbar",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T10:48:17.810318+00:00",
+  "duration_seconds": 0.159,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "8f3e34d102a045cc3ad77a1ceb347b54558cff79a9c970f072029dfb9df0f27a",
+  "candidate_after": "8f3e34d102a045cc3ad77a1ceb347b54558cff79a9c970f072029dfb9df0f27a",
+  "local_log": ".sdlc/local/6bdd15ec-1951-4360-b98f-5b9ea5448e63.log",
+  "type": "generic"
+}

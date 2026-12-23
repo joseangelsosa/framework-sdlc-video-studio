@@ -1,0 +1,7 @@
+{
+  "change": "audio-waveforms-video-range",
+  "number": 2,
+  "reason": "Mostrar guía y actualizar onda de voz al redimensionar su imagen enlazada",
+  "candidate": "19db8f4149d16d40a02bc88cbf2fbcd5b059e8151cc37a37a98af2a3b7078c7f",
+  "date": "2026-12-23T10:25:02.474832+00:00"
+}

@@ -18,6 +18,7 @@ from video_studio.render import RESOLUTIONS, audio_duration, render_timeline, va
 from video_studio.timeline import (FPS, append_scene, edit_clip, frames, initialize, move_clips,
                                    resize_automatic, sync_music_extent)
 from video_studio.timeline_view import STYLE_AND_SCRIPT, timeline_html
+from video_studio.video_range import set_automatic, set_boundary
 
 
 def fingerprint(project):
@@ -26,7 +27,7 @@ def fingerprint(project):
     return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
 
 
-def main():
+def build_editor():
     client = ui.context.client
 
     def notify(message, **kwargs):
@@ -36,10 +37,11 @@ def main():
     state = {"project": None, "root": None, "selected": None, "selected_ids": [], "busy": False, "preview_hash": None,
              "preview": None, "scale": 70, "generating": None}
     ui.add_body_html(STYLE_AND_SCRIPT)
-    with ui.row().classes("w-full items-center justify-between"):
-        ui.button("Abrir ZIP", icon="folder_zip", on_click=lambda: zip_dialog.open())
+    dark = ui.dark_mode(True)
+    with ui.element("div").classes("vs-header"):
+        ui.button("Abrir ZIP", icon="folder_zip", on_click=lambda: zip_dialog.open()).style("justify-self:start")
         ui.label("Video Studio").classes("text-2xl font-bold")
-        ui.button("Exportar", icon="file_download", on_click=lambda: export_dialog())
+        ui.button(icon="brightness_6", on_click=dark.toggle).props('flat round aria-label="Alternar tema claro y oscuro"').tooltip("Alternar tema claro y oscuro")
     async def upload_package(event):
         if state["busy"]:
             notify("Espera a que termine la operación", type="warning")
@@ -447,7 +449,7 @@ def main():
     def tracks():
         if state["project"]:
             ui.html(timeline_html(state["project"], state["selected"], state["scale"], state["generating"],
-                                  state["selected_ids"]),
+                                  state["selected_ids"], state["root"], ffmpeg.value),
                     sanitize=False).classes("w-full")
 
     @ui.refreshable
@@ -555,7 +557,9 @@ def main():
         with ui.dialog() as dialog, ui.card().classes("w-full max-w-lg"):
             ui.label("Música de fondo").classes("text-xl font-bold")
             ui.label("Elige una pista de Pixabay. Las muestras duran 20 segundos.")
-            options = {key: f"{item['title']} · {item['author']}" for key, item in music.CATALOG.items()}
+            ui.link("Abrir búsqueda de música en Pixabay", music.CONFIG["search_url"], new_tab=True)
+            custom = ui.input("URL de otra pista de Pixabay", placeholder="https://pixabay.com/music/…").classes("w-full")
+            options = {key: item["title"] for key, item in music.CATALOG.items()}
             choice = ui.radio(options, value=current).classes("w-full")
             sample = ui.audio("", controls=True).classes("w-full")
             sample.set_visibility(False)
@@ -564,13 +568,22 @@ def main():
                 source.props(f'href="{music.CATALOG[event.value]["page"]}"')
                 sample.pause()
                 sample.set_visibility(False)
-            choice.on_value_change(change_source)
+            def select_catalog(event):
+                custom.value = ""
+                source.set_visibility(True)
+                change_source(event)
+            choice.on_value_change(select_catalog)
+            def custom_changed(event):
+                source.set_visibility(not bool((event.value or "").strip()))
+                sample.pause()
+                sample.set_visibility(False)
+            custom.on_value_change(custom_changed)
             async def listen():
-                track = choice.value
+                track = (custom.value or "").strip() or choice.value
                 try:
                     listen_button.disable()
                     data = await background.io_bound(music.preview, track, ffmpeg.value)
-                    if choice.value == track:
+                    if ((custom.value or "").strip() or choice.value) == track:
                         sample.set_source("data:audio/mpeg;base64," + base64.b64encode(data).decode())
                         sample.set_visibility(True)
                         sample.play()
@@ -581,7 +594,7 @@ def main():
             async def apply_music():
                 if state["busy"]:
                     return
-                track = choice.value
+                track = (custom.value or "").strip() or choice.value
                 state["busy"] = True
                 try:
                     sample.pause()
@@ -653,46 +666,75 @@ def main():
     @ui.refreshable
     def editor():
         project = state["project"]
+
+        def mark_boundary(side):
+            try:
+                set_boundary(project, side, project.playhead_frame)
+                save()
+                tracks.refresh()
+            except ValueError as exc:
+                error(exc)
+
+        def restore_automatic():
+            set_automatic(project)
+            save()
+            tracks.refresh()
+
         with ui.element("div").classes("vs-top"):
-            with ui.column().classes("flex-1 gap-2"):
+            with ui.element("div").classes("vs-project-panel"):
+                ui.label("Proyecto").classes("text-lg font-semibold")
                 if project:
                     def title_changed(event):
                         project.title = event.value
                         save()
-                    ui.input("Título del vídeo", value=project.title, on_change=title_changed).classes("w-full max-w-xl")
-                else:
-                    ui.label("Montaje de vídeo").classes("text-2xl font-bold")
+                    ui.input("Título del vídeo", value=project.title, on_change=title_changed).classes("w-full")
                 with ui.row().classes("items-center gap-2"):
                     ui.button("Proyecto y ajustes", on_click=project_dialog.open).props("flat")
                     if project:
                         ui.button("Voz del proyecto", on_click=voice_dialog).props("flat")
-                        ui.button("Generar vídeo de ejemplo", on_click=lambda: make_video(True)).props("outline")
-            player()
-        with ui.row().classes("w-full items-center gap-2"):
+            with ui.element("div").classes("vs-player-panel"):
+                player()
+                with ui.element("div").classes("vs-output-actions"):
+                    ui.button("Vista previa", icon="play_arrow", on_click=lambda: make_video(True)).props("outline").set_enabled(bool(project))
+                    ui.button("Exportar", icon="file_download", on_click=export_dialog).set_enabled(bool(project))
+        with ui.element("div").classes("vs-toolbar"):
             ui.label("Montaje").classes("text-xl font-bold")
             ui.button(icon="remove", on_click=lambda: set_zoom(max(15, state["scale"] // 2))).props("flat")
-            ui.slider(min=15, max=160, step=5, value=state["scale"], on_change=change_zoom).classes("w-32")
+            ui.slider(min=15, max=160, step=5, value=state["scale"], on_change=change_zoom).classes("w-28")
             ui.button(icon="add", on_click=lambda: set_zoom(min(160, state["scale"] * 2))).props("flat")
             if project:
                 ui.button("Añadir bloque", on_click=add_block).props("outline")
                 ui.button("Reintentar pendientes", on_click=lambda: schedule_narration(project)).props("flat")
+                ui.button("Añadir música", icon="library_music", on_click=music_dialog).props("outline")
         if project:
-            with ui.row().classes("w-full items-center gap-2"):
-                ui.button("Elegir música", icon="library_music", on_click=music_dialog).props("outline")
+            with ui.element("div").classes("vs-toolbar"):
                 volume_control(project, "voice_volume", "Voz")
                 volume_control(project, "music_volume", "Música")
-        with ui.element("div").classes("vs-timeline"):
+        with ui.element("div").classes("vs-timeline-area"):
             if project:
-                tracks()
-            else:
-                ui.html(timeline_html(Project("", clips=[]), None), sanitize=False).classes("w-full")
+                with ui.element("div").classes("vs-range-tools").props('role="toolbar" aria-label="Intervalo del vídeo"'):
+                    ui.button(icon="first_page", on_click=lambda: mark_boundary("start")).props(
+                        'flat round dense color=grey title="Marcar inicio en el cursor" aria-label="Marcar inicio"')
+                    ui.button(icon="last_page", on_click=lambda: mark_boundary("end")).props(
+                        'flat round dense color=grey title="Marcar fin en el cursor" aria-label="Marcar fin"')
+                    ui.button(icon="fit_screen", on_click=restore_automatic).props(
+                        'flat round dense color=grey title="Ajustar inicio y fin automáticamente" aria-label="Ajustar automáticamente"')
+            with ui.element("div").classes("vs-timeline"):
+                if project:
+                    tracks()
+                else:
+                    ui.html(timeline_html(Project("", clips=[]), None), sanitize=False).classes("w-full")
         ui.label("Shift + clic o arrastre desde un hueco para seleccionar. Arrastra o usa ← → para mover. "
-                 "Clic fuera para deseleccionar y marcar el inicio. Doble clic para editar.").classes("text-gray-500 text-sm")
+                 "Clic en la línea para situar el cursor. Usa Marcar inicio o fin para delimitar el vídeo.").classes("text-gray-500 text-sm")
 
     with ui.dialog() as details_dialog, ui.card().classes("vs-modal"):
         details()
     with ui.element("div").classes("vs-editor"):
         editor()
+
+
+def main():
+    ui.page("/")(build_editor)
     ui.run(host="127.0.0.1", port=int(os.environ.get("VIDEO_STUDIO_PORT", "8080")),
            title="Video Studio", reload=False)
 

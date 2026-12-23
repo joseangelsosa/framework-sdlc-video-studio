@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "ficha": {
+    "objetivo": "Simplificar la ubicación de las marcas de vídeo.",
+    "alcance": "Eliminar el panel superior de intervalo y mover sus tres acciones a iconos sobre las pistas.",
+    "actores": "Persona que edita el vídeo.",
+    "reglas": "Los iconos conservan las acciones actuales y muestran descripciones al pasar el ratón.",
+    "datos": "Intervalo automático o manual existente.",
+    "excepciones": "Sin proyecto no se ejecutan acciones de intervalo.",
+    "escenarios": "Marcar inicio, marcar fin, recuperar automático y consultar descripciones.",
+    "fuentes": "Petición del responsable y ficha presentada en la conversación."
+  },
+  "preguntas": [
+    {
+      "id": "refinamiento-1",
+      "tipo": "refinamiento",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "¿Qué acciones quieres convertir en iconos?",
+      "motivo": "Delimitar la barra.",
+      "opciones": [
+        "Solo las tres acciones del intervalo",
+        "Todas las acciones de montaje y audio",
+        "Solo inicio y fin, dejando automático con texto"
+      ],
+      "recomendacion": "Solo las tres acciones del intervalo",
+      "justificacion": "Conservar los demás controles visibles.",
+      "presentacion": "Pregunta interactiva en la conversación",
+      "respuesta": "Solo las tres acciones del intervalo"
+    },
+    {
+      "id": "validacion-1",
+      "tipo": "validacion",
+      "ronda": 2,
+      "critica": true,
+      "pregunta": "¿Apruebas esta ficha para implementarla?",
+      "motivo": "Validar el alcance.",
+      "opciones": [
+        "Aprobar",
+        "Corregir"
+      ],
+      "recomendacion": "Aprobar",
+      "justificacion": "Recoge el alcance refinado.",
+      "presentacion": "Ficha funcional presentada en la conversación",
+      "respuesta": "sí",
+      "contenido": "089ebb039f08d102c174b92e810adba1306ada5ee5c1e6f7b2001dc9def62019",
+      "estado": "aprobada"
+    }
+  ],
+  "aprobacion": {
+    "huella": "aff6e1e0ba7dcfeab6508148f387dc2e243d2d571c934eb2dc8b77200583e8a3",
+    "responsable": "Responsable del proyecto",
+    "decision": "sí"
+  }
+}

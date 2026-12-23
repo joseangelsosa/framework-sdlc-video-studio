@@ -38,6 +38,9 @@ class Project:
     voice_volume: float = 1.0
     music_volume: float = 0.2
     block_links: list[list[str]] = field(default_factory=list)
+    video_start: int = 0
+    video_end: int | None = None
+    video_auto: bool | None = None
 
     def add_scene(self):
         scene = Scene()
@@ -85,10 +88,16 @@ class Project:
                       narration_defaults=data.get("narration_defaults", {}),
                       playhead_frame=data.get("playhead_frame", 0), music=data.get("music", {}),
                       voice_volume=data.get("voice_volume", 1.0), music_volume=data.get("music_volume", 0.2),
-                      block_links=data.get("block_links", []))
+                      block_links=data.get("block_links", []), video_start=data.get("video_start", 0),
+                      video_end=data.get("video_end"), video_auto=data.get("video_auto"))
         if (not isinstance(project.music, dict) or any(type(v) not in (int, float) or not 0 <= v <= 1
                 for v in (project.voice_volume, project.music_volume))):
             raise ValueError("Configuración de música o volumen inválida")
+        if project.video_auto is not None and type(project.video_auto) is not bool:
+            raise ValueError("Modo de marcas inválido")
+        if (type(project.video_start) is not int or project.video_start < 0 or
+                (project.video_end is not None and (type(project.video_end) is not int or project.video_end <= project.video_start))):
+            raise ValueError("Intervalo de vídeo inválido")
         if type(project.playhead_frame) is not int or project.playhead_frame < 0:
             raise ValueError("Marca temporal inválida")
         if clips is not None:

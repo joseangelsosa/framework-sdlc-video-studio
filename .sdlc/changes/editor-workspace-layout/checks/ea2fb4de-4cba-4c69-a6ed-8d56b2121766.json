@@ -1,0 +1,19 @@
+{
+  "change": "editor-workspace-layout",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T10:38:46.732095+00:00",
+  "duration_seconds": 0.155,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "d0fdb13502bf9296909dfde2088764ca66dc5f193ccfe4007f6cdd52d6845720",
+  "candidate_after": "d0fdb13502bf9296909dfde2088764ca66dc5f193ccfe4007f6cdd52d6845720",
+  "local_log": ".sdlc/local/ea2fb4de-4cba-4c69-a6ed-8d56b2121766.log",
+  "type": "generic"
+}
