@@ -1,9 +1,9 @@
-# Editor workspace
+# editor-workspace Specification
 
 ## Purpose
 Organiza el espacio del editor y sus controles de salida de vídeo.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Marco de edición
 La interfaz SHALL mantener un marco centrado de 16:9 con un tamaño mínimo y desplazamiento de toda la aplicación en ventanas pequeñas.
@@ -28,7 +28,7 @@ La interfaz SHALL iniciar en modo oscuro y permitir alternar al modo claro duran
 - **THEN** el tema inicial es oscuro
 
 ### Requirement: Marcas automáticas
-El intervalo automático SHALL seguir el primer y último clip de imagen o voz hasta una edición manual.
+El intervalo automático SHALL seguir el primer y último clip de imagen, voz o música hasta una edición manual.
 
 #### Scenario: Editar montaje
 - **WHEN** cambian los clips en modo automático

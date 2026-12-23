@@ -26,7 +26,16 @@ body.body--light {background:#dbe3ee}
 .vs-preview img, .vs-preview video {width:100%; height:100%; object-fit:contain}
 .vs-output-actions {display:flex; justify-content:center; gap:8px; width:100%}
 .vs-toolbar {display:flex; align-items:center; flex-wrap:wrap; gap:8px; width:100%; flex:none}
-.vs-timeline-area {flex:1; min-height:0; width:100%; display:flex; flex-direction:column; gap:3px}
+.vs-timeline-area {flex:1; min-height:0; min-width:0; width:100%; display:flex; gap:8px; overflow:hidden}
+.vs-track-panel {flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:3px}
+.vs-history {flex:0 0 210px; min-height:0; display:flex; flex-direction:column; gap:4px;
+ border:1px solid #64748b55; border-radius:8px; padding:6px; overflow:hidden}
+.vs-history-heading {display:flex; align-items:center; justify-content:space-between; flex:none}
+.vs-history-list {overflow-y:auto; min-height:0; display:flex; flex-direction:column; align-items:stretch}
+.vs-history-entry {font-size:11px !important; min-height:26px !important; text-align:left}
+.vs-history-entry .q-icon {font-size:16px !important; margin-right:4px}
+.vs-history-entry .q-btn__content {flex-wrap:nowrap; justify-content:flex-start; overflow:hidden}
+.vs-history-current {background:#2563eb44}
 .vs-range-tools {display:flex; align-items:center; gap:5px; padding-left:72px; min-height:28px; flex:none}
 .vs-timeline {flex:1; min-height:0; width:100%; overflow:hidden; border:1px solid #64748b55; border-radius:8px}
 .vs-modal {width:min(640px, 94vw); max-height:90dvh; overflow-y:auto}
@@ -276,7 +285,26 @@ body.body--light {background:#dbe3ee}
    }
  });
  document.addEventListener('keydown', e => {
+   if (e.target.closest('input, textarea, [contenteditable="true"], .q-field')) return;
+   if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+     const key = e.key.toLowerCase();
+     const direction = key === 'y' || (key === 'z' && e.shiftKey) ? 'redo' : key === 'z' ? 'undo' : null;
+     if (direction && document.querySelector('.vs-history')) {
+       e.preventDefault();
+       emitEvent('vs_history', {direction});
+       return;
+     }
+   }
    const canvas = e.target.closest('.vs-canvas');
+   if (canvas && !gesture && ['Delete','Backspace'].includes(e.key)) {
+     const items = selected(canvas);
+     if (items.length) {
+       e.preventDefault();
+       restoreFocus = true;
+       emitEvent('vs_delete', {ids:items.map(el=>el.dataset.id)});
+     }
+     return;
+   }
    if (!canvas || gesture || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
    const items = selected(canvas);
    if (!items.length) return;

@@ -1,0 +1,7 @@
+{
+  "change": "editor-history-default-music",
+  "number": 1,
+  "reason": "Corregir la prueba de música pendiente para aislarla de archivos de escena no preparados",
+  "candidate": "db339a839710a9307afb692f1e3b56a25de07ec9fd81ae9613bd371a1896c3f4",
+  "date": "2026-12-23T11:07:07.499489+00:00"
+}

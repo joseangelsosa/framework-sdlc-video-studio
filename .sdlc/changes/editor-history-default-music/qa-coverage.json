@@ -1,0 +1,166 @@
+{
+  "refinement": "ca5adc4eee954c57ee345c61820d29ad3bfb8984dfac12cf7f24da81a53a8018",
+  "scenarios": {
+    "guided-editor::Borrado independiente::Clip enlazado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_edit_history.EditHistoryTests.test_delete_linked_clip_preserves_other_times_and_restores_links"
+        }
+      ]
+    },
+    "guided-editor::Borrado independiente::Selección múltiple": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_edit_history.EditHistoryTests.test_multiple_delete_keeps_remaining_positions"
+        }
+      ]
+    },
+    "guided-editor::Descripciones del historial::Editar un bloque": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_operation_catalog.OperationCatalogTests.test_context_identifies_block_and_clip"
+        },
+        {
+          "check": "unit",
+          "id": "test_operation_catalog.OperationCatalogTests.test_history_keeps_icon_and_description"
+        }
+      ]
+    },
+    "guided-editor::Descripciones del historial::Eliminar varios clips": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_operation_catalog.OperationCatalogTests.test_context_identifies_block_and_clip"
+        }
+      ]
+    },
+    "guided-editor::Descripciones del historial::Nueva operación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_operation_catalog.OperationCatalogTests.test_documentation_matches_catalog"
+        },
+        {
+          "check": "unit",
+          "id": "test_operation_catalog.OperationCatalogTests.test_editor_save_operations_are_registered"
+        }
+      ]
+    },
+    "guided-editor::Espacio para el historial::Reducir ventana": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_edit_history.EditHistoryTests.test_history_controls_and_scrolling_styles"
+        }
+      ]
+    },
+    "guided-editor::Historial de edición::Cambiar de proyecto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_edit_history.EditHistoryTests.test_limit_branch_and_reset"
+        }
+      ]
+    },
+    "guided-editor::Historial de edición::Límite y nueva edición": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_edit_history.EditHistoryTests.test_limit_branch_and_reset"
+        }
+      ]
+    },
+    "guided-editor::Historial de edición::Recuperar borrado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_edit_history.EditHistoryTests.test_delete_linked_clip_preserves_other_times_and_restores_links"
+        }
+      ]
+    },
+    "guided-editor::Importación de música::Archivo inválido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.PixabayTests.test_invalid_audio_leaves_existing_files_untouched"
+        }
+      ]
+    },
+    "guided-editor::Importación de música::Importar audio": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.PixabayTests.test_import_audio_validates_before_copying"
+        }
+      ]
+    },
+    "guided-editor::Música inicial::Proyecto existente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_edit_history.EditHistoryTests.test_default_is_copied_locally_and_existing_choice_preserved"
+        }
+      ]
+    },
+    "guided-editor::Música inicial::Proyecto nuevo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_edit_history.EditHistoryTests.test_default_is_copied_locally_and_existing_choice_preserved"
+        }
+      ]
+    },
+    "guided-editor::Música inicial::Recurso inicial ausente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_edit_history.EditHistoryTests.test_missing_default_preserves_project"
+        }
+      ]
+    },
+    "guided-editor::Intervalo automático con música::Música al inicio": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_auto_includes_music_before_and_after_blocks"
+        }
+      ]
+    },
+    "guided-editor::Intervalo automático con música::Música al final": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_auto_includes_music_before_and_after_blocks"
+        }
+      ]
+    },
+    "guided-editor::Intervalo automático con música::Intervalo manual": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_auto_includes_music_before_and_after_blocks"
+        }
+      ]
+    }
+  }
+}

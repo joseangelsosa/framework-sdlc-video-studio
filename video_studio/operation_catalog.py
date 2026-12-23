@@ -1,0 +1,80 @@
+"""Catálogo de operaciones visibles en el historial del editor."""
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Operation:
+    icon: str
+    template: str
+
+
+@dataclass(frozen=True)
+class Description:
+    icon: str
+    text: str
+
+
+OPERATIONS = {
+    "add_block": Operation("add_circle", "Añadir · {target}"),
+    "delete_block": Operation("delete", "Eliminar · {target}"),
+    "move": Operation("open_with", "Mover · {target}"),
+    "trim": Operation("content_cut", "Recortar · {target}"),
+    "delete": Operation("delete", "Eliminar · {target}"),
+    "link_pair": Operation("link", "Enlace de voz · {target}"),
+    "unlink_pair": Operation("link_off", "Separar voz · {target}"),
+    "link_blocks": Operation("link", "Enlace · {target}"),
+    "unlink_blocks": Operation("link_off", "Separar · {target}"),
+    "script": Operation("edit", "Guion · {target}"),
+    "image": Operation("image", "Imagen · {target}"),
+    "audio": Operation("graphic_eq", "Voz · {target}"),
+    "narration": Operation("mic", "Narración · {target}"),
+    "scene_voice": Operation("record_voice_over", "Voz · {target}"),
+    "project_voice": Operation("record_voice_over", "Voz del proyecto"),
+    "music": Operation("music_note", "Música · {target}"),
+    "voice_volume": Operation("volume_up", "Volumen de voz · {target}"),
+    "music_volume": Operation("volume_up", "Volumen de música · {target}"),
+    "title": Operation("edit", "Título del proyecto"),
+    "video_start": Operation("movie", "Inicio del vídeo"),
+    "video_end": Operation("movie", "Fin del vídeo"),
+    "video_auto": Operation("movie", "Intervalo del vídeo"),
+}
+
+CLIP_NAMES = {"image": "Imagen", "audio": "Voz", "music": "Música"}
+CLIP_PLURALS = {"image": "imágenes", "audio": "voces", "music": "pistas de música"}
+
+
+def describe(operation, project, scene_ids=(), clip_ids=()):
+    """Resuelve los nombres visibles antes de eliminar los elementos."""
+    spec = OPERATIONS[operation]
+    numbers = {scene.id: i for i, scene in enumerate(project.scenes, 1)}
+    selected = set(clip_ids)
+    clips = [c for c in project.clips or [] if c.id in selected]
+    if len(clips) > 1:
+        kinds = {c.kind for c in clips}
+        target = f"{len(clips)} {CLIP_PLURALS[next(iter(kinds))] if len(kinds) == 1 else 'clips'}"
+    elif clips:
+        clip = clips[0]
+        target = CLIP_NAMES[clip.kind]
+        if clip.scene_id in numbers:
+            target += f" · Bloque {numbers[clip.scene_id]}"
+    elif operation == "music":
+        target = project.music.get("title") or "Música de fondo"
+    elif operation in ("voice_volume", "music_volume"):
+        volume = project.voice_volume if operation == "voice_volume" else project.music_volume
+        target = f"{volume * 100:.0f}%"
+    else:
+        blocks = [f"Bloque {numbers[s]}" for s in dict.fromkeys(scene_ids) if s in numbers]
+        target = " y ".join(blocks) if blocks else "Proyecto"
+    return Description(spec.icon, spec.template.format(target=target))
+
+
+def markdown():
+    lines = ["# Catálogo del historial", "",
+             "Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.", "",
+             "| Operación | Icono | Texto |", "|---|---|---|"]
+    lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in OPERATIONS.items())
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    print(markdown(), end="")

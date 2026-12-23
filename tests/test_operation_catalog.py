@@ -1,0 +1,55 @@
+import ast
+from pathlib import Path
+import unittest
+
+from video_studio.edit_history import EditHistory
+from video_studio.operation_catalog import OPERATIONS, describe, markdown
+from video_studio.project import Project
+from video_studio.timeline import append_scene
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class OperationCatalogTests(unittest.TestCase):
+    def setUp(self):
+        self.project = Project("Prueba", clips=[])
+        for _ in range(2):
+            append_scene(self.project, self.project.add_scene())
+
+    def test_context_identifies_block_and_clip(self):
+        p = self.project
+        scene = p.scenes[1]
+        clip = next(c for c in p.clips if c.scene_id == scene.id and c.kind == "audio")
+        self.assertEqual(describe("script", p, scene_ids=[scene.id]).text, "Guion · Bloque 2")
+        entry = describe("trim", p, clip_ids=[clip.id])
+        self.assertEqual((entry.icon, entry.text), ("content_cut", "Recortar · Voz · Bloque 2"))
+        multiple = describe("delete", p, clip_ids=[c.id for c in p.clips])
+        self.assertEqual((multiple.icon, multiple.text), ("delete", "Eliminar · 4 clips"))
+
+    def test_history_keeps_icon_and_description(self):
+        p = self.project
+        history = EditHistory()
+        history.reset(p)
+        p.scenes[0].script = "Nuevo"
+        entry = describe("script", p, scene_ids=[p.scenes[0].id])
+        history.record(p, entry.text, entry.icon)
+        self.assertEqual((history.actions[0].icon, history.actions[0].label), ("edit", "Guion · Bloque 1"))
+
+    def test_documentation_matches_catalog(self):
+        self.assertEqual((ROOT / "docs/HISTORIAL-OPERACIONES.md").read_text(), markdown())
+
+    def test_editor_save_operations_are_registered(self):
+        tree = ast.parse((ROOT / "video_studio/ui.py").read_text())
+        used = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "save":
+                self.assertTrue(node.args)
+                arg = node.args[0]
+                if isinstance(arg, ast.Constant):
+                    used.add(arg.value)
+                elif isinstance(arg, ast.IfExp):
+                    used.update(x.value for x in (arg.body, arg.orelse) if isinstance(x, ast.Constant))
+        self.assertLessEqual(used, set(OPERATIONS))
+        for key in ("image", "audio", "video_start", "video_end"):
+            self.assertIn(key, OPERATIONS)

@@ -70,19 +70,26 @@ def validate_media(project, directory, ffprobe="ffprobe"):
     if errors:
         return errors
     for index, scene in enumerate(project.scenes, 1):
+        kinds = ({"image", "audio"} if project.clips is None else
+                 {c.kind for c in project.clips if c.scene_id == scene.id})
         try:
-            image = probe(asset_path(directory, scene.image), ffprobe)
-            if not any(s.get("codec_type") == "video" and s.get("width", 0) > 0
-                       and s.get("height", 0) > 0 for s in image.get("streams", [])):
-                raise ValueError("Imagen incompatible")
-            audio_duration(asset_path(directory, scene.audio), ffprobe)
+            if "image" in kinds:
+                image = probe(asset_path(directory, scene.image), ffprobe)
+                if not any(s.get("codec_type") == "video" and s.get("width", 0) > 0
+                           and s.get("height", 0) > 0 for s in image.get("streams", [])):
+                    raise ValueError("Imagen incompatible")
+            if "audio" in kinds:
+                audio_duration(asset_path(directory, scene.audio), ffprobe)
         except (ValueError, RuntimeError, OSError) as exc:
             errors.append(f"Escena {index}: {exc}")
     if project.music:
-        try:
-            audio_duration(asset_path(directory, project.music["file"]), ffprobe)
-        except (KeyError, ValueError, RuntimeError, OSError) as exc:
-            errors.append(f"Música de fondo: {exc}")
+        if project.music.get("pending"):
+            errors.append("Música de fondo pendiente de descargar. Reintenta desde el selector.")
+        else:
+            try:
+                audio_duration(asset_path(directory, project.music["file"]), ffprobe)
+            except (KeyError, ValueError, RuntimeError, OSError) as exc:
+                errors.append(f"Música de fondo: {exc}")
     return errors
 
 

@@ -1,6 +1,6 @@
 {
-  "candidate": "d0fdb13502bf9296909dfde2088764ca66dc5f193ccfe4007f6cdd52d6845720",
+  "candidate": "87f293ae52ff2061f096de28df28b069d9d826916f3ad9b706cdb4d1d437a7c5",
   "findings": [],
-  "qa_coverage": "4fff6dd013fd214cac883c70c98e9050ba752724e6583ac0c61ce862b5116106",
-  "qa_notes": "Se contrastaron los siete escenarios y las decisiones de refinamiento. Se verificaron en navegador la distribución con proyecto temporal, el tema oscuro y el cambio a claro. Las pruebas cubren límites automáticos y manuales, persistencia y exportaciones reales. La adaptación a ventanas pequeñas se verificó por CSS y pruebas de estructura."
+  "qa_coverage": "841e0f3704baaee645e6ca71a969328a58e54f7c239e9fb58523e551db79691d",
+  "qa_notes": "Se contrastaron los escenarios con las pruebas vigentes. Los límites automáticos incluyen música y las marcas manuales conservan sus valores. Se revisó el uso del mismo intervalo en vista previa y exportación."
 }

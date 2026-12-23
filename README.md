@@ -31,7 +31,7 @@ Si el puerto 8080 está ocupado, se puede elegir otro con `VIDEO_STUDIO_PORT=876
 5. El visor superior muestra la imagen seleccionada. «Generar vídeo de ejemplo» crea la vista previa con las mismas disoluciones que la exportación.
 6. Pulsa «Exportar» arriba a la derecha y elige la resolución. Los resultados se guardan en `preview/` y `exports/`.
 
-El símbolo de cadena en cada imagen enlaza su movimiento con la voz del bloque. Púlsalo para romper o recuperar el enlace. «Elegir música» permite escuchar 20 segundos de cada opción de Pixabay y descargar la elegida al proyecto. La tercera pista contiene la música de fondo. Los controles de voz y música empiezan en 100% y 20%. La música se repite si hace falta y termina dentro de la duración del montaje.
+El símbolo de cadena en cada imagen enlaza su movimiento con la voz del bloque. Púlsalo para romper o recuperar el enlace. «Añadir música» muestra enlaces a recomendaciones de Pixabay. Descarga el archivo desde el navegador y arrástralo al modal o selecciónalo desde el equipo. El editor lo copia al proyecto. Los proyectos nuevos incluyen la pista 642002 de la carpeta media. Los controles de voz y música empiezan en 100% y 20%. La música se repite si hace falta y termina dentro de la duración del montaje.
 
 El símbolo situado en la frontera entre bloques permite unirlos o separarlos. Al unirlos se acercan hasta tocarse. Al mover o ampliar un bloque, los vecinos que encuentra se desplazan en cadena. El movimiento se limita al llegar al inicio del montaje.
 

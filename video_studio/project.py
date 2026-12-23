@@ -150,6 +150,10 @@ def validate(project, directory):
     if not project.scenes:
         errors.append("El proyecto no tiene escenas")
     for index, scene in enumerate(project.scenes, 1):
+        kinds = ({"image", "audio"} if project.clips is None else
+                 {c.kind for c in project.clips if c.scene_id == scene.id})
+        if not kinds:
+            continue
         if not scene.script.strip():
             errors.append(f"Escena {index}: falta el guion")
         expected = scene.narration.get("text_sha256")
@@ -157,6 +161,8 @@ def validate(project, directory):
             errors.append(f"Escena {index}: el guion cambió después de generar la narración")
         for kind, extensions in (("image", {".png", ".jpg", ".jpeg", ".webp"}),
                                  ("audio", {".wav", ".mp3", ".m4a", ".flac", ".ogg"})):
+            if kind not in kinds:
+                continue
             label = "imagen" if kind == "image" else "audio"
             reference = getattr(scene, kind)
             if not reference:

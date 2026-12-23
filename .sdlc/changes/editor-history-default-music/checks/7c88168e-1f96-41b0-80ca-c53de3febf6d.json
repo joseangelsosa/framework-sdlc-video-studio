@@ -1,0 +1,19 @@
+{
+  "change": "editor-history-default-music",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T11:07:31.728958+00:00",
+  "duration_seconds": 0.177,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "f21f3d0eae75d83120aa1f9c5bd68c340bd0914e43b37b8f6a01931ed26e4b12",
+  "candidate_after": "f21f3d0eae75d83120aa1f9c5bd68c340bd0914e43b37b8f6a01931ed26e4b12",
+  "local_log": ".sdlc/local/7c88168e-1f96-41b0-80ca-c53de3febf6d.log",
+  "type": "generic"
+}

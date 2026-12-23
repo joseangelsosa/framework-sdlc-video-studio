@@ -19,6 +19,23 @@ class WorkspaceTests(unittest.TestCase):
         self.project.clips[1].end = 210
         self.assertEqual(current_bounds(self.project), (15, 210))
 
+    def test_auto_includes_music_before_and_after_blocks(self):
+        self.project.music = {"file": "music.mp3"}
+        self.project.clips.append(Clip("m", "", "music", 0, 240))
+        self.project.clips[0].start = 60
+        self.project.clips[1].start = 60
+        self.assertEqual(video_range(self.project), (0, 240))
+        set_boundary(self.project, "start", 20)
+        self.project.clips[-1].end = 270
+        self.assertEqual(video_range(self.project), (20, 240))
+        set_automatic(self.project)
+        self.assertEqual(video_range(self.project), (0, 270))
+
+    def test_auto_without_music_uses_remaining_clips(self):
+        self.assertEqual(video_range(self.project), (30, 150))
+        self.project.clips = []
+        self.assertEqual(current_bounds(self.project), (0, 0))
+
     def test_manual_freezes_and_auto_restores(self):
         set_boundary(self.project, "start", 40)
         self.project.clips[1].end = 210

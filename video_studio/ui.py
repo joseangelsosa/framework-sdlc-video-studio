@@ -1,7 +1,6 @@
 """Editor local de Video Studio."""
 from copy import deepcopy
 from dataclasses import asdict
-import base64
 import hashlib
 import json
 import os
@@ -11,11 +10,13 @@ from uuid import uuid4
 from nicegui import run as background, ui
 
 from video_studio import content, music, narration
+from video_studio.edit_history import EditHistory
+from video_studio.operation_catalog import Description, describe
 from video_studio.ripple import toggle_link, validate_links
 from video_studio.package_import import MAX_ZIP, create_from_package
 from video_studio.project import Project, asset_path, store_asset
 from video_studio.render import RESOLUTIONS, audio_duration, render_timeline, validate_media
-from video_studio.timeline import (FPS, append_scene, edit_clip, frames, initialize, move_clips,
+from video_studio.timeline import (FPS, append_scene, delete_clips, edit_clip, frames, initialize, move_clips,
                                    resize_automatic, sync_music_extent)
 from video_studio.timeline_view import STYLE_AND_SCRIPT, timeline_html
 from video_studio.video_range import set_automatic, set_boundary
@@ -36,6 +37,7 @@ def build_editor():
 
     state = {"project": None, "root": None, "selected": None, "selected_ids": [], "busy": False, "preview_hash": None,
              "preview": None, "scale": 70, "generating": None}
+    history = EditHistory()
     ui.add_body_html(STYLE_AND_SCRIPT)
     dark = ui.dark_mode(True)
     with ui.element("div").classes("vs-header"):
@@ -50,7 +52,7 @@ def build_editor():
         try:
             data = await event.file.read()
             project, root = await background.io_bound(create_from_package, data, Path.cwd() / "workspace")
-            activate(project, root)
+            activate(project, root, new=True)
             notify("Proyecto creado. Revisa las narraciones de cada bloque.",
                       type="positive", timeout=10000)
         except (OSError, ValueError, TypeError) as exc:
@@ -79,8 +81,14 @@ def build_editor():
     def error(exc):
         notify(str(exc), type="negative", timeout=10000)
 
-    def save():
+    def description(operation, **context):
+        return describe(operation, state["project"], **context)
+
+    def save(operation, **context):
+        entry = operation if isinstance(operation, Description) else description(operation, **context)
         state["project"].save(state["root"])
+        if history.record(state["project"], entry.text, entry.icon):
+            history_panel.refresh()
         if state["preview"]:
             state.update(preview=None, preview_hash=None)
             player.refresh()
@@ -94,9 +102,19 @@ def build_editor():
         status.text = "Vista previa actualizada" if fresh else "Vista previa pendiente de actualizar"
         status.update()
 
-    def activate(project, root):
+    def activate(project, root, new=False):
+        default_pending = (project.music.get("pending") is True
+                           and project.music.get("source") == music.track_page(music.DEFAULT_TRACK))
+        if new or default_pending:
+            try:
+                music.prepare_default(project, root, ffprobe.value)
+                project.save(root)
+            except (OSError, ValueError, RuntimeError) as exc:
+                notify(f"No se pudo preparar la música local. Importa otro audio desde el selector. {exc}",
+                       type="warning", timeout=10000)
         state.update(project=project, root=root, selected=project.scenes[0].id if project.scenes else None, selected_ids=[],
                      preview_hash=None, preview=None)
+        history.reset(project)
         ui.run_javascript("window.videoStudioTimelineReset?.()")
         editor.refresh()
         zip_dialog.close()
@@ -131,7 +149,7 @@ def build_editor():
             else:
                 project = await background.io_bound(Project.load, root)
                 await background.io_bound(initialize, project, root, ffprobe.value)
-            activate(project, root)
+            activate(project, root, new=create)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             error(exc)
         finally:
@@ -180,7 +198,7 @@ def build_editor():
                         raise ValueError("Usa una carpeta sin proyecto para importar")
                     project = content.import_content(uploaded["data"], Path(source.value).expanduser(), root)
                     project.save(root)
-                    activate(project, root)
+                    activate(project, root, new=True)
                     dialog.close()
                 except (OSError, ValueError, TypeError) as exc:
                     error(exc)
@@ -239,7 +257,7 @@ def build_editor():
             return
         try:
             move_clips(state["project"], event.args["ids"], event.args["delta"])
-            save()
+            save("move", clip_ids=event.args["ids"])
         except (ValueError, KeyError, TypeError) as exc:
             error(exc)
         tracks.refresh()
@@ -258,7 +276,7 @@ def build_editor():
                     scene.linked = False
                     error(exc)
                     return
-            save()
+            save("link_pair" if scene.linked else "unlink_pair", scene_ids=[scene.id])
             tracks.refresh()
 
     def block_link_event(event):
@@ -266,8 +284,10 @@ def build_editor():
         if not project:
             return
         try:
+            was_linked = [event.args["left"], event.args["right"]] in project.block_links
             toggle_link(project, event.args["left"], event.args["right"])
-            save()
+            save("unlink_blocks" if was_linked else "link_blocks",
+                 scene_ids=[event.args["left"], event.args["right"]])
         except (ValueError, KeyError, TypeError) as exc:
             error(exc)
         tracks.refresh()
@@ -277,7 +297,7 @@ def build_editor():
             return
         try:
             edit_clip(state["project"], event.args["id"], event.args["start"], event.args["end"], event.args["offset"])
-            save()
+            save("trim", clip_ids=[event.args["id"]])
         except (ValueError, KeyError, TypeError) as exc:
             error(exc)
         tracks.refresh()
@@ -291,13 +311,74 @@ def build_editor():
     ui.on("vs_block_link", block_link_event)
     ui.on("vs_edit", edit_event)
 
+    def delete_event(event):
+        project = state["project"]
+        if not project or state["busy"]:
+            return
+        ids = event.args.get("ids")
+        if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+            return
+        entry = description("delete", clip_ids=ids)
+        if delete_clips(project, ids):
+            state["selected_ids"] = []
+            state["selected"] = None
+            save(entry)
+            tracks.refresh()
+            details.refresh()
+            player.refresh()
+
+    def restore_history(index):
+        project = state["project"]
+        if not project or state["busy"] or type(index) is not int:
+            return
+        if history.restore(project, index):
+            state["selected_ids"] = []
+            state["selected"] = None
+            project.save(state["root"])
+            state.update(preview=None, preview_hash=None)
+            details_dialog.close()
+            editor.refresh()
+            update_status()
+
+    def history_event(event):
+        direction = event.args.get("direction")
+        if direction == "undo":
+            restore_history(history.cursor - 1)
+        elif direction == "redo":
+            restore_history(history.cursor + 1)
+
+    ui.on("vs_delete", delete_event)
+    ui.on("vs_history", history_event)
+
+    @ui.refreshable
+    def history_panel():
+        with ui.element("div").classes("vs-history-heading"):
+            ui.label("Historial").classes("font-semibold")
+            with ui.row().classes("gap-1"):
+                undo = ui.button(icon="undo", on_click=lambda: restore_history(history.cursor - 1))
+                undo.props('flat round dense title="Deshacer (Ctrl/Command+Z)" aria-label="Deshacer"')
+                undo.set_enabled(history.cursor > 0)
+                redo = ui.button(icon="redo", on_click=lambda: restore_history(history.cursor + 1))
+                redo.props('flat round dense title="Rehacer (Ctrl/Command+Y)" aria-label="Rehacer"')
+                redo.set_enabled(history.cursor < len(history.actions))
+        with ui.element("div").classes("vs-history-list"):
+            if not history.actions:
+                ui.label("Sin movimientos").classes("text-gray-500 text-sm")
+            else:
+                ui.button("Estado inicial", icon="history", on_click=lambda: restore_history(0)).props(
+                    "flat dense no-caps size=sm").classes("vs-history-entry w-full justify-start" + (" vs-history-current" if history.cursor == 0 else ""))
+                for index, action in enumerate(history.actions, 1):
+                    ui.button(action.label, icon=action.icon, on_click=lambda i=index: restore_history(i)).props(
+                        "flat dense no-caps size=sm").tooltip(action.label).classes("vs-history-entry w-full justify-start" +
+                        (" vs-history-current" if history.cursor == index else ""))
+
     def add_block():
         project = state["project"]
         scene = project.add_scene()
         append_scene(project, scene)
         state["selected"] = scene.id
         state["selected_ids"] = []
-        save()
+        save("add_block", scene_ids=[scene.id])
         editor.refresh()
         details.refresh()
         details_dialog.open()
@@ -311,13 +392,14 @@ def build_editor():
             ui.label("¿Eliminar este bloque y sus elementos de las pistas?")
             def confirm():
                 project = state["project"]
+                entry = description("delete_block", scene_ids=[scene.id])
                 project.scenes.remove(scene)
                 project.clips = [c for c in project.clips if c.scene_id != scene.id]
                 project.block_links = [pair for pair in project.block_links or [] if scene.id not in pair]
                 sync_music_extent(project)
                 state["selected"] = project.scenes[0].id if project.scenes else None
                 state["selected_ids"] = []
-                save()
+                save(entry)
                 dialog.close()
                 details_dialog.close()
                 editor.refresh()
@@ -356,7 +438,7 @@ def build_editor():
                     scene.audio, scene.narration = snapshot.audio, snapshot.narration
                     if not resize_automatic(project, scene.id, frames(snapshot.narration["duration_seconds"])):
                         failures.append(f"{scene.id} conserva sus tiempos editados")
-                    save()
+                    save("narration", scene_ids=[scene.id])
                 except (OSError, ValueError, RuntimeError) as exc:
                     failures.append(f"{scene.id} {exc}")
             notify("\n".join(failures) if failures else "Narraciones guardadas",
@@ -387,7 +469,7 @@ def build_editor():
                     resize_automatic(project, scene.id, frames(duration))
                 else:
                     scene.pending_image = ""
-                save()
+                save(kind, scene_ids=[scene.id])
                 player.refresh()
                 tracks.refresh()
                 details.refresh()
@@ -467,7 +549,7 @@ def build_editor():
             def script_changed(event):
                 scene.script = event.value
                 status_label.text = narration.narration_status(scene, project.narration_defaults)
-                save()
+                save("script", scene_ids=[scene.id])
                 tracks.refresh()
                 if not scene.voice_settings.get("language"):
                     lang, selected_voice, rate = narration.voice_config(scene, project.narration_defaults)
@@ -497,21 +579,21 @@ def build_editor():
                 voice.value = voice.options[0]
                 speed.value = narration.DEFAULT_SPEED[language_value]
                 scene.voice_settings = {"language": language_value, "voice": voice.value, "speed": speed.value}
-                save()
+                save("scene_voice", scene_ids=[scene.id])
                 status_label.text = narration.narration_status(scene, project.narration_defaults)
             def settings_changed(event):
                 if speed.value is not None and 0.5 <= speed.value <= 2:
                     if not scene.voice_settings.get("language") and (language.value, voice.value, speed.value) == narration.voice_config(scene, project.narration_defaults):
                         return
                     scene.voice_settings = {"language": language.value, "voice": voice.value, "speed": speed.value}
-                    save()
+                    save("scene_voice", scene_ids=[scene.id])
                     status_label.text = narration.narration_status(scene, project.narration_defaults)
             language.on_value_change(language_changed)
             voice.on_value_change(settings_changed)
             speed.on_value_change(settings_changed)
             def automatic_voice():
                 scene.voice_settings = {"inherit": True}
-                save()
+                save("scene_voice", scene_ids=[scene.id])
                 details.refresh()
             ui.button("Usar voz del proyecto", on_click=automatic_voice).props("flat")
             with ui.row():
@@ -552,57 +634,30 @@ def build_editor():
         project = state["project"]
         if not project or state["busy"]:
             return
-        current = next((key for key, item in music.CATALOG.items()
-                        if item["page"] == project.music.get("source")), next(iter(music.CATALOG)))
         with ui.dialog() as dialog, ui.card().classes("w-full max-w-lg"):
             ui.label("Música de fondo").classes("text-xl font-bold")
-            ui.label("Elige una pista de Pixabay. Las muestras duran 20 segundos.")
-            ui.link("Abrir búsqueda de música en Pixabay", music.CONFIG["search_url"], new_tab=True)
-            custom = ui.input("URL de otra pista de Pixabay", placeholder="https://pixabay.com/music/…").classes("w-full")
-            options = {key: item["title"] for key, item in music.CATALOG.items()}
-            choice = ui.radio(options, value=current).classes("w-full")
-            sample = ui.audio("", controls=True).classes("w-full")
-            sample.set_visibility(False)
-            source = ui.link("Ficha y licencia en Pixabay", music.CATALOG[current]["page"], new_tab=True)
-            def change_source(event):
-                source.props(f'href="{music.CATALOG[event.value]["page"]}"')
-                sample.pause()
-                sample.set_visibility(False)
-            def select_catalog(event):
-                custom.value = ""
-                source.set_visibility(True)
-                change_source(event)
-            choice.on_value_change(select_catalog)
-            def custom_changed(event):
-                source.set_visibility(not bool((event.value or "").strip()))
-                sample.pause()
-                sample.set_visibility(False)
-            custom.on_value_change(custom_changed)
-            async def listen():
-                track = (custom.value or "").strip() or choice.value
-                try:
-                    listen_button.disable()
-                    data = await background.io_bound(music.preview, track, ffmpeg.value)
-                    if ((custom.value or "").strip() or choice.value) == track:
-                        sample.set_source("data:audio/mpeg;base64," + base64.b64encode(data).decode())
-                        sample.set_visibility(True)
-                        sample.play()
-                except (OSError, ValueError, RuntimeError) as exc:
-                    error(exc)
-                finally:
-                    listen_button.enable()
-            async def apply_music():
-                if state["busy"]:
+            ui.label("1. Abre una pista recomendada en Pixabay y descárgala a tu equipo.")
+            with ui.scroll_area().classes("w-full h-40"):
+                for key, item in music.CATALOG.items():
+                    ui.link(item["title"], music.track_page(key), new_tab=True)
+            ui.button("Abrir búsqueda en Pixabay", icon="open_in_new",
+                      on_click=lambda: ui.navigate.to(music.CONFIG["search_url"], new_tab=True)).props("outline")
+            ui.label("2. Arrastra el archivo descargado aquí o selecciónalo desde tu equipo.")
+            ui.label("La música actual se conserva si el archivo no es válido.").classes("text-sm text-gray-500")
+            ui.label("Actual: " + project.music.get("title", "Sin música")).classes("font-medium")
+
+            async def import_music(event):
+                if state["busy"] or state["project"] is not project:
                     return
-                track = (custom.value or "").strip() or choice.value
                 state["busy"] = True
                 try:
-                    sample.pause()
-                    metadata = await background.io_bound(music.download, track, state["root"], ffprobe.value)
+                    data = await event.file.read()
+                    metadata = await background.io_bound(music.store_audio, state["root"], event.file.name,
+                                                         data, ffprobe.value)
                     if state["project"] is not project:
                         return
                     music.set_music(project, metadata)
-                    save()
+                    save("music")
                     tracks.refresh()
                     dialog.close()
                     notify("Música guardada en el proyecto", type="positive")
@@ -610,10 +665,12 @@ def build_editor():
                     error(exc)
                 finally:
                     state["busy"] = False
-            with ui.row():
-                listen_button = ui.button("Escuchar 20 s", icon="play_arrow", on_click=listen)
-                ui.button("Elegir y descargar", on_click=apply_music)
-                ui.button("Cerrar", on_click=dialog.close).props("flat")
+
+            ui.upload(label="Arrastra o selecciona un audio", on_upload=import_music, auto_upload=True,
+                      max_file_size=music.MAX_AUDIO,
+                      on_rejected=lambda: notify("El audio supera 100 MiB", type="negative")).props(
+                          "accept=.mp3,.wav,.m4a,.flac,.ogg")
+            ui.button("Cerrar", on_click=dialog.close).props("flat")
         dialog.open()
 
     def volume_control(project, attribute, title):
@@ -621,7 +678,7 @@ def build_editor():
         def changed(event):
             setattr(project, attribute, event.value / 100)
             label.text = f"{title} {event.value:.0f}%"
-            save()
+            save("voice_volume" if attribute == "voice_volume" else "music_volume")
         ui.slider(min=0, max=100, step=1, value=round(getattr(project, attribute) * 100),
                   on_change=changed).classes("w-24")
 
@@ -654,7 +711,7 @@ def build_editor():
                     return
                 project.narration_defaults = {} if language.value == "Automático" else {
                     "language": language.value, "voice": voice.value, "speed": speed.value}
-                save()
+                save("project_voice")
                 dialog.close()
                 tracks.refresh()
                 schedule_narration(project)
@@ -670,14 +727,14 @@ def build_editor():
         def mark_boundary(side):
             try:
                 set_boundary(project, side, project.playhead_frame)
-                save()
+                save("video_" + side)
                 tracks.refresh()
             except ValueError as exc:
                 error(exc)
 
         def restore_automatic():
             set_automatic(project)
-            save()
+            save("video_auto")
             tracks.refresh()
 
         with ui.element("div").classes("vs-top"):
@@ -686,7 +743,7 @@ def build_editor():
                 if project:
                     def title_changed(event):
                         project.title = event.value
-                        save()
+                        save("title")
                     ui.input("Título del vídeo", value=project.title, on_change=title_changed).classes("w-full")
                 with ui.row().classes("items-center gap-2"):
                     ui.button("Proyecto y ajustes", on_click=project_dialog.open).props("flat")
@@ -711,20 +768,24 @@ def build_editor():
                 volume_control(project, "voice_volume", "Voz")
                 volume_control(project, "music_volume", "Música")
         with ui.element("div").classes("vs-timeline-area"):
-            if project:
-                with ui.element("div").classes("vs-range-tools").props('role="toolbar" aria-label="Intervalo del vídeo"'):
-                    ui.button(icon="first_page", on_click=lambda: mark_boundary("start")).props(
-                        'flat round dense color=grey title="Marcar inicio en el cursor" aria-label="Marcar inicio"')
-                    ui.button(icon="last_page", on_click=lambda: mark_boundary("end")).props(
-                        'flat round dense color=grey title="Marcar fin en el cursor" aria-label="Marcar fin"')
-                    ui.button(icon="fit_screen", on_click=restore_automatic).props(
-                        'flat round dense color=grey title="Ajustar inicio y fin automáticamente" aria-label="Ajustar automáticamente"')
-            with ui.element("div").classes("vs-timeline"):
+            with ui.element("div").classes("vs-track-panel"):
                 if project:
-                    tracks()
-                else:
-                    ui.html(timeline_html(Project("", clips=[]), None), sanitize=False).classes("w-full")
-        ui.label("Shift + clic o arrastre desde un hueco para seleccionar. Arrastra o usa ← → para mover. "
+                    with ui.element("div").classes("vs-range-tools").props('role="toolbar" aria-label="Intervalo del vídeo"'):
+                        ui.button(icon="first_page", on_click=lambda: mark_boundary("start")).props(
+                            'flat round dense color=grey title="Marcar inicio en el cursor" aria-label="Marcar inicio"')
+                        ui.button(icon="last_page", on_click=lambda: mark_boundary("end")).props(
+                            'flat round dense color=grey title="Marcar fin en el cursor" aria-label="Marcar fin"')
+                        ui.button(icon="fit_screen", on_click=restore_automatic).props(
+                            'flat round dense color=grey title="Ajustar inicio y fin automáticamente" aria-label="Ajustar automáticamente"')
+                with ui.element("div").classes("vs-timeline"):
+                    if project:
+                        tracks()
+                    else:
+                        ui.html(timeline_html(Project("", clips=[]), None), sanitize=False).classes("w-full")
+            if project:
+                with ui.element("div").classes("vs-history"):
+                    history_panel()
+        ui.label("Shift + clic o arrastre desde un hueco para seleccionar. Arrastra o usa ← → para mover. Delete elimina la selección. "
                  "Clic en la línea para situar el cursor. Usa Marcar inicio o fin para delimitar el vídeo.").classes("text-gray-500 text-sm")
 
     with ui.dialog() as details_dialog, ui.card().classes("vs-modal"):

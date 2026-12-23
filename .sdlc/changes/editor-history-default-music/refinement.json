@@ -1,0 +1,92 @@
+{
+  "version": 3,
+  "ficha": {
+    "objetivo": "Asignar música inicial y permitir borrar, deshacer y rehacer ediciones del montaje.",
+    "alcance": "Audio local 642002 por defecto. Modal con enlaces recomendados de Pixabay, instrucciones de descarga e importación mediante arrastre o selección. Mantiene borrado e historial aprobados. Historial con iconos, texto compacto y descripción del elemento. Catálogo central de operaciones y documentación mantenida.",
+    "actores": "Persona que edita el vídeo.",
+    "reglas": "Al borrar solo desaparece la selección, sin mover otros clips enlazados. Una operación múltiple cuenta como una acción. Una edición nueva descarta la rama de rehacer. El historial cubre movimientos, recortes, borrados, enlaces y música y se reinicia al cambiar proyecto. La música se copia al proyecto desde un archivo local. El editor no descarga audio de Pixabay. Las acciones múltiples indican tipo y cantidad. Las operaciones identifican bloques por su número visible. El intervalo automático incluye imagen, voz y música. Las marcas manuales se conservan.",
+    "datos": "Estados de edición y cursor de historial en memoria, referencias a archivos conservadas, música y procedencia guardadas. Recurso inicial en media del repositorio y copia en assets/music del proyecto.",
+    "excepciones": "Un archivo inválido o ilegible conserva la música anterior. Si falta el recurso inicial se informa y se permite importar otro. Los proyectos existentes conservan su música.",
+    "escenarios": "Proyecto nuevo con música inicial, borrado enlazado sin movimiento, restauración y repetición, límite de diez acciones y acceso al historial al reducir la ventana. Seleccionar un enlace, descargar en Pixabay, importar audio válido y rechazar un archivo inválido. Editar guion, borrar varios clips y registrar nuevas operaciones en el catálogo. Al desplazar los primeros bloques, la música en cero mantiene el inicio en cero.",
+    "fuentes": "Petición del responsable y ficha funcional presentada en la conversación."
+  },
+  "preguntas": [
+    {
+      "id": "validacion-1",
+      "tipo": "validacion",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "¿Apruebas esta propuesta?",
+      "motivo": "Validar la ficha funcional y autorizar la implementación.",
+      "opciones": [
+        "Aprobar e implementar (recomendado)",
+        "Corregir la propuesta antes de implementar"
+      ],
+      "recomendacion": "Aprobar e implementar (recomendado)",
+      "justificacion": "La propuesta recoge las acciones solicitadas y conserva los tiempos al borrar.",
+      "presentacion": "Ficha funcional presentada en la conversación inmediatamente antes de la respuesta sí.",
+      "respuesta": "sí",
+      "estado": "aprobada",
+      "contenido": "045966fed20728206b628d4ec9bc48d2e991c261e70eb4b8ebe23d4e6d5f53e0"
+    },
+    {
+      "id": "validacion-2",
+      "tipo": "validacion",
+      "ronda": 2,
+      "critica": true,
+      "pregunta": "¿Apruebas el cambio actualizado?",
+      "motivo": "Sustituir descargas automáticas por importación local.",
+      "opciones": [
+        "Aprobar e implementar (recomendado)",
+        "Corregir la propuesta"
+      ],
+      "recomendacion": "Aprobar e implementar (recomendado)",
+      "justificacion": "Evita depender de solicitudes bloqueadas y usa el archivo aportado.",
+      "presentacion": "Propuesta actualizada en la conversación, aprobada con sí.",
+      "respuesta": "sí",
+      "estado": "aprobada",
+      "contenido": "05d8d12b1876f635132b20d67fe9df7d9260b61f734c81bad59111ef80e281b6"
+    },
+    {
+      "id": "validacion-3",
+      "tipo": "validacion",
+      "ronda": 3,
+      "critica": true,
+      "pregunta": "¿Apruebas implementarla?",
+      "motivo": "Ampliar las descripciones del historial y mantener un catálogo de operaciones.",
+      "opciones": [
+        "Aprobar e implementar (recomendado)",
+        "Corregir la propuesta"
+      ],
+      "recomendacion": "Aprobar e implementar (recomendado)",
+      "justificacion": "La propuesta identifica los elementos afectados y mantiene el catálogo sincronizado.",
+      "presentacion": "Tabla de operaciones presentada en la conversación, aprobada con sí.",
+      "respuesta": "sí",
+      "estado": "aprobada",
+      "contenido": "974cdf166bfef2718481a29b4c99910ebe69169c5484e019227e5bed1675dfe9"
+    },
+    {
+      "id": "validacion-4",
+      "tipo": "validacion",
+      "ronda": 4,
+      "critica": true,
+      "pregunta": "¿Se incluye la música en los límites automáticos?",
+      "motivo": "Ajustar el intervalo para incluir la música.",
+      "opciones": [
+        "Incluir imagen, voz y música (recomendado)",
+        "Mantener solo imagen y voz"
+      ],
+      "recomendacion": "Incluir imagen, voz y música (recomendado)",
+      "justificacion": "La música forma parte del vídeo y debe quedar dentro del intervalo automático.",
+      "presentacion": "Solicitud explícita del responsable en la conversación antes del commit.",
+      "respuesta": "un último cambio antes de commit, el indicador de inicio se mueve cuando se desplaza el primer bloque de video y voz pero el track de música sí comienza en el momento cero. El indicador de inicio debería mantenerse a la izquierda porque el elemento de música también es un elemento que debe estar dentro del vídeo.",
+      "estado": "aprobada",
+      "contenido": "4144f5b49dfb971df381800f57f92ce6d8b5efcfcea52d8d4b095e009d281150"
+    }
+  ],
+  "aprobacion": {
+    "huella": "ca5adc4eee954c57ee345c61820d29ad3bfb8984dfac12cf7f24da81a53a8018",
+    "responsable": "Responsable del proyecto",
+    "decision": "un último cambio antes de commit, el indicador de inicio se mueve cuando se desplaza el primer bloque de video y voz pero el track de música sí comienza en el momento cero. El indicador de inicio debería mantenerse a la izquierda porque el elemento de música también es un elemento que debe estar dentro del vídeo."
+  }
+}

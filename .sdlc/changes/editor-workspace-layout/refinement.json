@@ -1,10 +1,10 @@
 {
-  "version": 2,
+  "version": 3,
   "ficha": {
     "objetivo": "Reorganizar el espacio de edición y automatizar marcas de vídeo.",
     "alcance": "Marco 16:9, vista previa central superior con acciones debajo, ajustes a la izquierda, línea de tiempo inferior y tema oscuro inicial con selector.",
     "actores": "Persona que edita el vídeo.",
-    "reglas": "Las marcas siguen imagen y voz hasta una edición manual. Un control recupera el modo automático. Vista previa y exportación usan el mismo intervalo.",
+    "reglas": "Las marcas siguen imagen, voz y música hasta una edición manual. Un control recupera el modo automático. Vista previa y exportación usan el mismo intervalo.",
     "datos": "Marcas en fotogramas, modo automático o manual, tema de sesión.",
     "excepciones": "Ventanas pequeñas desplazan toda la aplicación manteniendo su tamaño mínimo. Los proyectos existentes conservan marcas manuales.",
     "escenarios": "Cambiar tamaño y tema, generar ambas salidas, editar clips y recuperar marcas automáticas.",
@@ -19,11 +19,11 @@
       "pregunta": "Marcas automáticas",
       "motivo": "Concretar el comportamiento de Marcas automáticas",
       "opciones": [
-        "Sincronización automática hasta editar manualmente",
+        "Sincronización automática hasta editar manualmente (recomendado)",
         "Calcular una vez al pulsar el control",
         "Inicio y fin con modos automáticos independientes"
       ],
-      "recomendacion": "Sincronización automática hasta editar manualmente",
+      "recomendacion": "Sincronización automática hasta editar manualmente (recomendado)",
       "justificacion": "Decisión funcional sobre Marcas automáticas",
       "presentacion": "Ronda interactiva de refinamiento en la conversación",
       "respuesta": "Sincronización automática hasta editar manualmente",
@@ -37,11 +37,11 @@
       "pregunta": "Distribución",
       "motivo": "Concretar el comportamiento de Distribución",
       "opciones": [
-        "Centro superior, ajustes a la izquierda",
+        "Centro superior, ajustes a la izquierda (recomendado)",
         "Izquierda superior, ajustes a la derecha",
         "Centro superior a todo el ancho"
       ],
-      "recomendacion": "Centro superior, ajustes a la izquierda",
+      "recomendacion": "Centro superior, ajustes a la izquierda (recomendado)",
       "justificacion": "Decisión funcional sobre Distribución",
       "presentacion": "Ronda interactiva de refinamiento en la conversación",
       "respuesta": "Centro superior, ajustes a la izquierda",
@@ -55,11 +55,11 @@
       "pregunta": "Tamaño",
       "motivo": "Concretar el comportamiento de Tamaño",
       "opciones": [
-        "Ocupar la ventana y adaptar paneles",
+        "Ocupar la ventana y adaptar paneles (recomendado)",
         "Mantener una relación fija para toda la interfaz",
         "Ventana con tamaño máximo centrado"
       ],
-      "recomendacion": "Ocupar la ventana y adaptar paneles",
+      "recomendacion": "Ocupar la ventana y adaptar paneles (recomendado)",
       "justificacion": "Decisión funcional sobre Tamaño",
       "presentacion": "Ronda interactiva de refinamiento en la conversación",
       "respuesta": "Mantener una relación fija para toda la interfaz",
@@ -73,11 +73,11 @@
       "pregunta": "Tema",
       "motivo": "Concretar el comportamiento de Tema",
       "opciones": [
-        "Recordar la elección localmente",
+        "Recordar la elección localmente (recomendado)",
         "Iniciar siempre en oscuro",
         "Seguir el tema del sistema después de la primera visita"
       ],
-      "recomendacion": "Recordar la elección localmente",
+      "recomendacion": "Recordar la elección localmente (recomendado)",
       "justificacion": "Decisión funcional sobre Tema",
       "presentacion": "Ronda interactiva de refinamiento en la conversación",
       "respuesta": "Iniciar siempre en oscuro",
@@ -91,11 +91,11 @@
       "pregunta": "Relación",
       "motivo": "Concretar el comportamiento de Relación",
       "opciones": [
-        "16:9",
+        "16:9 (recomendado)",
         "16:10",
         "4:3"
       ],
-      "recomendacion": "16:9",
+      "recomendacion": "16:9 (recomendado)",
       "justificacion": "Decisión funcional sobre Relación",
       "presentacion": "Ronda interactiva de refinamiento en la conversación",
       "respuesta": "16:9",
@@ -109,11 +109,11 @@
       "pregunta": "Ventana pequeña",
       "motivo": "Concretar el comportamiento de Ventana pequeña",
       "opciones": [
-        "Ajustar el marco y desplazar paneles",
+        "Ajustar el marco y desplazar paneles (recomendado)",
         "Mantener tamaño mínimo con desplazamiento de toda la app",
         "Reducir todos los controles proporcionalmente"
       ],
-      "recomendacion": "Ajustar el marco y desplazar paneles",
+      "recomendacion": "Ajustar el marco y desplazar paneles (recomendado)",
       "justificacion": "Decisión funcional sobre Ventana pequeña",
       "presentacion": "Ronda interactiva de refinamiento en la conversación",
       "respuesta": "Mantener tamaño mínimo con desplazamiento de toda la app",
@@ -127,20 +127,38 @@
       "pregunta": "¿Apruebas esta ficha para implementar el cambio?",
       "motivo": "Validar la ficha refinada",
       "opciones": [
-        "Aprobar",
+        "Aprobar (recomendado)",
         "Corregir"
       ],
-      "recomendacion": "Aprobar",
+      "recomendacion": "Aprobar (recomendado)",
       "justificacion": "Recoge las respuestas del responsable",
       "presentacion": "Ficha funcional refinada presentada en la conversación",
       "respuesta": "sí",
       "estado": "aprobada",
       "contenido": "b59dc9afe8a4dc866f2c06962a1cc46e4b2f1a3745d8d8fd670d62254ebd4475"
+    },
+    {
+      "id": "validacion-2",
+      "tipo": "validacion",
+      "ronda": 4,
+      "critica": true,
+      "pregunta": "¿Se incluye la música en el intervalo automático?",
+      "motivo": "Actualizar la regla de marcas automáticas.",
+      "opciones": [
+        "Incluir imagen, voz y música (recomendado)",
+        "Mantener solo imagen y voz"
+      ],
+      "recomendacion": "Incluir imagen, voz y música (recomendado)",
+      "justificacion": "La música forma parte del vídeo.",
+      "presentacion": "Solicitud explícita del responsable en la conversación.",
+      "respuesta": "un último cambio antes de commit, el indicador de inicio se mueve cuando se desplaza el primer bloque de video y voz pero el track de música sí comienza en el momento cero. El indicador de inicio debería mantenerse a la izquierda porque el elemento de música también es un elemento que debe estar dentro del vídeo.",
+      "estado": "aprobada",
+      "contenido": "fb8e781e8fffbd8cfa204bdc0876484dc9831fbc95a54c6c3e6118e51ade685e"
     }
   ],
   "aprobacion": {
-    "huella": "af3a1c0fe266fb5a7637e330f674d385717e81276f2500b571c9f37e05db5b31",
+    "huella": "41ae9335318c43550ab0304a375975c4461a4a87d3838211443e89ed9c2df9f2",
     "responsable": "Responsable del proyecto",
-    "decision": "sí"
+    "decision": "un último cambio antes de commit, el indicador de inicio se mueve cuando se desplaza el primer bloque de video y voz pero el track de música sí comienza en el momento cero. El indicador de inicio debería mantenerse a la izquierda porque el elemento de música también es un elemento que debe estar dentro del vídeo."
   }
 }

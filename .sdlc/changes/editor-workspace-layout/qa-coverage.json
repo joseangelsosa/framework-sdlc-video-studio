@@ -1,5 +1,5 @@
 {
-  "refinement": "af3a1c0fe266fb5a7637e330f674d385717e81276f2500b571c9f37e05db5b31",
+  "refinement": "41ae9335318c43550ab0304a375975c4461a4a87d3838211443e89ed9c2df9f2",
   "scenarios": {
     "editor-workspace::Marcas automáticas::Editar montaje": {
       "decisions": [
@@ -9,6 +9,10 @@
         {
           "check": "unit",
           "id": "test_editor_workspace.WorkspaceTests.test_auto_follows_clips"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_auto_includes_music_before_and_after_blocks"
         }
       ]
     },
@@ -39,6 +43,10 @@
         {
           "check": "unit",
           "id": "test_editor_workspace.WorkspaceTests.test_legacy_and_invalid_marks"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_auto_includes_music_before_and_after_blocks"
         }
       ]
     },

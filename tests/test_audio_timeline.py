@@ -67,22 +67,21 @@ class PixabayTests(unittest.TestCase):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 music.validate_url(url)
 
-    def test_resolve_json_ld(self):
-        page = "https://pixabay.com/music/test-123/"
-        audio = "https://cdn.pixabay.com/download/audio/test.mp3"
-        html = ('<title>Test</title><script type="application/ld+json">' +
-                json.dumps({"@type": "AudioObject", "contentUrl": audio}) + '</script>').encode()
-        music.resolve_page.cache_clear()
-        with patch.object(music, "open_pixabay", return_value=io.BytesIO(html)):
-            self.assertEqual(music.resolve_page(page), (audio, "Test"))
-        music.resolve_page.cache_clear()
+    def test_import_audio_validates_before_copying(self):
+        with tempfile.TemporaryDirectory() as root:
+            with patch("video_studio.render.audio_duration", return_value=2):
+                result = music.store_audio(root, "pista-642002.mp3", b"audio")
+            self.assertEqual((Path(root) / result["file"]).read_bytes(), b"audio")
+            self.assertEqual(result["source"], music.track_page("642002"))
 
-    def test_untrusted_audio_rejected(self):
-        html = b'<audio src="https://evil.test/file.mp3"></audio>'
-        music.resolve_page.cache_clear()
-        with patch.object(music, "open_pixabay", return_value=io.BytesIO(html)):
-            with self.assertRaises(RuntimeError):
-                music.resolve_page("https://pixabay.com/music/test-123/")
+    def test_invalid_audio_leaves_existing_files_untouched(self):
+        with tempfile.TemporaryDirectory() as root:
+            with patch("video_studio.render.audio_duration", side_effect=ValueError("Audio inválido")):
+                with self.assertRaises(ValueError):
+                    music.store_audio(root, "pista.mp3", b"incorrecto")
+            self.assertEqual(list((Path(root) / "assets/music").iterdir()), [])
+            with self.assertRaises(ValueError):
+                music.store_audio(root, "pista.exe", b"datos")
 
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg no disponible")

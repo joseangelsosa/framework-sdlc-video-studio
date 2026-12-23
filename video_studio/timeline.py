@@ -31,7 +31,7 @@ def validate_clips(project):
     ids = set()
     tracks = {"image": [], "audio": [], "music": []}
     for clip in project.clips:
-        valid_owner = (clip.scene_id == "" and bool(project.music.get("file"))) if clip.kind == "music" else clip.scene_id in scenes
+        valid_owner = (clip.scene_id == "" and bool(project.music.get("file") or project.music.get("pending") is True)) if clip.kind == "music" else clip.scene_id in scenes
         if (not clip.id or clip.id in ids or not valid_owner or clip.kind not in tracks
                 or any(type(value) is not int for value in (clip.start, clip.end, clip.offset))
                 or clip.start < 0 or clip.end <= clip.start or clip.offset < 0):
@@ -108,6 +108,26 @@ def edit_clip(project, clip_id, start, end, offset):
 def move_clips(project, clip_ids, delta):
     from video_studio.ripple import move
     return move(project, clip_ids, delta)
+
+
+def delete_clips(project, clip_ids):
+    """Elimina solo los clips indicados y conserva los tiempos restantes."""
+    from video_studio.ripple import block_spans, neighboring_blocks
+    ids = set(clip_ids)
+    if not ids or not project.clips:
+        return False
+    remaining = [clip for clip in project.clips if clip.id not in ids]
+    if len(remaining) == len(project.clips):
+        return False
+    removed_music = any(c.kind == "music" and c.id in ids for c in project.clips)
+    project.clips = remaining
+    if removed_music:
+        project.music = {}
+    spans = block_spans(project)
+    neighbors = set(neighboring_blocks(project))
+    project.block_links = [[a, b] for a, b in project.block_links
+                           if (a, b) in neighbors and spans[a][1] == spans[b][0]]
+    return True
 
 
 def resize_automatic(project, scene_id, duration):

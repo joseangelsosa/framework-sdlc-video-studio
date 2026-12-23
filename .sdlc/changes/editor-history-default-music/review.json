@@ -1,0 +1,6 @@
+{
+  "candidate": "87f293ae52ff2061f096de28df28b069d9d826916f3ad9b706cdb4d1d437a7c5",
+  "findings": [],
+  "qa_coverage": "dd92436273223fcd9c015064459bf5ba5937a90f1a9dd99691c32f41b4b95ca0",
+  "qa_notes": "Se contrastaron los escenarios con las pruebas vigentes. Los límites automáticos incluyen música y las marcas manuales conservan sus valores. Se revisó el uso del mismo intervalo en vista previa y exportación."
+}

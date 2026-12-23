@@ -3,7 +3,7 @@ from dataclasses import replace
 
 
 def montage_end(project):
-    return max((c.end for c in project.clips or [] if c.kind in ("image", "audio")), default=0)
+    return max((c.end for c in project.clips or []), default=0)
 
 
 def automatic_range(project):
@@ -13,7 +13,7 @@ def automatic_range(project):
 
 def current_bounds(project):
     if automatic_range(project):
-        clips = [c for c in project.clips or [] if c.kind in ("image", "audio")]
+        clips = project.clips or []
         return min((c.start for c in clips), default=0), max((c.end for c in clips), default=0)
     return project.video_start, project.video_end if project.video_end is not None else montage_end(project)
 

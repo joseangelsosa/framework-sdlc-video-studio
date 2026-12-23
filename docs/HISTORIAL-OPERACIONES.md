@@ -1,0 +1,28 @@
+# Catálogo del historial
+
+Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
+
+| Operación | Icono | Texto |
+|---|---|---|
+| add_block | add_circle | Añadir · {target} |
+| delete_block | delete | Eliminar · {target} |
+| move | open_with | Mover · {target} |
+| trim | content_cut | Recortar · {target} |
+| delete | delete | Eliminar · {target} |
+| link_pair | link | Enlace de voz · {target} |
+| unlink_pair | link_off | Separar voz · {target} |
+| link_blocks | link | Enlace · {target} |
+| unlink_blocks | link_off | Separar · {target} |
+| script | edit | Guion · {target} |
+| image | image | Imagen · {target} |
+| audio | graphic_eq | Voz · {target} |
+| narration | mic | Narración · {target} |
+| scene_voice | record_voice_over | Voz · {target} |
+| project_voice | record_voice_over | Voz del proyecto |
+| music | music_note | Música · {target} |
+| voice_volume | volume_up | Volumen de voz · {target} |
+| music_volume | volume_up | Volumen de música · {target} |
+| title | edit | Título del proyecto |
+| video_start | movie | Inicio del vídeo |
+| video_end | movie | Fin del vídeo |
+| video_auto | movie | Intervalo del vídeo |

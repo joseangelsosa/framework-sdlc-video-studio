@@ -1,10 +1,10 @@
 {
-  "commit": "00c0d753a541f8de264a22d301da2a7661eef2b1",
+  "commit": "b1b4d500241e1f85be86a1ea091f2181ba60871b",
   "files": {
     ".agents/skills/sdlc-cerrar/SKILL.md": "fcbccf0c17fea05eca4a505df56dbb76169c027884de821ddd6c764913eca958",
-    ".agents/skills/sdlc-definir/SKILL.md": "8d5bb7e59802add9972f5a37046e8b1280b86ede0c2a8ab5b2e4429a8a1227f5",
+    ".agents/skills/sdlc-definir/SKILL.md": "573234d24f59393bebe3dbd74fac26f6974cd1fd54a248df3c026f3c78d5cf8c",
     ".agents/skills/sdlc-implementar/SKILL.md": "41cde12d140b1ec0cc8cd0a2cbc91c56d729a90dcf121c2636f3df2cee37fb8b",
-    ".agents/skills/sdlc-planificar/SKILL.md": "13a77e84d8b945106a313c5bca4a69ad4410cf98b716a9578f4e382ad9b750b7",
+    ".agents/skills/sdlc-planificar/SKILL.md": "f4b419c8d7a8885f9974414db03f45c4bd53e07daee1b1f7072feb22d33203ac",
     ".agents/skills/sdlc-publicar/SKILL.md": "8a69c2eeb9e14ec62ea3ccd530710f65b23d6fb4c77107806330c39aed20e26f",
     ".agents/skills/sdlc-revisar/SKILL.md": "7ff7f6b7230291536968865dd037dfc02445f0397d55cb998ef3494ecd92dadb",
     ".agents/skills/sdlc/SKILL.md": "a549ff989a1ed3fbc5e0d162c0d0b8e6c538fb7885f36c608ac850379a8abc24",
@@ -17,11 +17,11 @@
     "tools/sdlc/publication.py": "27c907bb646cc778daa80664afef76ffda8f3aa2cc3731a7a1263e57f402b012",
     "tools/sdlc/publication_github.py": "584523d7093d98a96a504dc24e4a26ffcdeab1106dbf663842b31aa21124d08f",
     "tools/sdlc/publication_semver.py": "99095b62eb51eecc2e1c4eb8071649681fdff941d77f7889e75e9a414c154b5f",
-    "tools/sdlc/sdlc.py": "30b1ca9e3d3c41a21611bfcee49894c977dc5317d38d672caffd84bde5c00c25",
+    "tools/sdlc/sdlc.py": "0564ab7dc9d425feb592508c71ba245237e27d7e7f9d517103c1475dece75a04",
     "tools/sdlc/sync.py": "6beb3568f3762c291e78893297277b82baed80f2d200ea9313637e821b9a2e40",
     "tools/sdlc/unittest_adapter.py": "2bf56074d55d136abdc81b1fb72275eaf947b285c4ce48553cf6fb4d8178a789"
   },
   "schema_version": 1,
   "source": "https://github.com/joseangelsosa/sdlc-framework.git",
-  "version": "v1.3.0"
+  "version": "v1.4.0"
 }
