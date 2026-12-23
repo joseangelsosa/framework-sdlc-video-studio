@@ -1,0 +1,243 @@
+{
+  "refinement": "c6b60473d77708563bc0f4161f54de11029096cf62969565860dd9025bc4aa80",
+  "scenarios": {
+    "editor-workspace::Marco de edición::Acciones de salida": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_theme_and_output_controls"
+        }
+      ]
+    },
+    "editor-workspace::Marco de edición::Cambiar tamaño": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_frame_and_marks"
+        }
+      ]
+    },
+    "editor-workspace::Tres bloques superiores::Carga fallida": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_missing_image_and_multiple_contracts"
+        },
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_invalid_contract_and_image"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_header_and_actions_are_wired"
+        }
+      ]
+    },
+    "editor-workspace::Tres bloques superiores::Cargar ZIP": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_create_and_preserve_existing"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_header_and_actions_are_wired"
+        }
+      ]
+    },
+    "editor-workspace::Tres bloques superiores::Edición de vídeo futura": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_header_and_actions_are_wired"
+        }
+      ]
+    },
+    "editor-workspace::Tres bloques superiores::Sin proyecto": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_header_and_actions_are_wired"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_track_actions_have_names_and_descriptions_without_sliders"
+        }
+      ]
+    },
+    "guided-editor::Acceso a música::Abrir selector": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_track_actions_have_names_and_descriptions_without_sliders"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_header_and_actions_are_wired"
+        }
+      ]
+    },
+    "guided-editor::Acceso a música::Cancelar o fallar": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.PixabayTests.test_invalid_audio_leaves_existing_files_untouched"
+        }
+      ]
+    },
+    "guided-editor::Descripciones rápidas::Acceso asistido": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_range_toolbar.RangeToolbarTests.test_icon_actions_and_descriptions"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_track_actions_have_names_and_descriptions_without_sliders"
+        }
+      ]
+    },
+    "guided-editor::Descripciones rápidas::Consultar una descripción": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_range_toolbar.RangeToolbarTests.test_icon_actions_and_descriptions"
+        }
+      ]
+    },
+    "guided-editor::Herramientas de montaje::Acciones de montaje": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_header_and_actions_are_wired"
+        }
+      ]
+    },
+    "guided-editor::Herramientas de montaje::Cambiar zoom": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_zoom_limits"
+        },
+        {
+          "check": "unit",
+          "id": "test_guided_editor.GuidedEditorTests.test_zoom_and_pending_audio"
+        }
+      ]
+    },
+    "guided-editor::Pasos visibles::Exportar": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_theme_and_output_controls"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_preview_and_export_use_auto_bounds"
+        }
+      ]
+    },
+    "guided-editor::Pasos visibles::Proyecto recién importado": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_create_and_preserve_existing"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_header_and_actions_are_wired"
+        }
+      ]
+    },
+    "guided-editor::Volúmenes independientes::Ajustar música": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_volume_save_undo_and_independence"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_volume_rejects_invalid_values_without_mutation"
+        }
+      ]
+    },
+    "guided-editor::Volúmenes independientes::Ajustar voz": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_volume_save_undo_and_independence"
+        }
+      ]
+    },
+    "guided-editor::Volúmenes independientes::Controles cerrados": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_track_actions_have_names_and_descriptions_without_sliders"
+        }
+      ]
+    },
+    "guided-editor::Volúmenes independientes::Guardar niveles": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_volume_save_undo_and_independence"
+        }
+      ]
+    }
+  }
+}

@@ -11,8 +11,10 @@ class RangeToolbarTests(unittest.TestCase):
         self.assertIn('mark_boundary("start")', toolbar)
         self.assertIn('mark_boundary("end")', toolbar)
         self.assertIn('on_click=restore_automatic', toolbar)
-        for label in ("Marcar inicio", "Marcar fin", "Ajustar automáticamente"):
-            self.assertIn(f'aria-label="{label}"', toolbar)
-        self.assertEqual(toolbar.count('title="'), 3)
+        for label in ("Marcar inicio en el cursor", "Marcar fin en el cursor", "Ajustar inicio y fin automáticamente"):
+            self.assertIn(label, toolbar)
+        self.assertIn('data-tip=', source)
+        self.assertIn("aria-label=", source)
+        self.assertIn("},250)", STYLE_AND_SCRIPT)
         self.assertIn(".vs-range-tools", STYLE_AND_SCRIPT)
         self.assertNotIn('classes("vs-output-panel")', source)

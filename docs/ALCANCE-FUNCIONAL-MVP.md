@@ -59,7 +59,9 @@ El selector ofrece enlaces del catálogo de `video_studio/pixabay_music.json` y 
 
 ## Espacio de edición
 
-El editor mantiene un marco 16:9 centrado. En ventanas pequeñas conserva un tamaño mínimo y permite desplazar la aplicación. La vista previa se sitúa arriba, con los ajustes a la izquierda y las acciones Vista previa y Exportar debajo del reproductor.
+El editor mantiene un marco 16:9 centrado. En ventanas pequeñas conserva un tamaño mínimo y permite desplazar la aplicación. La zona superior contiene Nuevo proyecto, Proyecto y Vista previa. El bloque Proyecto se activa al cargar un proyecto válido. Editar vídeo permanece visible y deshabilitado hasta su desarrollo. Las acciones Vista previa y Exportar aparecen junto al reproductor. Debajo se sitúan el montaje y el historial a la derecha.
+
+El montaje ofrece lupas para ajustar la escala, botones de volumen junto a las pistas y acceso a Añadir música junto a su pista. Los niveles se ajustan en modales independientes. Añadir bloque y Reintentar pendientes se encuentran en la barra de Montaje. Las descripciones de sus botones aparecen en un máximo de 500 ms.
 
 ## Historial y borrado
 

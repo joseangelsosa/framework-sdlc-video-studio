@@ -1,0 +1,6 @@
+{
+  "candidate": "858e8abcd3eb6b5793b053f9eed1e5f6e6757f1699e64be8d9e1b8d89e9dfd62",
+  "findings": [],
+  "qa_coverage": "1918c43672d2bb442a68ead0af8b7e42b2f04f5fc850ad2645394440dc62cc0c",
+  "qa_notes": "Se contrastaron los 18 escenarios con pruebas de controles, importación, persistencia, historial y salida. En navegador se verificaron los estados vacío y activo, ZIP válido e inválido, volumen de voz guardado, música independiente, selector y descripción visible. El retardo configurado es de 250 ms. La revisión inicial detectó controles de pista en el estado vacío y se corrigió en el ciclo 1."
+}

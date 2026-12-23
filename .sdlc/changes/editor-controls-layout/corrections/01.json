@@ -1,0 +1,7 @@
+{
+  "change": "editor-controls-layout",
+  "number": 1,
+  "reason": "La revisión en navegador mostró acciones de pista disponibles en el montaje vacío; ocultarlas hasta cargar un proyecto.",
+  "candidate": "f2242c7d274dcc21324b0ff3d6b7a34bcb814c08440344e456e75621fa3b45e2",
+  "date": "2026-12-23T11:54:48.029443+00:00"
+}

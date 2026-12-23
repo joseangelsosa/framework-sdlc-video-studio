@@ -2,6 +2,7 @@
 from copy import deepcopy
 from dataclasses import asdict
 import hashlib
+from html import escape
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,7 @@ from nicegui import run as background, ui
 
 from video_studio import content, music, narration
 from video_studio.edit_history import EditHistory
+from video_studio.editor_controls import set_track_volume, zoom_scale
 from video_studio.operation_catalog import Description, describe
 from video_studio.ripple import toggle_link, validate_links
 from video_studio.package_import import MAX_ZIP, create_from_package
@@ -40,10 +42,14 @@ def build_editor():
     history = EditHistory()
     ui.add_body_html(STYLE_AND_SCRIPT)
     dark = ui.dark_mode(True)
+    def described(button, label):
+        text = escape(label, quote=True)
+        return button.props(f'data-tip="{text}" aria-label="{text}"')
+
     with ui.element("div").classes("vs-header"):
-        ui.button("Abrir ZIP", icon="folder_zip", on_click=lambda: zip_dialog.open()).style("justify-self:start")
-        ui.label("Video Studio").classes("text-2xl font-bold")
-        ui.button(icon="brightness_6", on_click=dark.toggle).props('flat round aria-label="Alternar tema claro y oscuro"').tooltip("Alternar tema claro y oscuro")
+        ui.label("Video Studio").classes("text-2xl font-bold").style("grid-column:2")
+        described(ui.button(icon="brightness_6", on_click=dark.toggle).props("flat round"),
+                  "Alternar tema claro y oscuro").style("grid-column:3")
     async def upload_package(event):
         if state["busy"]:
             notify("Espera a que termine la operación", type="warning")
@@ -356,10 +362,10 @@ def build_editor():
             ui.label("Historial").classes("font-semibold")
             with ui.row().classes("gap-1"):
                 undo = ui.button(icon="undo", on_click=lambda: restore_history(history.cursor - 1))
-                undo.props('flat round dense title="Deshacer (Ctrl/Command+Z)" aria-label="Deshacer"')
+                described(undo.props("flat round dense"), "Deshacer (Ctrl/Command+Z)")
                 undo.set_enabled(history.cursor > 0)
                 redo = ui.button(icon="redo", on_click=lambda: restore_history(history.cursor + 1))
-                redo.props('flat round dense title="Rehacer (Ctrl/Command+Y)" aria-label="Rehacer"')
+                described(redo.props("flat round dense"), "Rehacer (Ctrl/Command+Y)")
                 redo.set_enabled(history.cursor < len(history.actions))
         with ui.element("div").classes("vs-history-list"):
             if not history.actions:
@@ -368,9 +374,9 @@ def build_editor():
                 ui.button("Estado inicial", icon="history", on_click=lambda: restore_history(0)).props(
                     "flat dense no-caps size=sm").classes("vs-history-entry w-full justify-start" + (" vs-history-current" if history.cursor == 0 else ""))
                 for index, action in enumerate(history.actions, 1):
-                    ui.button(action.label, icon=action.icon, on_click=lambda i=index: restore_history(i)).props(
-                        "flat dense no-caps size=sm").tooltip(action.label).classes("vs-history-entry w-full justify-start" +
-                        (" vs-history-current" if history.cursor == index else ""))
+                    described(ui.button(action.label, icon=action.icon, on_click=lambda i=index: restore_history(i)).props(
+                        "flat dense no-caps size=sm").classes("vs-history-entry w-full justify-start" +
+                        (" vs-history-current" if history.cursor == index else "")), action.label)
 
     def add_block():
         project = state["project"]
@@ -606,10 +612,6 @@ def build_editor():
                                 for c in project.clips or []):
                 ui.label("El recorte puede cortar parte de la narración.").classes("text-amber-700")
 
-    def change_zoom(event):
-        state["scale"] = int(event.value)
-        tracks.refresh()
-
     def set_zoom(scale):
         state["scale"] = scale
         editor.refresh()
@@ -673,14 +675,36 @@ def build_editor():
             ui.button("Cerrar", on_click=dialog.close).props("flat")
         dialog.open()
 
-    def volume_control(project, attribute, title):
-        label = ui.label(f"{title} {getattr(project, attribute) * 100:.0f}%")
-        def changed(event):
-            setattr(project, attribute, event.value / 100)
-            label.text = f"{title} {event.value:.0f}%"
-            save("voice_volume" if attribute == "voice_volume" else "music_volume")
-        ui.slider(min=0, max=100, step=1, value=round(getattr(project, attribute) * 100),
-                  on_change=changed).classes("w-24")
+    def volume_dialog(attribute, title):
+        project = state["project"]
+        if not project or state["busy"]:
+            return
+        with ui.dialog() as dialog, ui.card().classes("w-full max-w-sm"):
+            ui.label(title).classes("text-xl font-bold")
+            value = ui.slider(min=0, max=100, step=1,
+                              value=round(getattr(project, attribute) * 100)).classes("w-full")
+            label = ui.label(f"{value.value:.0f}%")
+            value.on_value_change(lambda event: label.set_text(f"{event.value:.0f}%"))
+            def apply_volume():
+                if state["project"] is project and not state["busy"]:
+                    if set_track_volume(project, attribute, int(value.value)):
+                        save("voice_volume" if attribute == "voice_volume" else "music_volume")
+                dialog.close()
+            with ui.row():
+                ui.button("Guardar", on_click=apply_volume)
+                ui.button("Cancelar", on_click=dialog.close).props("flat")
+        dialog.open()
+
+    def track_action(event):
+        action = event.args.get("action")
+        if action == "voice_volume":
+            volume_dialog("voice_volume", "Volumen de voz")
+        elif action == "music_volume":
+            volume_dialog("music_volume", "Volumen de música")
+        elif action == "music":
+            music_dialog()
+
+    ui.on("vs_track_action", track_action)
 
     def voice_dialog():
         project = state["project"]
@@ -738,50 +762,57 @@ def build_editor():
             tracks.refresh()
 
         with ui.element("div").classes("vs-top"):
-            with ui.element("div").classes("vs-project-panel"):
-                ui.label("Proyecto").classes("text-lg font-semibold")
-                if project:
-                    def title_changed(event):
+            with ui.element("div").classes("vs-section vs-project-panel"):
+                ui.label("Nuevo proyecto").classes("vs-section-title")
+                described(ui.button("Abrir ZIP", icon="folder_zip", on_click=zip_dialog.open).props("outline"), "Abrir proyecto desde ZIP")
+                described(ui.button("Editar vídeo", icon="movie_edit").props("outline disable"), "Editar vídeo estará disponible próximamente")
+                described(ui.button("Abrir proyecto", icon="folder_open", on_click=project_dialog.open).props("flat"),
+                          "Abrir un proyecto guardado o crear uno")
+            with ui.element("div").classes("vs-section vs-project-panel" + ("" if project else " vs-inactive")):
+                ui.label("Proyecto").classes("vs-section-title")
+                def title_changed(event):
+                    if project:
                         project.title = event.value
                         save("title")
-                    ui.input("Título del vídeo", value=project.title, on_change=title_changed).classes("w-full")
+                ui.input("Título del vídeo", value=project.title if project else "", on_change=title_changed).classes("w-full").set_enabled(bool(project))
                 with ui.row().classes("items-center gap-2"):
-                    ui.button("Proyecto y ajustes", on_click=project_dialog.open).props("flat")
-                    if project:
-                        ui.button("Voz del proyecto", on_click=voice_dialog).props("flat")
-            with ui.element("div").classes("vs-player-panel"):
+                    described(ui.button("Proyecto y ajustes", on_click=project_dialog.open).props("flat"),
+                              "Proyecto y ajustes").set_enabled(bool(project))
+                    described(ui.button("Voz del proyecto", on_click=voice_dialog).props("flat"),
+                              "Configurar voz del proyecto").set_enabled(bool(project))
+            with ui.element("div").classes("vs-section vs-player-panel"):
+                ui.label("Vista previa").classes("vs-section-title")
                 player()
                 with ui.element("div").classes("vs-output-actions"):
-                    ui.button("Vista previa", icon="play_arrow", on_click=lambda: make_video(True)).props("outline").set_enabled(bool(project))
-                    ui.button("Exportar", icon="file_download", on_click=export_dialog).set_enabled(bool(project))
-        with ui.element("div").classes("vs-toolbar"):
+                    described(ui.button("Vista previa", icon="play_arrow", on_click=lambda: make_video(True)).props("outline"),
+                              "Generar vista previa").set_enabled(bool(project))
+                    described(ui.button("Exportar", icon="file_download", on_click=export_dialog),
+                              "Exportar vídeo").set_enabled(bool(project))
+        with ui.element("div").classes("vs-toolbar").props('role="toolbar" aria-label="Montaje"'):
             ui.label("Montaje").classes("text-xl font-bold")
-            ui.button(icon="remove", on_click=lambda: set_zoom(max(15, state["scale"] // 2))).props("flat")
-            ui.slider(min=15, max=160, step=5, value=state["scale"], on_change=change_zoom).classes("w-28")
-            ui.button(icon="add", on_click=lambda: set_zoom(min(160, state["scale"] * 2))).props("flat")
+            described(ui.button(icon="zoom_out", on_click=lambda: set_zoom(zoom_scale(state["scale"], "out"))).props("flat round dense"),
+                      "Reducir zoom")
+            described(ui.button(icon="zoom_in", on_click=lambda: set_zoom(zoom_scale(state["scale"], "in"))).props("flat round dense"),
+                      "Ampliar zoom")
             if project:
-                ui.button("Añadir bloque", on_click=add_block).props("outline")
-                ui.button("Reintentar pendientes", on_click=lambda: schedule_narration(project)).props("flat")
-                ui.button("Añadir música", icon="library_music", on_click=music_dialog).props("outline")
-        if project:
-            with ui.element("div").classes("vs-toolbar"):
-                volume_control(project, "voice_volume", "Voz")
-                volume_control(project, "music_volume", "Música")
+                described(ui.button("Añadir bloque", icon="add", on_click=add_block).props("outline"), "Añadir bloque")
+                described(ui.button("Reintentar pendientes", icon="refresh", on_click=lambda: schedule_narration(project)).props("flat"),
+                          "Reintentar narraciones pendientes")
         with ui.element("div").classes("vs-timeline-area"):
             with ui.element("div").classes("vs-track-panel"):
                 if project:
                     with ui.element("div").classes("vs-range-tools").props('role="toolbar" aria-label="Intervalo del vídeo"'):
-                        ui.button(icon="first_page", on_click=lambda: mark_boundary("start")).props(
-                            'flat round dense color=grey title="Marcar inicio en el cursor" aria-label="Marcar inicio"')
-                        ui.button(icon="last_page", on_click=lambda: mark_boundary("end")).props(
-                            'flat round dense color=grey title="Marcar fin en el cursor" aria-label="Marcar fin"')
-                        ui.button(icon="fit_screen", on_click=restore_automatic).props(
-                            'flat round dense color=grey title="Ajustar inicio y fin automáticamente" aria-label="Ajustar automáticamente"')
+                        described(ui.button(icon="first_page", on_click=lambda: mark_boundary("start")).props("flat round dense color=grey"),
+                                  "Marcar inicio en el cursor")
+                        described(ui.button(icon="last_page", on_click=lambda: mark_boundary("end")).props("flat round dense color=grey"),
+                                  "Marcar fin en el cursor")
+                        described(ui.button(icon="fit_screen", on_click=restore_automatic).props("flat round dense color=grey"),
+                                  "Ajustar inicio y fin automáticamente")
                 with ui.element("div").classes("vs-timeline"):
                     if project:
                         tracks()
                     else:
-                        ui.html(timeline_html(Project("", clips=[]), None), sanitize=False).classes("w-full")
+                        ui.html(timeline_html(Project("", clips=[]), None, controls=False), sanitize=False).classes("w-full")
             if project:
                 with ui.element("div").classes("vs-history"):
                     history_panel()

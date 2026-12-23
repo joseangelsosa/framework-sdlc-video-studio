@@ -17,8 +17,11 @@ body.body--light {background:#dbe3ee}
 .vs-header {display:grid; grid-template-columns:1fr auto 1fr; align-items:center; width:100%; flex:none}
 .vs-header > :last-child {justify-self:end}
 .vs-editor {flex:1; min-height:0; width:100%; display:flex; flex-direction:column; align-items:stretch; gap:8px}
-.vs-top {display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+.vs-top {display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr) minmax(0, 1.4fr);
  align-items:start; width:100%; gap:16px; flex:none}
+.vs-section {border:1px solid #64748b55; border-radius:8px; padding:8px; min-width:0}
+.vs-section-title {font-weight:600; font-size:15px}
+.vs-inactive {opacity:.55}
 .vs-project-panel {display:flex; flex-direction:column; gap:8px; min-width:0}
 .vs-player-panel {display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0}
 .vs-preview {width:100%; max-width:clamp(280px, calc(var(--vs-frame-width) * .275), 440px); aspect-ratio:16/9; background:#111827; overflow:hidden;
@@ -36,17 +39,26 @@ body.body--light {background:#dbe3ee}
 .vs-history-entry .q-icon {font-size:16px !important; margin-right:4px}
 .vs-history-entry .q-btn__content {flex-wrap:nowrap; justify-content:flex-start; overflow:hidden}
 .vs-history-current {background:#2563eb44}
-.vs-range-tools {display:flex; align-items:center; gap:5px; padding-left:72px; min-height:28px; flex:none}
+.vs-range-tools {display:flex; align-items:center; gap:5px; padding-left:126px; min-height:28px; flex:none}
 .vs-timeline {flex:1; min-height:0; width:100%; overflow:hidden; border:1px solid #64748b55; border-radius:8px}
 .vs-modal {width:min(640px, 94vw); max-height:90dvh; overflow-y:auto}
 .vs-scroll {overflow-x:auto; overflow-y:auto; height:100%; width:100%; padding:8px 0 16px}
 .vs-canvas {position:relative; min-width:100%; min-height:100%; user-select:none; font:13px sans-serif; outline:none; touch-action:pan-x}
-.vs-ruler,.vs-track {position:relative; margin-left:72px; min-width:calc(100% - 72px);
+.vs-ruler,.vs-track {position:relative;
  background:repeating-linear-gradient(to right,#64748b55 0px,#64748b55 1px,transparent 1px,transparent var(--vs-scale))}
-.vs-ruler {height:28px; color:#94a3b8}
+.vs-ruler {margin-left:126px; height:28px; color:#94a3b8}
 .vs-tick {position:absolute; top:4px; padding-left:3px; pointer-events:none}
+.vs-track-row {display:flex; width:max-content; height:58px}
 .vs-track {height:58px; border-bottom:1px solid #64748b; background-color:#64748b18}
-.vs-name {position:absolute; left:0; width:70px; padding-top:18px; font-weight:600; pointer-events:none}
+.vs-name {position:sticky; left:0; z-index:8; width:126px; flex:0 0 126px; display:flex;
+ align-items:center; gap:2px; padding:3px; font-weight:600; background:#253044; border-bottom:1px solid #64748b}
+.body--light .vs-name {background:#dbe3ee}
+.vs-track-action {border:0; border-radius:50%; background:transparent; color:inherit; width:25px; height:25px;
+ display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0}
+.vs-track-action:hover {background:#64748b44}
+.vs-track-action .material-icons {font-size:17px}
+.vs-tip {position:fixed; z-index:10000; pointer-events:none; background:#334155; color:white; padding:4px 8px;
+ border-radius:4px; font:12px sans-serif; max-width:280px; box-shadow:0 2px 6px #0005}
 .vs-clip {position:absolute; top:5px; height:46px; border:1px solid #60a5fa; border-radius:5px;
  background:#1e40af; color:white; cursor:grab; display:flex; align-items:center;
  overflow:hidden; box-sizing:border-box; touch-action:none}
@@ -91,6 +103,34 @@ body.body--light {background:#dbe3ee}
 <script>__RIPPLE_SCRIPT__</script>
 <script>
 (() => {
+ if (window.videoStudioTips) return;
+ window.videoStudioTips = true;
+ let timer=null, tip=null, active=null;
+ const hide=() => { clearTimeout(timer); tip?.remove(); tip=null; active=null; };
+ const show=el => {
+   if (active===el) return;
+   hide(); active=el;
+   timer=setTimeout(() => {
+     if (!el.isConnected) { hide(); return; }
+     tip=document.createElement('div'); tip.className='vs-tip'; tip.setAttribute('role','tooltip');
+     tip.textContent=el.dataset.tip; document.body.appendChild(tip);
+     const r=el.getBoundingClientRect();
+     tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-4,r.left+(r.width-tip.offsetWidth)/2))+'px';
+     tip.style.top=Math.max(4,r.bottom+5+tip.offsetHeight<innerHeight ? r.bottom+5 : r.top-tip.offsetHeight-5)+'px';
+   },250);
+ };
+ for (const event of ['pointerover','focusin']) document.addEventListener(event,e => {
+   const el=e.target.closest('[data-tip]'); if (el) show(el);
+ });
+ for (const event of ['pointerout','focusout']) document.addEventListener(event,e => {
+   if (active && !active.contains(e.relatedTarget)) hide();
+ });
+ document.addEventListener('scroll',hide,true);
+ document.addEventListener('click',hide,true);
+})();
+</script>
+<script>
+(() => {
  if (window.videoStudioTimeline) return;
  window.videoStudioTimeline = true;
  let gesture = null, scrollLeft = 0, lastClick = null, restoreFocus = false;
@@ -128,7 +168,7 @@ body.body--light {background:#dbe3ee}
    }
    for (const el of canvas.querySelectorAll('.vs-block-link, .vs-boundary')) {
      const starts=positions.filter(c=>c.scene===el.dataset.right && c.kind!=='music').map(c=>c.start);
-     if (starts.length) el.style.left=72+Math.min(...starts)*scale-(el.matches('.vs-block-link') ? 10 : 1)+'px';
+     if (starts.length) el.style.left=126+Math.min(...starts)*scale-(el.matches('.vs-block-link') ? 10 : 1)+'px';
    }
  }
  const clips = canvas => [...canvas.querySelectorAll('.vs-clip')];
@@ -146,10 +186,10 @@ body.body--light {background:#dbe3ee}
    const r = canvas.getBoundingClientRect();
    return {x:e.clientX-r.left, y:e.clientY-r.top};
  };
- const frameAt = (canvas, x) => Math.max(0, Math.min(Math.floor((canvas.clientWidth-72)*30 / +canvas.dataset.scale),
-   Math.round((x-72) * 30 / +canvas.dataset.scale)));
+ const frameAt = (canvas, x) => Math.max(0, Math.min(Math.floor((canvas.clientWidth-126)*30 / +canvas.dataset.scale),
+   Math.round((x-126) * 30 / +canvas.dataset.scale)));
  const marker = (canvas, frame) => {
-   canvas.querySelector('.vs-playhead').style.left = (72 + frame * +canvas.dataset.scale / 30)+'px';
+   canvas.querySelector('.vs-playhead').style.left = (126 + frame * +canvas.dataset.scale / 30)+'px';
    emitEvent('vs_mark', {frame});
  };
  document.addEventListener('scroll', e => {
@@ -182,8 +222,8 @@ body.body--light {background:#dbe3ee}
    if (!canvas) return;
    const p = position(canvas, e);
    const hover = canvas.querySelector('.vs-hover');
-   hover.style.left = (72 + frameAt(canvas, p.x) * +canvas.dataset.scale / 30)+'px';
-   hover.style.display = p.x >= 72 && p.x <= canvas.clientWidth ? 'block' : 'none';
+   hover.style.left = (126 + frameAt(canvas, p.x) * +canvas.dataset.scale / 30)+'px';
+   hover.style.display = p.x >= 126 && p.x <= canvas.clientWidth ? 'block' : 'none';
    if (!gesture || gesture.pointer !== e.pointerId) return;
    const g = gesture;
    if (Math.abs(p.x-g.x) > 3 || Math.abs(p.y-g.y) > 3) g.moved = true;
@@ -213,9 +253,9 @@ body.body--light {background:#dbe3ee}
  document.addEventListener('pointerdown', e => {
    const canvas = e.target.closest('.vs-canvas');
    if (!canvas || e.button !== 0 || gesture) return;
-   if (e.target.closest('.vs-link, .vs-block-link')) return;
+   if (e.target.closest('button, .vs-name')) return;
    const p = position(canvas,e);
-   if (p.x < 72 || p.x > canvas.clientWidth) return;
+   if (p.x < 126 || p.x > canvas.clientWidth) return;
    e.preventDefault();
    restoreFocus = false;
    canvas.focus({preventScroll:true});
@@ -272,6 +312,12 @@ body.body--light {background:#dbe3ee}
  document.addEventListener('pointerup', e => finish(e, false));
  document.addEventListener('pointercancel', e => finish(e, true));
  document.addEventListener('click', e => {
+   const action=e.target.closest('.vs-track-action');
+   if (action) {
+     e.preventDefault();
+     emitEvent('vs_track_action', {action:action.dataset.action});
+     return;
+   }
    const boundary=e.target.closest('.vs-block-link');
    if (boundary) {
      e.preventDefault();
@@ -317,7 +363,7 @@ body.body--light {background:#dbe3ee}
 """.replace("__RIPPLE_SCRIPT__", Path(__file__).with_name("timeline_ripple.js").read_text(encoding="utf-8"))
 
 
-def timeline_html(project, selected, scale=70, generating=None, selected_ids=(), root=None, ffmpeg="ffmpeg"):
+def timeline_html(project, selected, scale=70, generating=None, selected_ids=(), root=None, ffmpeg="ffmpeg", controls=True):
     from video_studio.narration import narration_status
     from video_studio.ripple import block_spans, neighboring_blocks
     from video_studio.project import asset_path
@@ -341,13 +387,26 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
     layout_json = escape(json.dumps(layout, separators=(",", ":")), quote=True)
     out = [f'<div class="vs-scroll"><div class="vs-canvas" tabindex="0" data-scale="{scale}" '
            f'data-width="{width}" data-max-frame="{seconds * FPS}" data-layout="{layout_json}" '
-           f'style="width:{width + 72}px;--vs-scale:{scale}px">',
+           f'style="width:{width + 126}px;--vs-scale:{scale}px">',
            f'<div class="vs-ruler" style="width:{width}px">']
     tick = max(1, ceil(55 / scale))
     out.extend(f'<span class="vs-tick" style="left:{s * scale}px">{s}s</span>' for s in range(0, seconds, tick))
     out.append('</div>')
     for kind, name in (("image", "Imagen"), ("audio", "Voz"), ("music", "Música")):
-        out.append(f'<div class="vs-name">{name}</div><div class="vs-track" style="width:{width}px">')
+        actions = []
+        if kind == "audio":
+            actions = [("voice_volume", "volume_up", "Volumen de voz")]
+        elif kind == "music":
+            actions = [("music_volume", "volume_up", "Volumen de música"),
+                       ("music", "library_music", "Añadir música")]
+        if not controls:
+            actions = []
+        buttons = "".join(
+            f'<button type="button" class="vs-track-action" data-action="{action}" '
+            f'data-tip="{label}" aria-label="{label}"><i class="material-icons" aria-hidden="true">{icon}</i></button>'
+            for action, icon, label in actions)
+        out.append(f'<div class="vs-track-row"><div class="vs-name"><span>{name}</span>{buttons}</div>'
+                   f'<div class="vs-track" style="width:{width}px">')
         for clip in clips:
             if clip.kind != kind or (kind == "audio" and clip.scene_id not in audio_ids):
                 continue
@@ -390,11 +449,11 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
                            f'style="left:{clip.start * scale / FPS + 3}px">'
                            f'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" '
                            f'stroke-linecap="round">{icon}</svg></button>')
-        out.append('</div>')
+        out.append('</div></div>')
     spans = block_spans(project)
     for left, right in neighboring_blocks(project):
         linked = [left, right] in (project.block_links or [])
-        x = 72 + spans[right][0] * scale / FPS
+        x = 126 + spans[right][0] * scale / FPS
         if linked:
             out.append(f'<div class="vs-boundary" data-right="{escape(right, quote=True)}" style="left:{x - 1}px"></div>')
         title = "Romper enlace entre bloques" if linked else "Unir con el bloque anterior"
@@ -409,9 +468,9 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
     start, end = current_bounds(project)
     if end > start:
         for frame, label, css in ((start, "Inicio", "start"), (end, "Fin", "end")):
-            out.append(f'<div class="vs-range-mark {css}" style="left:{72 + frame * scale / FPS}px">'
+            out.append(f'<div class="vs-range-mark {css}" style="left:{126 + frame * scale / FPS}px">'
                        f'<span>{label}</span></div>')
     out.append(f'<div class="vs-hover"></div><div class="vs-playhead" '
-               f'style="left:{72 + project.playhead_frame * scale / FPS}px"></div>'
+               f'style="left:{126 + project.playhead_frame * scale / FPS}px"></div>'
                '<div class="vs-marquee"></div></div></div>')
     return "".join(out)

@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "ficha": {
+    "objetivo": "Simplificar el acceso a los controles y organizar la parte superior del editor.",
+    "alcance": "Tres bloques superiores Nuevo proyecto, Proyecto y Vista previa. Montaje e historial debajo. Volumen mediante modales junto a las pistas, lupas de zoom, añadir música junto a su pista, acciones de bloque en Montaje y descripciones rápidas.",
+    "actores": "Persona que edita el vídeo.",
+    "reglas": "Abrir ZIP sigue disponible. Editar vídeo queda visible y deshabilitado hasta su desarrollo. Proyecto se activa al cargar un proyecto válido. Los volúmenes son independientes y se conservan al guardar. Descripciones en un máximo de 500 ms.",
+    "datos": "Título, ajustes, clips y niveles de voz y música del proyecto existente.",
+    "excepciones": "Una carga fallida o una importación de música cancelada conserva el estado anterior. El zoom respeta los límites sin alterar tiempos.",
+    "escenarios": "Estados sin proyecto y con ZIP válido o inválido; controles superiores y vista previa; volumen independiente, guardado y deshacer; zoom y acciones de montaje; selección musical y cancelación; descripciones accesibles en 500 ms.",
+    "fuentes": "Peticiones del usuario y ficha completa presentada en la conversación con tabla de tres bloques y cambios del montaje."
+  },
+  "preguntas": [
+    {
+      "id": "validacion-1",
+      "tipo": "validacion",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "¿Apruebas la ficha completa para preparar el plan OpenSpec?",
+      "motivo": "Validar el alcance de la reorganización.",
+      "opciones": [
+        "Aprobar la ficha completa (recomendado)",
+        "Corregir la ficha indicando los cambios"
+      ],
+      "recomendacion": "Aprobar la ficha completa (recomendado)",
+      "justificacion": "Recoge las solicitudes y reserva la edición de vídeo para una ampliación.",
+      "presentacion": "Mensaje de la conversación con la ficha completa y la tabla de tres bloques",
+      "respuesta": "sí",
+      "estado": "aprobada",
+      "contenido": "67999ee0683e945da53319945da38494d02534144bc69020a92c241f0d6d2bba"
+    }
+  ],
+  "aprobacion": {
+    "huella": "c6b60473d77708563bc0f4161f54de11029096cf62969565860dd9025bc4aa80",
+    "responsable": "Responsable del proyecto",
+    "decision": "sí"
+  }
+}
