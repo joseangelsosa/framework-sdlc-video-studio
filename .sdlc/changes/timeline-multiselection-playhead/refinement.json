@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "ficha": {
+    "objetivo": "Seleccionar y mover varios clips y marcar un futuro inicio de reproducción.",
+    "alcance": "Shift y clic, rectángulo desde un hueco, movimiento con ratón y flechas, limpieza de selección y marca temporal. Reproducción y combinación pendientes.",
+    "actores": "Persona que edita el montaje.",
+    "reglas": "La selección acumula clips. El desplazamiento conserva distancias y respeta límites y solapamientos por pista.",
+    "datos": "Identificadores de clips, tiempos en fotogramas y marca guardada en el proyecto.",
+    "excepciones": "Un movimiento inválido conserva todos los tiempos anteriores.",
+    "escenarios": "Añadir por clic, seleccionar por rectángulo, limpiar, mover con ratón y flechas y recuperar la marca.",
+    "fuentes": "Petición del usuario y aclaración posterior del gesto Shift y arrastre; alcance presentado en la conversación."
+  },
+  "preguntas": [
+    {
+      "id": "gesto",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "¿Cómo se inicia el rectángulo?",
+      "motivo": "Determina el gesto de selección.",
+      "opciones": [
+        "Shift y arrastre desde un hueco"
+      ],
+      "recomendacion": "Shift y arrastre desde un hueco",
+      "justificacion": "Evita confundir el gesto con mover un clip.",
+      "respuesta": "Shift + click sin soltar + arrastrar en un espacio vacío para dibujar el rectángulo."
+    }
+  ],
+  "aprobacion": {
+    "huella": "faa93d58959a0c7f0baf3a39a3eb1ecc07ca06a0fb08bb19051146ddc150f16a",
+    "responsable": "Responsable del proyecto",
+    "decision": "Petición de cambios y aclaración del gesto Shift + clic sin soltar y arrastrar desde un espacio vacío"
+  }
+}

@@ -78,6 +78,11 @@ def validate_media(project, directory, ffprobe="ffprobe"):
             audio_duration(asset_path(directory, scene.audio), ffprobe)
         except (ValueError, RuntimeError, OSError) as exc:
             errors.append(f"Escena {index}: {exc}")
+    if project.music:
+        try:
+            audio_duration(asset_path(directory, project.music["file"]), ffprobe)
+        except (KeyError, ValueError, RuntimeError, OSError) as exc:
+            errors.append(f"Música de fondo: {exc}")
     return errors
 
 
@@ -138,7 +143,9 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
         raise ValueError("La línea de tiempo está vacía")
     width, height = (480, 270) if preview else RESOLUTIONS[resolution]
     scenes = {scene.id: scene for scene in project.scenes}
-    total = max(clip.end for clip in project.clips)
+    total = max((clip.end for clip in project.clips if clip.kind != "music"), default=0)
+    if not total:
+        raise ValueError("El montaje no contiene imagen ni voz")
     target = Path(destination).resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".render-", dir=target.parent) as temp:
@@ -196,8 +203,22 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
                         output.writeframesraw(data)
                 cursor = clip.end
             silence(total - cursor)
-        run([ffmpeg, "-v", "error", "-y", "-f", "concat", "-safe", "1", "-i", "videos.txt",
-             "-i", "audio.wav", "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac",
+        args = [ffmpeg, "-v", "error", "-y", "-f", "concat", "-safe", "1", "-i", "videos.txt",
+                "-i", "audio.wav"]
+        music = next((c for c in project.clips if c.kind == "music" and c.start < total), None)
+        graph = f"[1:a]volume={project.voice_volume:.6f}[voice]"
+        if music:
+            args += ["-stream_loop", "-1", "-i", str(asset_path(directory, project.music["file"]))]
+            duration = (min(music.end, total) - music.start) / FPS
+            delay_samples = music.start * (48000 // FPS)
+            graph += (f";[2:a]aresample=48000,atrim=start={music.offset / FPS:.9f}:duration={duration:.9f},"
+                      f"asetpts=PTS-STARTPTS,volume={project.music_volume:.6f},"
+                      f"adelay={delay_samples}S:all=1[bg];"
+                      "[voice][bg]amix=inputs=2:duration=first:normalize=0,"
+                      "alimiter=limit=0.98:level=0:latency=1[mix]")
+        else:
+            graph += ";[voice]anull[mix]"
+        run([*args, "-filter_complex", graph, "-map", "0:v:0", "-map", "[mix]", "-c:v", "copy", "-c:a", "aac",
              "-b:a", "96k" if preview else "192k", "-shortest", "-movflags", "+faststart", "result.mp4"], work)
         (work / "result.mp4").replace(target)
     return target

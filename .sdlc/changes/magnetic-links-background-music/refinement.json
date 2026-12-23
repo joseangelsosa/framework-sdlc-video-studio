@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "ficha": {
+    "objetivo": "Enlazar imagen y voz y añadir música de fondo al montaje.",
+    "alcance": "Símbolo para romper y recuperar el enlace, movimiento conjunto, catálogo de Pixabay, muestras de 20 segundos, descarga al elegir y controles de volumen.",
+    "actores": "Persona que edita el montaje.",
+    "reglas": "La voz empieza al 100% y la música al 20%. Los clips enlazados conservan su distancia al moverse.",
+    "datos": "Estado del enlace por bloque, archivo y procedencia de música, tiempos y niveles.",
+    "excepciones": "Un movimiento inválido no altera los clips. Una descarga fallida conserva la música anterior.",
+    "escenarios": "Enlazar y separar, preescuchar, descargar, guardar y mezclar niveles.",
+    "fuentes": "Petición del usuario y fichas públicas de Pixabay."
+  },
+  "preguntas": [],
+  "aprobacion": {
+    "huella": "5de4bda24b6e1171d47d253f5b0002e2a8e8898809352a2f3f73215171bbfe4b",
+    "responsable": "Responsable del proyecto",
+    "decision": "Petición explícita de enlace magnético, música de Pixabay y volúmenes iniciales"
+  }
+}

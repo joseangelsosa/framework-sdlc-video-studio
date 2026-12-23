@@ -1,6 +1,7 @@
 """Editor local de Video Studio."""
 from copy import deepcopy
 from dataclasses import asdict
+import base64
 import hashlib
 import json
 import os
@@ -9,16 +10,19 @@ from uuid import uuid4
 
 from nicegui import run as background, ui
 
-from video_studio import content, narration
+from video_studio import content, music, narration
 from video_studio.package_import import MAX_ZIP, create_from_package
 from video_studio.project import Project, asset_path, store_asset
 from video_studio.render import RESOLUTIONS, audio_duration, render_timeline, validate_media
-from video_studio.timeline import FPS, append_scene, edit_clip, frames, initialize, resize_automatic
+from video_studio.timeline import (FPS, append_scene, edit_clip, frames, initialize, move_clips,
+                                   resize_automatic, sync_music_extent)
 from video_studio.timeline_view import STYLE_AND_SCRIPT, timeline_html
 
 
 def fingerprint(project):
-    return hashlib.sha256(json.dumps(asdict(project), sort_keys=True).encode()).hexdigest()
+    content = asdict(project)
+    content.pop("playhead_frame", None)
+    return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
 
 
 def main():
@@ -28,7 +32,7 @@ def main():
         with client:
             ui.notify(message, **kwargs)
 
-    state = {"project": None, "root": None, "selected": None, "busy": False, "preview_hash": None,
+    state = {"project": None, "root": None, "selected": None, "selected_ids": [], "busy": False, "preview_hash": None,
              "preview": None, "scale": 70, "generating": None}
     ui.add_body_html(STYLE_AND_SCRIPT)
     with ui.row().classes("w-full items-center justify-between"):
@@ -88,7 +92,7 @@ def main():
         status.update()
 
     def activate(project, root):
-        state.update(project=project, root=root, selected=project.scenes[0].id if project.scenes else None,
+        state.update(project=project, root=root, selected=project.scenes[0].id if project.scenes else None, selected_ids=[],
                      preview_hash=None, preview=None)
         ui.run_javascript("window.videoStudioTimelineReset?.()")
         editor.refresh()
@@ -195,17 +199,55 @@ def main():
         return next((s for s in project.scenes if s.id == state["selected"]), None) if project else None
 
     def select_event(event):
-        if not state["project"]:
+        project = state["project"]
+        if not project:
             return
-        clip = next((c for c in state["project"].clips or [] if c.id == event.args.get("id")), None)
-        if not clip:
+        available = {c.id: c for c in project.clips or []}
+        ids = event.args.get("ids", [])
+        if not isinstance(ids, list):
             return
-        state["selected"] = clip.scene_id
+        state["selected_ids"] = [i for i in ids if i in available]
+        primary = event.args.get("primary")
+        clip = available.get(primary) if primary in state["selected_ids"] else None
+        state["selected"] = clip.scene_id if clip else None
         details.refresh()
         player.refresh()
-        tracks.refresh()
-        if event.args.get("activate"):
+
+    def open_event(event):
+        project = state["project"]
+        clip = next((c for c in project.clips or [] if c.id == event.args.get("id")), None) if project else None
+        if clip:
+            if clip.kind == "music":
+                music_dialog()
+                return
+            state["selected"] = clip.scene_id
+            details.refresh()
             details_dialog.open()
+
+    def mark_event(event):
+        project = state["project"]
+        frame = event.args.get("frame")
+        if project and type(frame) is int and frame >= 0:
+            project.playhead_frame = frame
+            project.save(state["root"])
+
+    def move_event(event):
+        if not state["project"]:
+            return
+        try:
+            move_clips(state["project"], event.args["ids"], event.args["delta"])
+            save()
+        except (ValueError, KeyError, TypeError) as exc:
+            error(exc)
+        tracks.refresh()
+
+    def link_event(event):
+        project = state["project"]
+        scene = next((s for s in project.scenes if s.id == event.args.get("scene")), None) if project else None
+        if scene:
+            scene.linked = not scene.linked
+            save()
+            tracks.refresh()
 
     def edit_event(event):
         if not state["project"]:
@@ -218,7 +260,11 @@ def main():
         tracks.refresh()
         details.refresh()
 
-    ui.on("vs_select", select_event)
+    ui.on("vs_selection", select_event)
+    ui.on("vs_open", open_event)
+    ui.on("vs_mark", mark_event)
+    ui.on("vs_move", move_event)
+    ui.on("vs_link", link_event)
     ui.on("vs_edit", edit_event)
 
     def add_block():
@@ -226,6 +272,7 @@ def main():
         scene = project.add_scene()
         append_scene(project, scene)
         state["selected"] = scene.id
+        state["selected_ids"] = []
         save()
         editor.refresh()
         details.refresh()
@@ -242,7 +289,9 @@ def main():
                 project = state["project"]
                 project.scenes.remove(scene)
                 project.clips = [c for c in project.clips if c.scene_id != scene.id]
+                sync_music_extent(project)
                 state["selected"] = project.scenes[0].id if project.scenes else None
+                state["selected_ids"] = []
                 save()
                 dialog.close()
                 details_dialog.close()
@@ -374,7 +423,8 @@ def main():
     @ui.refreshable
     def tracks():
         if state["project"]:
-            ui.html(timeline_html(state["project"], state["selected"], state["scale"], state["generating"]),
+            ui.html(timeline_html(state["project"], state["selected"], state["scale"], state["generating"],
+                                  state["selected_ids"]),
                     sanitize=False).classes("w-full")
 
     @ui.refreshable
@@ -473,6 +523,72 @@ def main():
                 ui.button("Cancelar", on_click=dialog.close).props("flat")
         dialog.open()
 
+    def music_dialog():
+        project = state["project"]
+        if not project or state["busy"]:
+            return
+        current = next((key for key, item in music.CATALOG.items()
+                        if item["page"] == project.music.get("source")), next(iter(music.CATALOG)))
+        with ui.dialog() as dialog, ui.card().classes("w-full max-w-lg"):
+            ui.label("Música de fondo").classes("text-xl font-bold")
+            ui.label("Elige una pista de Pixabay. Las muestras duran 20 segundos.")
+            options = {key: f"{item['title']} · {item['author']}" for key, item in music.CATALOG.items()}
+            choice = ui.radio(options, value=current).classes("w-full")
+            sample = ui.audio("", controls=True).classes("w-full")
+            sample.set_visibility(False)
+            source = ui.link("Ficha y licencia en Pixabay", music.CATALOG[current]["page"], new_tab=True)
+            def change_source(event):
+                source.props(f'href="{music.CATALOG[event.value]["page"]}"')
+                sample.pause()
+                sample.set_visibility(False)
+            choice.on_value_change(change_source)
+            async def listen():
+                track = choice.value
+                try:
+                    listen_button.disable()
+                    data = await background.io_bound(music.preview, track, ffmpeg.value)
+                    if choice.value == track:
+                        sample.set_source("data:audio/mpeg;base64," + base64.b64encode(data).decode())
+                        sample.set_visibility(True)
+                        sample.play()
+                except (OSError, ValueError, RuntimeError) as exc:
+                    error(exc)
+                finally:
+                    listen_button.enable()
+            async def apply_music():
+                if state["busy"]:
+                    return
+                track = choice.value
+                state["busy"] = True
+                try:
+                    sample.pause()
+                    metadata = await background.io_bound(music.download, track, state["root"], ffprobe.value)
+                    if state["project"] is not project:
+                        return
+                    music.set_music(project, metadata)
+                    save()
+                    tracks.refresh()
+                    dialog.close()
+                    notify("Música guardada en el proyecto", type="positive")
+                except (OSError, ValueError, RuntimeError) as exc:
+                    error(exc)
+                finally:
+                    state["busy"] = False
+            with ui.row():
+                listen_button = ui.button("Escuchar 20 s", icon="play_arrow", on_click=listen)
+                ui.button("Elegir y descargar", on_click=apply_music)
+                ui.button("Cerrar", on_click=dialog.close).props("flat")
+        dialog.open()
+
+    def volume_control(project, attribute, title):
+        label = ui.label(f"{title} {getattr(project, attribute) * 100:.0f}%")
+        def changed(event):
+            setattr(project, attribute, event.value / 100)
+            label.text = f"{title} {event.value:.0f}%"
+            save()
+        ui.slider(min=0, max=100, step=1, value=round(getattr(project, attribute) * 100),
+                  on_change=changed).classes("w-24")
+
     def voice_dialog():
         project = state["project"]
         if not project or state["busy"]:
@@ -537,12 +653,18 @@ def main():
             if project:
                 ui.button("Añadir bloque", on_click=add_block).props("outline")
                 ui.button("Reintentar pendientes", on_click=lambda: schedule_narration(project)).props("flat")
+        if project:
+            with ui.row().classes("w-full items-center gap-2"):
+                ui.button("Elegir música", icon="library_music", on_click=music_dialog).props("outline")
+                volume_control(project, "voice_volume", "Voz")
+                volume_control(project, "music_volume", "Música")
         with ui.element("div").classes("vs-timeline"):
             if project:
                 tracks()
             else:
                 ui.html(timeline_html(Project("", clips=[]), None), sanitize=False).classes("w-full")
-        ui.label("Pulsa un bloque para editarlo. Arrastra para mover o recortar.").classes("text-gray-500 text-sm")
+        ui.label("Shift + clic o arrastre desde un hueco para seleccionar. Arrastra o usa ← → para mover. "
+                 "Clic fuera para deseleccionar y marcar el inicio. Doble clic para editar.").classes("text-gray-500 text-sm")
 
     with ui.dialog() as details_dialog, ui.card().classes("vs-modal"):
         details()

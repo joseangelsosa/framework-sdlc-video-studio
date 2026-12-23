@@ -26,9 +26,12 @@ Si el puerto 8080 está ocupado, se puede elegir otro con `VIDEO_STUDIO_PORT=876
 
 1. Pulsa «Abrir ZIP» arriba a la izquierda. Selecciona el paquete con `AIDT_Video.json` y sus imágenes. «Ver prompt para mi IA» ofrece el contrato.
 2. El montaje ocupa la pantalla. Las narraciones pendientes se generan al abrir el proyecto con la voz del proyecto. Puedes elegir idioma, voz y velocidad en «Voz del proyecto». El valor inicial detecta español o inglés.
-3. Pulsa un bloque para abrir el modal, editar su guion y regenerar su audio. Arrastra el centro para moverlo o los bordes para recortarlo. Usa el zoom y el desplazamiento horizontal para recorrer el montaje.
-4. El visor superior muestra la imagen seleccionada. «Generar vídeo de ejemplo» crea la vista previa con las mismas disoluciones que la exportación.
-5. Pulsa «Exportar» arriba a la derecha y elige la resolución. Los resultados se guardan en `preview/` y `exports/`.
+3. Haz doble clic en un bloque para editar su guion y regenerar su audio. Usa Shift y clic para añadir clips a la selección. Mantén Shift y el botón del ratón y arrastra desde un hueco para dibujar un rectángulo. Arrastra un clip seleccionado o usa las flechas izquierda y derecha para mover toda la selección. Haz clic en un hueco para deseleccionar. Arrastra los bordes de un clip para recortarlo.
+4. La línea bajo el cursor indica el tiempo. Al hacer clic se fija una marca de inicio que se guarda con el proyecto. Usa el zoom y el desplazamiento horizontal para recorrer el montaje.
+5. El visor superior muestra la imagen seleccionada. «Generar vídeo de ejemplo» crea la vista previa con las mismas disoluciones que la exportación.
+6. Pulsa «Exportar» arriba a la derecha y elige la resolución. Los resultados se guardan en `preview/` y `exports/`.
+
+El símbolo de cadena en cada imagen enlaza su movimiento con la voz del bloque. Púlsalo para romper o recuperar el enlace. «Elegir música» permite escuchar 20 segundos de cada opción de Pixabay y descargar la elegida al proyecto. La tercera pista contiene la música de fondo. Los controles de voz y música empiezan en 100% y 20%. La música se repite si hace falta y termina dentro de la duración del montaje.
 
 «Proyecto y ajustes» permite abrir proyectos manualmente y configurar las herramientas locales.
 

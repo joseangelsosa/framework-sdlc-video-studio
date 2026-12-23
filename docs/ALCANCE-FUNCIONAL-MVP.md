@@ -42,3 +42,7 @@ La aplicación muestra un prompt y un contrato JSON para generar imágenes y gui
 La pantalla inicial acepta un ZIP con el contrato JSON y sus imágenes. Crea un proyecto local nuevo y comunica los archivos ausentes o incompatibles antes de guardarlo.
 
 Reload genera una vista previa de 480 × 270. La exportación final usa 1280 × 720 por defecto y permite 1024 × 576, 854 × 480 y 640 × 360. Ambos resultados usan MP4 con H.264 y AAC.
+
+El editor permite seleccionar varios clips con Shift y clic o con un rectángulo dibujado desde un hueco. La selección se mueve con el ratón o las flechas y se limpia al pulsar un hueco. Una línea sigue el cursor y un clic fija una marca temporal que se guarda con el proyecto para una futura reproducción desde ese punto.
+
+La imagen y la voz de cada bloque empiezan enlazadas para su movimiento conjunto. Un símbolo permite romper o recuperar el enlace. Una tercera pista admite música de fondo de un catálogo de Pixabay con muestras de 20 segundos y descarga al elegir. Los niveles iniciales de voz y música son 100% y 20%.

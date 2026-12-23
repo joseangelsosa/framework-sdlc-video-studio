@@ -23,6 +23,7 @@ class Scene:
     pending_image: str = ""
     image_prompt: str = ""
     voice_settings: dict = field(default_factory=dict)
+    linked: bool = True
 
 
 @dataclass
@@ -32,6 +33,10 @@ class Project:
     version: int = 2
     clips: list[Clip] | None = None
     narration_defaults: dict = field(default_factory=dict)
+    playhead_frame: int = 0
+    music: dict = field(default_factory=dict)
+    voice_volume: float = 1.0
+    music_volume: float = 0.2
 
     def add_scene(self):
         scene = Scene()
@@ -76,7 +81,14 @@ class Project:
             raise ValueError("Identificadores de escena inválidos")
         clips = None if data.get("clips") is None else [Clip(**item) for item in data["clips"]]
         project = cls(title=data["title"], scenes=scenes, version=version, clips=clips,
-                      narration_defaults=data.get("narration_defaults", {}))
+                      narration_defaults=data.get("narration_defaults", {}),
+                      playhead_frame=data.get("playhead_frame", 0), music=data.get("music", {}),
+                      voice_volume=data.get("voice_volume", 1.0), music_volume=data.get("music_volume", 0.2))
+        if (not isinstance(project.music, dict) or any(type(v) not in (int, float) or not 0 <= v <= 1
+                for v in (project.voice_volume, project.music_volume))):
+            raise ValueError("Configuración de música o volumen inválida")
+        if type(project.playhead_frame) is not int or project.playhead_frame < 0:
+            raise ValueError("Marca temporal inválida")
         if clips is not None:
             from video_studio.timeline import validate_clips
             validate_clips(project)
