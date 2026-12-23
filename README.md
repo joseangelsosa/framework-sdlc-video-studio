@@ -33,6 +33,8 @@ Si el puerto 8080 está ocupado, se puede elegir otro con `VIDEO_STUDIO_PORT=876
 
 El símbolo de cadena en cada imagen enlaza su movimiento con la voz del bloque. Púlsalo para romper o recuperar el enlace. «Elegir música» permite escuchar 20 segundos de cada opción de Pixabay y descargar la elegida al proyecto. La tercera pista contiene la música de fondo. Los controles de voz y música empiezan en 100% y 20%. La música se repite si hace falta y termina dentro de la duración del montaje.
 
+El símbolo situado en la frontera entre bloques permite unirlos o separarlos. Al unirlos se acercan hasta tocarse. Al mover o ampliar un bloque, los vecinos que encuentra se desplazan en cadena. El movimiento se limita al llegar al inicio del montaje.
+
 «Proyecto y ajustes» permite abrir proyectos manualmente y configurar las herramientas locales.
 
 Los tiempos se guardan a 30 fotogramas por segundo. El vídeo usa H.264 y AAC y conserva las proporciones de las imágenes. Los proyectos anteriores se abren con sus tiempos iniciales derivados del audio. Al guardar la migración se conserva `project.v1.backup.json`.

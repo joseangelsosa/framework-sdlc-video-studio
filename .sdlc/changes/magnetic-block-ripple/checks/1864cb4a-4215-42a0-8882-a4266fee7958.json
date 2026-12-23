@@ -1,0 +1,19 @@
+{
+  "change": "magnetic-block-ripple",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T10:03:21.911996+00:00",
+  "duration_seconds": 0.156,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "7b3ebe14b59408bfbf2a44dc3dfd65a144e02a80f943cba23d7b27c2d373d097",
+  "candidate_after": "7b3ebe14b59408bfbf2a44dc3dfd65a144e02a80f943cba23d7b27c2d373d097",
+  "local_log": ".sdlc/local/1864cb4a-4215-42a0-8882-a4266fee7958.log",
+  "type": "generic"
+}

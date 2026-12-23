@@ -39,7 +39,7 @@ def unittest_command(argv):
 def check_type(check):
     direct = unittest_command(check["argv"])
     kind = check.get("type", "unittest" if direct is not None else "generic")
-    if kind not in {"generic", "unittest"}:
+    if kind not in {"generic", "unittest", "structured"}:
         raise ValueError("Tipo de comprobación sin adaptador disponible.")
     if (kind == "unittest") != (direct is not None):
         raise ValueError("El tipo no coincide con una invocación directa de unittest.")
@@ -52,15 +52,16 @@ def optional_tests(check):
             not isinstance(name, str) or not name.strip() or not isinstance(reason, str)
             or not reason.strip() for name, reason in policy.items())):
         raise ValueError("Cada prueba opcional requiere un identificador y una justificación.")
-    if policy and check_type(check) != "unittest":
+    if policy and check_type(check) == "generic":
         raise ValueError("Las excepciones requieren una suite de pruebas.")
     return policy
 
 
-def evaluate_tests(report, policy):
+def evaluate_tests(report, policy, runner="unittest"):
     """Valida el informe y calcula resultados sin confiar en un indicador de éxito."""
     if (not isinstance(report, dict) or report.get("version") != 1
-            or report.get("runner") != "unittest" or report.get("complete") is not True
+            or not isinstance(report.get("runner"), str) or not report["runner"].strip()
+            or (runner is not None and report["runner"] != runner) or report.get("complete") is not True
             or type(report.get("tests_run")) is not int or report["tests_run"] < 0
             or not isinstance(report.get("tests"), list)
             or not isinstance(report.get("issues"), list)):
@@ -100,12 +101,14 @@ def evaluate_tests(report, policy):
 
 
 def valid_test_evidence(record, check):
-    if check_type(check) == "generic":
+    kind = check_type(check)
+    if kind == "generic":
         return record.get("type", "generic") == "generic"
     evidence = record.get("test_results")
-    if record.get("type") != "unittest" or not isinstance(evidence, dict):
+    if record.get("type") != kind or not isinstance(evidence, dict):
         return False
-    verdict, expected = evaluate_tests(evidence.get("report"), optional_tests(check))
+    verdict, expected = evaluate_tests(evidence.get("report"), optional_tests(check),
+                                       "unittest" if kind == "unittest" else None)
     return verdict == "passed" and evidence == expected
 
 
@@ -180,6 +183,169 @@ def candidate(root):
     return digest.hexdigest()
 
 
+def refinement(root, change, approval=None, fingerprint=None, owner=None):
+    """Comprueba la ficha y vincula la decisión humana a su contenido y a los requisitos."""
+    path = root / ".sdlc/changes" / change / "refinement.json"
+    specs = root / "openspec/changes" / change / "specs"
+    files = sorted(specs.rglob("*.md"))
+    reasons = []
+    if not path.is_file():
+        return {"result": "blocked", "fingerprint": None, "reasons": ["Falta la ficha funcional."]}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("version") not in (1, 2):
+        raise ValueError("Formato de refinamiento inválido.")
+    if data["version"] != 2:
+        reasons.append("Actualiza la ficha al formato 2 y presenta la validación funcional.")
+    ficha, questions = data.get("ficha"), data.get("preguntas")
+    fields = ("objetivo", "alcance", "actores", "reglas", "datos", "excepciones", "escenarios", "fuentes")
+    if not isinstance(ficha, dict) or any(not isinstance(ficha.get(k), str) or not ficha[k].strip() for k in fields):
+        reasons.append("La ficha funcional está incompleta.")
+    if not isinstance(questions, list):
+        reasons.append("Falta la lista de preguntas.")
+        questions = []
+    ids = set()
+    validations = []
+    for q in questions:
+        if not isinstance(q, dict):
+            reasons.append("Pregunta inválida.")
+            continue
+        key = q.get("id")
+        options, recommendation, answer = q.get("opciones"), q.get("recomendacion"), q.get("respuesta")
+        if (not isinstance(key, str) or not key.strip() or key in ids
+                or not {"recomendacion", "respuesta"}.issubset(q)
+                or any(not isinstance(q.get(k), str) or not q[k].strip() for k in ("pregunta", "motivo", "justificacion"))
+                or type(q.get("ronda")) is not int or q["ronda"] < 1
+                or type(q.get("critica")) is not bool or not isinstance(options, list)
+                or any(not isinstance(o, str) or not o.strip() for o in options)
+                or (recommendation is not None and (not isinstance(recommendation, str) or recommendation not in options))
+                or (answer is not None and (not isinstance(answer, str) or not answer.strip()))):
+            reasons.append("Pregunta incompleta o inválida.")
+            continue
+        ids.add(key)
+        if q.get("tipo") == "validacion":
+            validations.append(q)
+        if q["critica"] and answer is None and q.get("tipo") != "validacion":
+            reasons.append("Decisión crítica pendiente: " + key)
+    if not files:
+        reasons.append("Faltan requisitos OpenSpec del cambio.")
+    requirements = {p.relative_to(specs).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+    presented = {"ficha": ficha, "preguntas": [q for q in questions if isinstance(q, dict) and q.get("tipo") != "validacion"],
+                 "requisitos": requirements}
+    presentation_hash = hashlib.sha256(json.dumps(presented, ensure_ascii=False, sort_keys=True,
+                                                  separators=(",", ":")).encode()).hexdigest()
+    if not validations:
+        reasons.append("Falta la presentación y validación humana de la ficha.")
+    else:
+        validation = validations[-1]
+        options = validation.get("opciones", [])
+        if (len(set(options)) < 2 or validation.get("recomendacion") not in options
+                or not isinstance(validation.get("presentacion"), str) or not validation["presentacion"].strip()
+                or validation.get("contenido") != presentation_hash or not validation.get("respuesta")
+                or validation.get("estado") != "aprobada"):
+            reasons.append("La validación requiere opciones, presentación y respuesta de la versión vigente.")
+    content = {"version": data["version"], "ficha": ficha, "preguntas": data.get("preguntas"), "requisitos": requirements}
+    current = hashlib.sha256(json.dumps(content, ensure_ascii=False, sort_keys=True,
+                                         separators=(",", ":")).encode()).hexdigest()
+    settings = config(root)
+    responsible = settings.get("responsibilities", {}).get("scope") if settings.get("responsibility_mode") == "shared" else None
+    if approval is not None:
+        if not approval.strip() or not owner or not owner.strip() or fingerprint != current:
+            reasons.append("La aprobación requiere responsable, decisión y huella vigente.")
+        elif responsible and owner != responsible:
+            reasons.append("La aprobación corresponde al responsable de alcance.")
+        elif validations and approval.strip() != str(validations[-1].get("respuesta", "")).strip():
+            reasons.append("Registra la respuesta humana de la última validación.")
+        if not reasons:
+            data["aprobacion"] = {"huella": current, "responsable": owner.strip(), "decision": approval.strip()}
+            path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    entry = data.get("aprobacion")
+    if (not isinstance(entry, dict) or entry.get("huella") != current
+            or any(not isinstance(entry.get(k), str) or not entry[k].strip() for k in ("responsable", "decision"))
+            or (validations and entry.get("decision", "").strip() != str(validations[-1].get("respuesta", "")).strip())
+            or (responsible and entry.get("responsable") != responsible)):
+        reasons.append("Falta la aprobación humana de la versión vigente.")
+    return {"result": "blocked" if reasons else "ready", "fingerprint": current,
+            "presentation_fingerprint": presentation_hash, "reasons": reasons}
+
+
+def functional_scenarios(root, change):
+    """Identifica escenarios añadidos o modificados en los deltas OpenSpec."""
+    base = root / "openspec/changes" / change / "specs"
+    scenarios = set()
+    for path in sorted(base.rglob("*.md")):
+        capability = path.parent.relative_to(base).as_posix()
+        active, requirement = False, None
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("## "):
+                active = line.strip() in {"## ADDED Requirements", "## MODIFIED Requirements"}
+                requirement = None
+            elif active and line.startswith("### Requirement: "):
+                requirement = line.removeprefix("### Requirement: ").strip()
+            elif active and requirement and line.startswith("#### Scenario: "):
+                key = "::".join((capability, requirement, line.removeprefix("#### Scenario: ").strip()))
+                if key in scenarios:
+                    raise ValueError("Escenario OpenSpec duplicado: " + key)
+                scenarios.add(key)
+    return scenarios
+
+
+def qa_coverage(root, change, functional, latest, settings, current, review):
+    """Comprueba la matriz QA contra los escenarios y las pruebas efectivas."""
+    base = root / ".sdlc/changes" / change
+    path = base / "qa-coverage.json"
+    if not path.is_file():
+        return ["Falta la matriz de cobertura QA."]
+    raw = path.read_bytes()
+    matrix = json.loads(raw)
+    if not isinstance(matrix, dict) or not isinstance(matrix.get("scenarios"), dict):
+        return ["La matriz de cobertura QA es inválida."]
+    reasons = []
+    if matrix.get("refinement") != functional["fingerprint"]:
+        reasons.append("La matriz QA corresponde a otro refinamiento.")
+    expected = functional_scenarios(root, change)
+    if not expected:
+        reasons.append("No hay escenarios OpenSpec para acreditar cobertura.")
+    actual = matrix["scenarios"]
+    for key in sorted(expected - set(actual)):
+        reasons.append("Escenario sin cobertura: " + key)
+    for key in sorted(set(actual) - expected):
+        reasons.append("Escenario QA desconocido: " + key)
+    record = json.loads((base / "refinement.json").read_text(encoding="utf-8")) if functional["result"] == "ready" else {}
+    questions = {q["id"]: q for q in record.get("preguntas", [])}
+    critical = {key for key, q in questions.items() if q["critica"] and q.get("tipo") != "validacion"}
+    covered = set()
+    checks = {check["id"]: check for check in settings["checks"]}
+    for key in sorted(expected & set(actual)):
+        entry = actual[key]
+        if (not isinstance(entry, dict) or not isinstance(entry.get("decisions"), list)
+                or any(not isinstance(d, str) or d not in questions for d in entry["decisions"])
+                or not isinstance(entry.get("tests"), list) or not entry["tests"]):
+            reasons.append("Cobertura inválida: " + key)
+            continue
+        covered.update(entry["decisions"])
+        for test in entry["tests"]:
+            if not isinstance(test, dict) or not isinstance(test.get("check"), str) or not isinstance(test.get("id"), str):
+                reasons.append("Referencia de prueba inválida: " + key)
+                continue
+            check = checks.get(test["check"])
+            result = latest.get(test["check"])
+            if (not check or not result or check_type(check) == "generic" or result.get("result") != "passed"
+                    or result.get("exit_code") != 0 or result.get("candidate") != current
+                    or result.get("candidate_after") != current or result.get("argv") != check["argv"]
+                    or not valid_test_evidence(result, check)):
+                reasons.append("Suite sin evidencia vigente: " + key)
+                continue
+            tests = result["test_results"]["report"]["tests"]
+            if not any(t["id"] == test["id"] and t["state"] == "passed" for t in tests):
+                reasons.append("Prueba ausente o sin superar: " + test["id"])
+    for key in sorted(critical - covered):
+        reasons.append("Decisión crítica sin cobertura: " + key)
+    if (not isinstance(review, dict) or review.get("qa_coverage") != hashlib.sha256(raw).hexdigest()
+            or not isinstance(review.get("qa_notes"), str) or not review["qa_notes"].strip()):
+        reasons.append("Falta la revisión QA de la matriz y la ficha vigentes.")
+    return reasons
+
+
 def pending_runs(root, change):
     directory = root / ".sdlc/changes" / change / "pending"
     return sorted(directory.glob("*.json"))
@@ -190,21 +356,24 @@ def execute_check(root, check):
     report = None
     with tempfile.TemporaryDirectory(prefix="sdlc-check-") as temporary:
         argv = check["argv"]
+        report_path = Path(temporary) / "report.json"
+        env = None
         if kind == "unittest":
             flags, arguments = unittest_command(argv)
-            report_path = Path(temporary) / "report.json"
             adapter = Path(__file__).resolve().with_name("unittest_adapter.py")
             argv = [argv[0], *flags, str(adapter), str(report_path), *arguments]
-        result = subprocess.run(argv, cwd=root, capture_output=True, timeout=check["timeout_seconds"])
-        if kind == "unittest" and report_path.is_file():
+        elif kind == "structured":
+            env = dict(os.environ, SDLC_TEST_REPORT=str(report_path))
+        result = subprocess.run(argv, cwd=root, capture_output=True, timeout=check["timeout_seconds"], env=env)
+        if kind != "generic" and report_path.is_file():
             try:
                 report = json.loads(report_path.read_text(encoding="utf-8"))
             except (ValueError, OSError):
                 pass
     evidence = None
     outcome = "passed" if result.returncode == 0 else "failed"
-    if kind == "unittest":
-        verdict, evidence = evaluate_tests(report, optional_tests(check))
+    if kind != "generic":
+        verdict, evidence = evaluate_tests(report, optional_tests(check), "unittest" if kind == "unittest" else None)
         if outcome == "passed" or verdict == "insufficient_evidence":
             outcome = verdict
     return result.returncode, result.stdout, result.stderr, outcome, evidence
@@ -253,7 +422,7 @@ def run_check(root, change, name):
         "candidate_after": after, "local_log": str(log.relative_to(root)),
         "type": check_type(check)
     }
-    if check_type(check) == "unittest":
+    if check_type(check) != "generic":
         record["test_results"] = evidence
     directory = root / ".sdlc/changes" / change / "checks"
     directory.mkdir(parents=True, exist_ok=True)
@@ -361,6 +530,9 @@ def review_gate(root, change, accepted_only=False, decision=None, expected=None)
     current = candidate(root)
     base = root / ".sdlc/changes" / change
     reasons = []
+    functional = refinement(root, change)
+    if functional["result"] != "ready":
+        reasons.extend(functional["reasons"])
     if pending_runs(root, change):
         reasons.append("Hay ejecuciones sin conciliar.")
     tasks = (root / "openspec/changes" / change / "tasks.md").read_text(encoding="utf-8")
@@ -386,6 +558,7 @@ def review_gate(root, change, accepted_only=False, decision=None, expected=None)
             reasons.append("Comprobación pendiente o desactualizada: " + check["id"])
 
     review_path = base / "review.json"
+    review = None
     if not review_path.is_file():
         reasons.append("Falta la revisión de la candidata.")
     else:
@@ -403,6 +576,8 @@ def review_gate(root, change, accepted_only=False, decision=None, expected=None)
                     reasons.append("Hay un hallazgo sin clasificación válida.")
                 elif finding["blocking"] and not finding["resolved"]:
                     reasons.append("Hallazgo bloqueante: " + finding["description"])
+
+    reasons.extend(qa_coverage(root, change, functional, latest, settings, current, review))
 
     if decision is not None and (not decision.strip() or expected != current):
         reasons.append("La aceptación requiere una decisión y la candidata presentada exacta.")
@@ -432,7 +607,7 @@ def review_gate(root, change, accepted_only=False, decision=None, expected=None)
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("status", "validate", "check", "cycles", "gate", "resume", "reconcile"):
+    for name in ("status", "validate", "check", "cycles", "gate", "resume", "reconcile", "refinement"):
         command = commands.add_parser(name)
         command.add_argument("--change", required=True)
         if name == "check":
@@ -442,6 +617,10 @@ def main():
         if name == "reconcile":
             command.add_argument("--run", required=True)
             command.add_argument("--note", required=True, help="Decisión humana tras inspeccionar los efectos")
+        if name == "refinement":
+            command.add_argument("--approve", help="Expresión humana de aprobación funcional")
+            command.add_argument("--fingerprint", help="Huella de la ficha y requisitos presentados")
+            command.add_argument("--owner", help="Responsable de alcance")
         if name == "gate":
             mode = command.add_mutually_exclusive_group()
             mode.add_argument("--accept", help="Registra la expresión humana de aceptación")
@@ -450,6 +629,8 @@ def main():
     args = parser.parse_args()
     if args.command == "gate" and ((args.accept is None) != (args.candidate is None)):
         parser.error("--accept y --candidate deben usarse juntos.")
+    if args.command == "refinement" and any((args.approve, args.fingerprint, args.owner)) and not all((args.approve, args.fingerprint, args.owner)):
+        parser.error("--approve, --fingerprint y --owner deben usarse juntos.")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args.change):
         parser.error("El identificador del cambio debe usar letras minúsculas, números o guiones.")
     try:
@@ -464,6 +645,10 @@ def main():
             return resume_change(root, args.change)
         if args.command == "reconcile":
             return reconcile_run(root, args.change, args.run, args.note)
+        if args.command == "refinement":
+            result = refinement(root, args.change, args.approve, args.fingerprint, args.owner)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result["result"] == "ready" else 1
         if args.command == "gate":
             return review_gate(root, args.change, args.require_accepted, args.accept, args.candidate)
         operation = ["openspec", "status", "--change", args.change, "--json"]

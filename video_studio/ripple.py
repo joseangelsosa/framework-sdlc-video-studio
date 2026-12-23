@@ -1,0 +1,238 @@
+"""Enlaces entre bloques y desplazamientos de la línea de tiempo."""
+from dataclasses import replace
+
+from video_studio.timeline import sync_music_extent, validate_clips
+
+
+def block_spans(project):
+    linked = {s.id for s in project.scenes if s.linked}
+    spans = {}
+    for c in project.clips or []:
+        if c.kind in ("image", "audio") and c.scene_id in linked:
+            if c.scene_id not in spans:
+                spans[c.scene_id] = [c.start, c.end, set()]
+            span = spans[c.scene_id]
+            span[0], span[1] = min(span[0], c.start), max(span[1], c.end)
+            span[2].add(c.kind)
+    return {key: (start, end) for key, (start, end, kinds) in spans.items()
+            if kinds == {"image", "audio"}}
+
+
+def neighboring_blocks(project):
+    spans = block_spans(project)
+    order = sorted(spans, key=lambda key: (spans[key][0], spans[key][1], key))
+    return list(zip(order, order[1:]))
+
+
+def validate_links(project):
+    spans = block_spans(project)
+    neighbors = set(neighboring_blocks(project))
+    seen = set()
+    if not isinstance(project.block_links, list):
+        raise ValueError("Enlaces de bloque inválidos")
+    for pair in project.block_links:
+        if (not isinstance(pair, list) or len(pair) != 2 or
+                any(not isinstance(key, str) for key in pair)):
+            raise ValueError("Enlace de bloque inválido")
+        a, b = pair
+        if (a, b) not in neighbors or (a, b) in seen or spans[a][1] != spans[b][0]:
+            raise ValueError("Los bloques enlazados deben ser vecinos y estar pegados")
+        seen.add((a, b))
+
+
+def groups_for(project, omit_scene=None):
+    """Agrupa clips unidos verticalmente y bloques unidos por sus bordes."""
+    clips = project.clips or []
+    parent = {c.id: c.id for c in clips}
+
+    def find(key):
+        while parent[key] != key:
+            parent[key] = parent[parent[key]]
+            key = parent[key]
+        return key
+
+    def union(a, b):
+        parent[find(b)] = find(a)
+
+    vertical = {s.id for s in project.scenes if s.linked}
+    by_scene = {}
+    for c in clips:
+        if c.kind in ("image", "audio") and c.scene_id in vertical:
+            if c.scene_id in by_scene:
+                union(by_scene[c.scene_id], c.id)
+            else:
+                by_scene[c.scene_id] = c.id
+    for a, b in project.block_links or []:
+        if omit_scene not in (a, b) and a in by_scene and b in by_scene:
+            union(by_scene[a], by_scene[b])
+    return {key: find(key) for key in parent}
+
+
+def solve(original, edited, groups, seeds, direction):
+    """Propaga desplazamientos entre vecinos sin cambiar su orden en cada pista."""
+    displacement = {group: 0 for group in groups.values()}
+    displacement.update(seeds)
+    fixed = set(seeds)
+    changed = {c.id: c for c in edited}
+    pairs = []
+    for kind in ("image", "audio", "music"):
+        track = sorted((c for c in original if c.kind == kind), key=lambda c: (c.start, c.end, c.id))
+        pairs.extend(zip(track, track[1:]))
+    for _ in range(len(displacement) + 1):
+        updated = False
+        for left, right in pairs:
+            a, b = groups[left.id], groups[right.id]
+            required = changed[left.id].end - changed[right.id].start
+            if direction >= 0:
+                value = displacement[a] + required
+                if value > displacement[b]:
+                    if b in fixed or a == b:
+                        raise ValueError("El movimiento no cabe en la pista")
+                    displacement[b] = value
+                    updated = True
+            else:
+                value = displacement[b] - required
+                if value < displacement[a]:
+                    if a in fixed or a == b:
+                        raise ValueError("El movimiento no cabe en la pista")
+                    displacement[a] = value
+                    updated = True
+        if not updated:
+            break
+    else:
+        raise ValueError("Los enlaces impiden este movimiento")
+    result = []
+    for c in edited:
+        delta = displacement[groups[c.id]]
+        start, end = c.start + delta, c.end + delta
+        if start < 0 or end <= start or c.offset < 0:
+            raise ValueError("El movimiento supera el inicio de la línea de tiempo")
+        result.append(replace(c, start=start, end=end))
+    return result
+
+
+def apply_result(project, result):
+    previous = project.clips
+    project.clips = result
+    try:
+        validate_clips(project)
+        validate_links(project)
+    finally:
+        project.clips = previous
+    old = {c.id: c for c in previous}
+    for c in result:
+        before = old[c.id]
+        if (c.start, c.end, c.offset) != (before.start, before.end, before.offset):
+            before.start, before.end, before.offset = c.start, c.end, c.offset
+            before.automatic = False
+    sync_music_extent(project)
+
+
+def limited(requested, calculate):
+    """Reduce el gesto hasta el último fotograma posible si alcanza un límite."""
+    try:
+        return calculate(requested)
+    except ValueError:
+        sign = 1 if requested >= 0 else -1
+        low, high = 0, abs(requested)
+        best = calculate(0)
+        while low < high:
+            middle = (low + high + 1) // 2
+            try:
+                result = calculate(sign * middle)
+            except ValueError:
+                high = middle - 1
+            else:
+                low, best = middle, result
+        return best
+
+
+def move(project, clip_ids, delta):
+    if type(delta) is not int or not isinstance(clip_ids, list) or not clip_ids or any(
+            not isinstance(key, str) for key in clip_ids):
+        raise ValueError("Movimiento inválido")
+    clips = project.clips or []
+    groups = groups_for(project)
+    if any(key not in groups for key in clip_ids):
+        raise ValueError("Elemento temporal desconocido")
+    selected = {groups[key] for key in clip_ids}
+
+    def calculate(amount):
+        result = solve(clips, clips, groups, dict.fromkeys(selected, amount), amount)
+        return result
+
+    apply_result(project, limited(delta, calculate))
+
+
+def resize(project, clip_id, start, end, offset):
+    if any(type(value) is not int for value in (start, end, offset)):
+        raise ValueError("Ajuste inválido")
+    clips = project.clips or []
+    target = next((c for c in clips if c.id == clip_id), None)
+    if target is None:
+        raise ValueError("Elemento temporal desconocido")
+    left, right = start - target.start, end - target.end
+    if left == right and left:
+        return move(project, [clip_id], left)
+    if left and right or end <= start or offset < 0:
+        raise ValueError("Ajuste inválido")
+    edge = "left" if left else "right"
+    requested = left or right
+    if not requested:
+        return
+    groups = groups_for(project, omit_scene=target.scene_id)
+    active = groups[target.id]
+    spans = block_spans(project)
+    neighbors = []
+    for a, b in project.block_links or []:
+        if edge == "left" and b == target.scene_id and target.start == spans[b][0]:
+            neighbors.append(a)
+        if edge == "right" and a == target.scene_id and target.end == spans[a][1]:
+            neighbors.append(b)
+    neighbor_groups = {groups[c.id] for c in clips if c.scene_id in neighbors and c.kind in ("image", "audio")}
+
+    def calculate(amount):
+        edited = []
+        for c in clips:
+            if groups[c.id] != active or (c.start if edge == "left" else c.end) != (
+                    target.start if edge == "left" else target.end):
+                edited.append(c)
+                continue
+            if edge == "left":
+                new_start = c.start + amount
+                new_offset = max(0, c.offset + amount) if c.kind in ("audio", "music") else c.offset
+                edited.append(replace(c, start=new_start, offset=new_offset))
+            else:
+                edited.append(replace(c, end=c.end + amount))
+        if any(c.start < 0 or c.end <= c.start for c in edited):
+            raise ValueError("Duración inválida")
+        seeds = {active: 0, **dict.fromkeys(neighbor_groups, amount)}
+        result = solve(clips, edited, groups, seeds, amount)
+        return result
+
+    apply_result(project, limited(requested, calculate))
+
+
+def toggle_link(project, left, right):
+    pair = [left, right]
+    if pair in project.block_links:
+        project.block_links.remove(pair)
+        return
+    if (left, right) not in neighboring_blocks(project):
+        raise ValueError("Selecciona dos bloques vecinos")
+    spans = block_spans(project)
+    clips = project.clips or []
+    right_ids = [c.id for c in clips if c.scene_id == right and c.kind in ("image", "audio")]
+    before = [replace(c) for c in clips]
+    try:
+        move(project, right_ids, spans[left][1] - spans[right][0])
+        updated = block_spans(project)
+        if updated[left] != spans[left] or updated[left][1] != updated[right][0]:
+            raise ValueError("No hay espacio para unir estos bloques")
+        project.block_links.append(pair)
+        validate_links(project)
+    except ValueError:
+        project.clips = before
+        if pair in project.block_links:
+            project.block_links.remove(pair)
+        raise

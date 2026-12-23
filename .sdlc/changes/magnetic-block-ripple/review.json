@@ -1,0 +1,6 @@
+{
+  "candidate": "2d912659a60445c1ed60fef16789f46fc849980cc22031cb90ef0eb02647e682",
+  "findings": [],
+  "qa_coverage": "897b5217da3b9670a5f3a9caee4185d3ff07012fca0580a2e88897d6f3f3b2a4",
+  "qa_notes": "Revisión del cálculo de empuje, límites, enlaces y persistencia. Los ocho escenarios se vinculan a pruebas unitarias ejecutadas. Se comprueban también los controles HTML de enlace. Los gestos del navegador no se han probado de forma automatizada."
+}

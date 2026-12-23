@@ -47,11 +47,20 @@ def validate_clips(project):
 
 
 def append_scene(project, scene, duration=DEFAULT_FRAMES):
+    from video_studio.ripple import neighboring_blocks
     if project.clips is None:
         project.clips = []
     start = max((clip.end for clip in project.clips if clip.kind != "music"), default=0)
     for kind in ("image", "audio"):
         project.clips.append(Clip(uuid4().hex, scene.id, kind, start, start + duration))
+    for left, right in neighboring_blocks(project):
+        if right == scene.id:
+            spans = {c.scene_id: [] for c in project.clips if c.kind in ("image", "audio")}
+            for c in project.clips:
+                if c.kind in ("image", "audio"):
+                    spans[c.scene_id].append(c)
+            if max(c.end for c in spans[left]) == min(c.start for c in spans[right]):
+                project.block_links.append([left, right])
     sync_music_extent(project)
 
 
@@ -92,44 +101,13 @@ def initialize(project, directory, ffprobe="ffprobe"):
 
 
 def edit_clip(project, clip_id, start, end, offset):
-    clip = next((item for item in project.clips or [] if item.id == clip_id), None)
-    if clip is None:
-        raise ValueError("Elemento temporal desconocido")
-    previous = clip.start, clip.end, clip.offset, clip.automatic
-    clip.start, clip.end, clip.offset, clip.automatic = start, end, offset, False
-    try:
-        validate_clips(project)
-    except ValueError:
-        clip.start, clip.end, clip.offset, clip.automatic = previous
-        raise
-    sync_music_extent(project)
+    from video_studio.ripple import resize
+    return resize(project, clip_id, start, end, offset)
 
 
 def move_clips(project, clip_ids, delta):
-    """Desplaza la selección completa o conserva todos los tiempos anteriores."""
-    if type(delta) is not int or not isinstance(clip_ids, list) or not clip_ids:
-        raise ValueError("Movimiento inválido")
-    ids = set(clip_ids)
-    if any(not isinstance(i, str) for i in ids):
-        raise ValueError("Identificador inválido")
-    if len([c for c in project.clips or [] if c.id in ids]) != len(ids):
-        raise ValueError("Elemento temporal desconocido")
-    ids = linked_clip_ids(project, ids)
-    clips = [clip for clip in project.clips or [] if clip.id in ids]
-    if len(clips) != len(ids):
-        raise ValueError("Elemento temporal desconocido")
-    previous = [(clip.start, clip.end, clip.automatic) for clip in clips]
-    for clip in clips:
-        clip.start += delta
-        clip.end += delta
-        clip.automatic = False
-    try:
-        validate_clips(project)
-    except ValueError:
-        for clip, values in zip(clips, previous):
-            clip.start, clip.end, clip.automatic = values
-        raise
-    sync_music_extent(project)
+    from video_studio.ripple import move
+    return move(project, clip_ids, delta)
 
 
 def resize_automatic(project, scene_id, duration):

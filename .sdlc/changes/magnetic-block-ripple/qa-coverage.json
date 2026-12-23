@@ -1,0 +1,105 @@
+{
+  "refinement": "cc41e16e1bb5f18e1415255ba3fa6bab9d8ac0f3748bdf4527ff09840c24a5a3",
+  "scenarios": {
+    "guided-editor::Empuje en cadena::Empuje hacia la derecha": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ripple.RippleTests.test_push_right_through_multiple_blocks"
+        }
+      ]
+    },
+    "guided-editor::Empuje en cadena::Empuje hacia la izquierda": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ripple.RippleTests.test_push_left_and_limit_at_zero"
+        }
+      ]
+    },
+    "guided-editor::Empuje en cadena::Límite del inicio": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ripple.RippleTests.test_push_left_and_limit_at_zero"
+        }
+      ]
+    },
+    "guided-editor::Enlace entre bloques::Ampliar un bloque unido": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ripple.RippleTests.test_linked_resize_keeps_neighbor_in_contact"
+        },
+        {
+          "check": "unit",
+          "id": "test_ripple.RippleTests.test_left_resize_keeps_previous_block_attached"
+        }
+      ]
+    },
+    "guided-editor::Enlace entre bloques::Guardar enlaces": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ripple.RippleTests.test_links_and_times_survive_save"
+        }
+      ]
+    },
+    "guided-editor::Enlace entre bloques::Imagen y voz": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ripple.RippleTests.test_push_right_through_multiple_blocks"
+        },
+        {
+          "check": "unit",
+          "id": "test_ripple.RippleTests.test_unlinked_image_and_voice_move_independently"
+        }
+      ]
+    },
+    "guided-editor::Enlace entre bloques::Mover bloques unidos": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ripple.RippleTests.test_unlink_move_and_reconnect"
+        }
+      ]
+    },
+    "guided-editor::Enlace entre bloques::Romper y recuperar el enlace": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ripple.RippleTests.test_unlink_move_and_reconnect"
+        },
+        {
+          "check": "unit",
+          "id": "test_ripple.RippleTests.test_boundary_controls_reflect_link_state"
+        }
+      ]
+    }
+  }
+}

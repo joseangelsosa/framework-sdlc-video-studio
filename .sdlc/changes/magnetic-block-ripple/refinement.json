@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "ficha": {
+    "objetivo": "Editar bloques sin solapamientos mediante empuje y enlaces entre bloques.",
+    "alcance": "Mover y ampliar en ambas direcciones, empujar vecinos en cadena, romper y recuperar enlaces entre bloques consecutivos y guardar el resultado.",
+    "actores": "Persona que edita el montaje.",
+    "reglas": "Los bloques unidos conservan el contacto. Los vecinos invadidos se desplazan en la dirección del gesto. Los huecos se conservan hasta el contacto. Ningún tiempo es negativo. Imagen y voz mantienen su enlace actual.",
+    "datos": "Tiempos en fotogramas, enlaces entre identificadores de bloque y estado del enlace de imagen y voz.",
+    "excepciones": "El movimiento se limita si el empuje alcanzaría el inicio. La música conserva su pista independiente.",
+    "escenarios": "Empujar a derecha e izquierda, ampliar un bloque unido, romper y recuperar un enlace con un vecino, reabrir el proyecto.",
+    "fuentes": "Petición del usuario y alcance presentado en el mensaje anterior, aprobado con «apruebo»."
+  },
+  "preguntas": [
+    {
+      "id": "validacion-1",
+      "tipo": "validacion",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "¿Apruebas este comportamiento o quieres ajustar alguna regla?",
+      "motivo": "Validar el alcance antes de implementar.",
+      "opciones": [
+        "Aprobar",
+        "Corregir alguna regla"
+      ],
+      "recomendacion": "Aprobar",
+      "justificacion": "El alcance cubre el empuje, los enlaces y los límites propuestos.",
+      "presentacion": "Mensaje anterior del asistente «Propongo añadir enlaces magnéticos entre bloques consecutivos»",
+      "contenido": "99ad697623d5f198b11e8ca00832bb0faab18beb4671901169d113aa44ff8f56",
+      "respuesta": "apruebo",
+      "estado": "aprobada"
+    }
+  ],
+  "aprobacion": {
+    "huella": "cc41e16e1bb5f18e1415255ba3fa6bab9d8ac0f3748bdf4527ff09840c24a5a3",
+    "responsable": "Responsable del proyecto",
+    "decision": "apruebo"
+  }
+}

@@ -19,17 +19,17 @@ class TimelineTests(unittest.TestCase):
             append_scene(project, project.add_scene())
         first = project.clips[0]
         edit_clip(project, first.id, 0, 100, 0)
-        with self.assertRaises(ValueError):
-            edit_clip(project, first.id, 0, 160, 0)
-        self.assertEqual(first.end, 100)
-        with self.assertRaises(ValueError):
-            edit_clip(project, first.id, -1, 100, 0)
+        edit_clip(project, first.id, 0, 160, 0)
+        self.assertEqual(first.end, 160)
+        self.assertEqual(project.clips[2].start, 160)
+        edit_clip(project, first.id, -1, 160, 0)
+        self.assertEqual(first.start, 0)
         self.assertFalse(resize_automatic(project, project.scenes[0].id, 60))
         with tempfile.TemporaryDirectory() as root:
             project.save(root)
             reopened = Project.load(root)
             validate_clips(reopened)
-            self.assertEqual(reopened.clips[0].end, 100)
+            self.assertEqual(reopened.clips[0].end, 160)
             self.assertIn("vs-clip", timeline_html(reopened, reopened.scenes[0].id))
 
     def test_migration_and_automatic_resize(self):

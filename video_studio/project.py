@@ -37,6 +37,7 @@ class Project:
     music: dict = field(default_factory=dict)
     voice_volume: float = 1.0
     music_volume: float = 0.2
+    block_links: list[list[str]] = field(default_factory=list)
 
     def add_scene(self):
         scene = Scene()
@@ -83,7 +84,8 @@ class Project:
         project = cls(title=data["title"], scenes=scenes, version=version, clips=clips,
                       narration_defaults=data.get("narration_defaults", {}),
                       playhead_frame=data.get("playhead_frame", 0), music=data.get("music", {}),
-                      voice_volume=data.get("voice_volume", 1.0), music_volume=data.get("music_volume", 0.2))
+                      voice_volume=data.get("voice_volume", 1.0), music_volume=data.get("music_volume", 0.2),
+                      block_links=data.get("block_links", []))
         if (not isinstance(project.music, dict) or any(type(v) not in (int, float) or not 0 <= v <= 1
                 for v in (project.voice_volume, project.music_volume))):
             raise ValueError("Configuración de música o volumen inválida")
@@ -91,7 +93,9 @@ class Project:
             raise ValueError("Marca temporal inválida")
         if clips is not None:
             from video_studio.timeline import validate_clips
+            from video_studio.ripple import validate_links
             validate_clips(project)
+            validate_links(project)
         return project
 
 

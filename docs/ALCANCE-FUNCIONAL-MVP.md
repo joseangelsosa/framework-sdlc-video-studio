@@ -46,3 +46,5 @@ Reload genera una vista previa de 480 × 270. La exportación final usa 1280 × 
 El editor permite seleccionar varios clips con Shift y clic o con un rectángulo dibujado desde un hueco. La selección se mueve con el ratón o las flechas y se limpia al pulsar un hueco. Una línea sigue el cursor y un clic fija una marca temporal que se guarda con el proyecto para una futura reproducción desde ese punto.
 
 La imagen y la voz de cada bloque empiezan enlazadas para su movimiento conjunto. Un símbolo permite romper o recuperar el enlace. Una tercera pista admite música de fondo de un catálogo de Pixabay con muestras de 20 segundos y descarga al elegir. Los niveles iniciales de voz y música son 100% y 20%.
+
+Los bloques consecutivos que se tocan pueden mantener un enlace en su frontera. Al moverlos o ampliar un borde, los vecinos afectados se desplazan en la dirección del gesto hasta encontrar espacio. El símbolo de frontera permite romper el enlace o recuperarlo acercando los bloques. El movimiento se limita al inicio de la línea de tiempo.

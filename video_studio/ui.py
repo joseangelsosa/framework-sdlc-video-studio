@@ -11,6 +11,7 @@ from uuid import uuid4
 from nicegui import run as background, ui
 
 from video_studio import content, music, narration
+from video_studio.ripple import toggle_link, validate_links
 from video_studio.package_import import MAX_ZIP, create_from_package
 from video_studio.project import Project, asset_path, store_asset
 from video_studio.render import RESOLUTIONS, audio_duration, render_timeline, validate_media
@@ -246,8 +247,28 @@ def main():
         scene = next((s for s in project.scenes if s.id == event.args.get("scene")), None) if project else None
         if scene:
             scene.linked = not scene.linked
+            if not scene.linked:
+                project.block_links = [pair for pair in project.block_links or [] if scene.id not in pair]
+            else:
+                try:
+                    validate_links(project)
+                except ValueError as exc:
+                    scene.linked = False
+                    error(exc)
+                    return
             save()
             tracks.refresh()
+
+    def block_link_event(event):
+        project = state["project"]
+        if not project:
+            return
+        try:
+            toggle_link(project, event.args["left"], event.args["right"])
+            save()
+        except (ValueError, KeyError, TypeError) as exc:
+            error(exc)
+        tracks.refresh()
 
     def edit_event(event):
         if not state["project"]:
@@ -265,6 +286,7 @@ def main():
     ui.on("vs_mark", mark_event)
     ui.on("vs_move", move_event)
     ui.on("vs_link", link_event)
+    ui.on("vs_block_link", block_link_event)
     ui.on("vs_edit", edit_event)
 
     def add_block():
@@ -289,6 +311,7 @@ def main():
                 project = state["project"]
                 project.scenes.remove(scene)
                 project.clips = [c for c in project.clips if c.scene_id != scene.id]
+                project.block_links = [pair for pair in project.block_links or [] if scene.id not in pair]
                 sync_music_extent(project)
                 state["selected"] = project.scenes[0].id if project.scenes else None
                 state["selected_ids"] = []
