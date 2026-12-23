@@ -49,13 +49,13 @@ class TimelineTests(unittest.TestCase):
         self.assertIn(json.dumps(example(), ensure_ascii=False, indent=2), prompt())
         with tempfile.TemporaryDirectory() as root:
             project = import_content(example(), root, root)
-            self.assertEqual(len(project.clips), 4)
-            self.assertEqual(project.scenes[0].pending_image, "B001.png")
-            self.assertEqual(export_content(project)["blocks"][0]["image"], "B001.png")
+            self.assertEqual(len(project.clips), 6)
+            self.assertEqual(project.scenes[1].pending_image, "B001.png")
+            self.assertEqual(export_content(project)["blocks"][1]["image"], "B001.png")
             self.assertEqual(import_content(export_content(project), root, root).scenes[1].script,
                              project.scenes[1].script)
             invalid = example()
-            invalid["blocks"][1]["id"] = "B001"
+            invalid["blocks"][1]["id"] = "INICIO"
             with self.assertRaises(ValueError):
                 import_content(invalid, root, root)
             invalid = example()

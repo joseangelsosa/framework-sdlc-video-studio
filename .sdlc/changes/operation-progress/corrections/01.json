@@ -1,0 +1,7 @@
+{
+  "change": "operation-progress",
+  "number": 1,
+  "reason": "Corregir paréntesis sin cerrar en prueba de integración de progreso detectado por la suite",
+  "candidate": "2adeb79acc55fdd387dfbc0df924130acedfc8130ca937a4a97dc2ad57228801",
+  "date": "2026-12-23T13:37:10.308151+00:00"
+}

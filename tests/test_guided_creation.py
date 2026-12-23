@@ -14,7 +14,10 @@ class GuidedCreationTests(unittest.TestCase):
             self.assertIn(term, text)
         self.assertIn(example_json(), text)
         self.assertEqual(json.loads(example_json()), example())
-        self.assertEqual(len(import_content(json.loads(example_json()), None, None).scenes), 2)
+        project = import_content(json.loads(example_json()), None, None)
+        self.assertEqual([scene.role for scene in project.scenes], ["opening", "content", "content", "closing"])
+        self.assertIn("dos segundos", text)
+        self.assertIn("image_prompt", text)
 
     def test_dialog_offers_copy_and_upload_without_json_view(self):
         source = (Path(__file__).resolve().parents[1] / "video_studio/ui.py").read_text()

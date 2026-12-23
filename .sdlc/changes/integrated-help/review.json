@@ -1,0 +1,6 @@
+{
+  "candidate": "68373d835acd79a98d9f4067cccf41387b6a9b1427ef113e6cbb2ca59655b92f",
+  "findings": [],
+  "qa_coverage": "20c816201538279dec7bc329eecc359494e815dd01a6fbc933f2de645fa5500f",
+  "qa_notes": "Se verificaron los temas, enlaces, búsqueda, navegación simulada y apertura contextual. Se comprobó el HTML servido por HTTP 200. La interacción visual en navegador queda pendiente de validación humana. La regla de mantenimiento se registra en AGENTS.md y se comprueba su presencia en la suite. La suite completa se volvió a ejecutar sobre la versión aceptada y los cambios de archivo de especificaciones."
+}

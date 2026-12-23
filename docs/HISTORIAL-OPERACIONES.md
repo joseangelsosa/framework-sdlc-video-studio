@@ -4,7 +4,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 
 | Operación | Icono | Texto |
 |---|---|---|
-| add_block | add_circle | Añadir · {target} |
+| add_block | add_circle | Añadir bloque · {target} |
 | add_image | add_photo_alternate | Añadir imagen al track · {target} |
 | delete_block | delete | Eliminar · {target} |
 | move | open_with | Mover · {target} |
@@ -20,6 +20,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | narration | mic | Narración · {target} |
 | scene_voice | record_voice_over | Voz · {target} |
 | project_voice | record_voice_over | Voz del proyecto |
+| pronunciations | record_voice_over | Pronunciación del proyecto |
 | music | music_note | Música · {target} |
 | voice_volume | volume_up | Volumen de voz · {target} |
 | music_volume | volume_up | Volumen de música · {target} |
@@ -28,3 +29,4 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | video_end | movie | Fin del vídeo |
 | video_auto | movie | Intervalo del vídeo |
 | video_colors | gradient | Colores de fundido del vídeo |
+| subtitles | subtitles | Subtítulos · estilo o visibilidad |

@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Controlar la inclusión y la apariencia de los subtítulos.",
+    "alcance": "Icono de activación en pista y modal de tamaño, color y opacidad con muestra.",
+    "actores": "Persona que edita el vídeo.",
+    "reglas": "La pista empieza desactivada. Texto blanco o negro con fondo del color opuesto. La muestra conserva la proporción del vídeo.",
+    "datos": "Visibilidad, tamaño, color y opacidad guardados por proyecto.",
+    "excepciones": "Los proyectos anteriores conservan sus frases y empiezan con la pista desactivada.",
+    "escenarios": "Consultar requisitos OpenSpec del cambio.",
+    "fuentes": "Petición del responsable y código de subtítulos existente."
+  },
+  "preguntas": []
+}

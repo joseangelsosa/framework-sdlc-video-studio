@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Seguir el vídeo sin volumen mediante subtítulos.",
+    "alcance": "Pista vinculada a voz, frases editables, presentación integrada y tamaño configurable con muestra.",
+    "actores": "Persona que edita el vídeo.",
+    "reglas": "Tiempos estimados relativos al audio fuente, ajustables. Texto blanco sobre fondo semitransparente inferior.",
+    "datos": "Guion, tiempos en fotogramas, texto de frases y preferencias del proyecto.",
+    "excepciones": "Recortes limitan frases al audio audible. Los tiempos inválidos se rechazan.",
+    "escenarios": "Consultar requisitos OpenSpec.",
+    "fuentes": "Petición y respuestas del responsable, modelo de clips y render actual."
+  },
+  "preguntas": []
+}

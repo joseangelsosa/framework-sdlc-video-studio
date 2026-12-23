@@ -1,0 +1,7 @@
+{
+  "change": "subtitle-track-controls",
+  "number": 1,
+  "reason": "Safari mostró compresión vertical de la muestra dentro del modal; se fijó flex-shrink para conservar 16:9",
+  "candidate": "c3b3d6d32dbabd89cee378155ddc16e69a08217d147a1555e010c3e845c45905",
+  "date": "2026-12-23T14:11:46.284392+00:00"
+}

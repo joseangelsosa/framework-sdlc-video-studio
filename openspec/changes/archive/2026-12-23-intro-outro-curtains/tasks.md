@@ -1,0 +1,3 @@
+- [x] Actualizar prompt y contrato con roles y duración de cortinillas.
+- [x] Crear proyectos con apertura y cierre y conservar roles al importar y exportar.
+- [x] Probar importación, proyecto inicial y validación y actualizar la documentación.

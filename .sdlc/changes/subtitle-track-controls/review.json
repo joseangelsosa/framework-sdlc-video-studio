@@ -1,0 +1,6 @@
+{
+  "candidate": "60ee4e71e6863b7b2ef7a0f69772da53c1f217a5cf32c4f832d5ef7d69fde998",
+  "findings": [],
+  "qa_coverage": "049b302ae15dcfeb8cf98d94248687915d820f29449b446868f218039d573ae1",
+  "qa_notes": "Se verificaron los controles en Safari, la muestra proporcional tras corregir su altura y el MP4 exportado. La suite cubre preferencias, migración, color, opacidad, tamaño y salida con la pista apagada. La suite completa se volvió a ejecutar sobre la versión aceptada y los cambios de archivo de especificaciones."
+}

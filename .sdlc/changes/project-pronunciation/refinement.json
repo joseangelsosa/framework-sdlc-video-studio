@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Corregir pronunciaciones selectivas sin duplicar guiones.",
+    "alcance": "Diccionario por proyecto, modal de edición y escucha, síntesis y estado de audio.",
+    "actores": "Persona que edita el vídeo.",
+    "reglas": "Coincidencia literal de términos completos y sensible a mayúsculas. Prioridad al término más largo y una sola pasada. Subtítulos conservan el guion.",
+    "datos": "Mapa original a lectura guardado por proyecto y huella del texto enviado a síntesis.",
+    "excepciones": "Entradas vacías o duplicadas se rechazan. El audio importado se conserva. Los proyectos sin mapa usan uno vacío.",
+    "escenarios": "Consultar requisitos OpenSpec.",
+    "fuentes": "Petición del responsable y evaluación previa del diccionario."
+  },
+  "preguntas": []
+}

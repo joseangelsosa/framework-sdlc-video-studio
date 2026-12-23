@@ -1,0 +1,61 @@
+{
+  "refinement": "513d40d9aa3c34f4df1fa8026470d0f4adabf9859d53c3888b75c0cedc4adc41",
+  "scenarios": {
+    "pronunciation-dictionary::Sustituciones de voz::Generar con excepciones": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_pronunciation.PronunciationTests.test_synthesis_uses_map_and_subtitles_keep_original"
+        }
+      ]
+    },
+    "pronunciation-dictionary::Sustituciones de voz::Coincidencias y límites": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_pronunciation.PronunciationTests.test_exact_whole_terms_longest_first_without_cascades"
+        },
+        {
+          "check": "unit",
+          "id": "test_pronunciation.PronunciationTests.test_invalid_and_duplicate_entries"
+        }
+      ]
+    },
+    "pronunciation-dictionary::Edición y estado::Cambiar una entrada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_pronunciation.PronunciationTests.test_legacy_generated_audio_and_imported_audio"
+        },
+        {
+          "check": "unit",
+          "id": "test_pronunciation.PronunciationTests.test_project_persistence_and_stale_validation"
+        },
+        {
+          "check": "unit",
+          "id": "test_pronunciation.PronunciationTests.test_synthesis_uses_map_and_subtitles_keep_original"
+        }
+      ]
+    },
+    "pronunciation-dictionary::Edición y estado::Escuchar y guardar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_pronunciation.PronunciationTests.test_preview_uses_project_voice_and_temporary_audio"
+        },
+        {
+          "check": "unit",
+          "id": "test_pronunciation.PronunciationTests.test_invalid_and_duplicate_entries"
+        },
+        {
+          "check": "unit",
+          "id": "test_pronunciation.PronunciationTests.test_project_persistence_and_stale_validation"
+        }
+      ]
+    }
+  }
+}

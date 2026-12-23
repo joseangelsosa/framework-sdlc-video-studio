@@ -1,0 +1,53 @@
+{
+  "refinement": "19f7a6f628f2ee4f68e0191e80feea51b91a6853026ad005c6fe676382ff0ab6",
+  "scenarios": {
+    "subtitle-track-controls::Activación de pista::Activar y desactivar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_real_render_caption_only_during_voice_cue"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_voice_move_trim_and_source_offset"
+        }
+      ]
+    },
+    "subtitle-track-controls::Activación de pista::Abrir un proyecto anterior": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_style_defaults_and_saved_preferences"
+        }
+      ]
+    },
+    "subtitle-track-controls::Estilo de texto::Ajustar presentación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_rendered_style_colors_opacity_and_size"
+        }
+      ]
+    },
+    "subtitle-track-controls::Estilo de texto::Guardar estilo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_style_defaults_and_saved_preferences"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_real_render_caption_only_during_voice_cue"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_invalid_styles_are_rejected_on_load"
+        }
+      ]
+    }
+  }
+}

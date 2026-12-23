@@ -34,10 +34,10 @@ class PackageTests(unittest.TestCase):
             first, a = create_from_package(data, root)
             second, b = create_from_package(data, root)
             self.assertNotEqual(a, b)
-            self.assertEqual(len(Project.load(a).scenes), 2)
+            self.assertEqual(len(Project.load(a).scenes), 4)
             self.assertTrue((a / first.scenes[0].image).is_file())
             self.assertEqual(second.scenes[1].script, first.scenes[1].script)
-            self.assertEqual(first.clips[2].start, first.clips[0].end)
+            self.assertEqual(first.clips[1].start, first.clips[0].end)
         self.assertIn("ZIP", prompt())
 
     def test_missing_image_and_multiple_contracts(self):
@@ -66,7 +66,9 @@ class PackageTests(unittest.TestCase):
         data = BytesIO()
         with ZipFile(data, "w") as archive:
             archive.writestr("content.json", json.dumps(example()))
+            archive.writestr("INICIO.png", PNG)
             archive.writestr("B001.png", b"invalid")
             archive.writestr("B002.png", PNG)
+            archive.writestr("FIN.png", PNG)
         with self.assertRaisesRegex(ValueError, "formato"):
             read_package(data.getvalue())

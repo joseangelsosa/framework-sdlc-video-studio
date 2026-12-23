@@ -1,0 +1,3 @@
+- [x] Implementar y validar el mapa y su aplicación a la síntesis.
+- [x] Integrar estado de narración y controles de edición y escucha.
+- [x] Actualizar ayuda, catálogo de operaciones y pruebas.

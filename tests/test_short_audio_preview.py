@@ -37,7 +37,12 @@ class ShortAudioPreviewTests(unittest.TestCase):
             root = Path(directory)
             p = self.make_project(root)
             for preview in (True, False):
-                output = render_timeline(p, root, root / f"out-{preview}.mp4", resolution="360p", preview=preview)
+                progress = []
+                output = render_timeline(p, root, root / f"out-{preview}.mp4", resolution="360p", preview=preview,
+                                         progress=lambda value, message: progress.append((value, message)))
+                self.assertTrue(any(message == "Montando imágenes" for _, message in progress))
+                self.assertTrue(any(message == "Codificando vídeo" for _, message in progress))
+                self.assertTrue(all(0 <= value <= 1 for value, _ in progress))
                 streams = probe(output)["streams"]
                 for stream in streams:
                     if stream["codec_type"] in ("audio", "video"):

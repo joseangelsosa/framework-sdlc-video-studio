@@ -1,0 +1,19 @@
+{
+  "change": "voice-subtitles",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T14:03:19.788435+00:00",
+  "duration_seconds": 0.152,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "9a572f24190ae7694300e03dd9d0803b2562812906ea50d6a0672714d60f696b",
+  "candidate_after": "9a572f24190ae7694300e03dd9d0803b2562812906ea50d6a0672714d60f696b",
+  "local_log": ".sdlc/local/f33e62ef-14ac-4142-bd8c-505281e7710c.log",
+  "type": "generic"
+}

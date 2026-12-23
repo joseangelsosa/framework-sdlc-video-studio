@@ -1,0 +1,13 @@
+{
+  "huella": "401424f6ef51da0c1bae627c31efff100f9ceb4621a0d4e9335fd6db616a0bfb",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La propuesta incluye las esperas del editor y los nombres solicitados.",
+    "reglas": "Se conserva el último resultado, con actividad indeterminada si falta medición y sufijos ante colisiones.",
+    "escenarios": "Los escenarios cubren generación, exportación, errores y coincidencias de nombre.",
+    "excepciones": "La actividad termina ante error y se conservan los archivos existentes.",
+    "coherencia": "El diseño vincula unidades de render y bloques de síntesis con los requisitos y tareas."
+  }
+}

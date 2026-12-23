@@ -1,0 +1,13 @@
+{
+  "huella": "a941161a7e73a7cb384589e52f9066b5e0e52894e109c5e940348eda7c5db1bf",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "El índice cubre funciones existentes y queda disponible desde la cabecera.",
+    "reglas": "Los temas tienen identificadores estables y se pueden abrir desde una función común.",
+    "escenarios": "Se contemplan búsqueda sin proyecto, apertura de temas y mantenimiento.",
+    "excepciones": "Una búsqueda vacía de resultados y un identificador desconocido permiten volver al índice.",
+    "coherencia": "La documentación vive en el proyecto y las instrucciones de desarrollo obligan a actualizarla."
+  }
+}

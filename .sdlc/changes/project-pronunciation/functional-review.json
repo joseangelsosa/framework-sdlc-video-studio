@@ -1,0 +1,13 @@
+{
+  "huella": "513d40d9aa3c34f4df1fa8026470d0f4adabf9859d53c3888b75c0cedc4adc41",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "El diccionario pertenece al proyecto y dispone de edición y escucha de prueba.",
+    "reglas": "La sustitución respeta límites y mayúsculas y no altera el guion ni los subtítulos.",
+    "escenarios": "Se contemplan síntesis, coincidencias, edición, escucha y validación.",
+    "excepciones": "Se rechazan entradas vacías y duplicadas. Los audios importados se conservan.",
+    "coherencia": "La huella del texto efectivo identifica las narraciones generadas desactualizadas."
+  }
+}

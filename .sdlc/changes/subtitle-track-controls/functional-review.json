@@ -1,0 +1,13 @@
+{
+  "huella": "19f7a6f628f2ee4f68e0191e80feea51b91a6853026ad005c6fe676382ff0ab6",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Se revisaron activación por icono, estilo y muestra proporcional.",
+    "reglas": "La pista empieza apagada. El fondo usa el color opuesto al texto con opacidad configurable.",
+    "escenarios": "Se contemplan activación, proyectos anteriores, ajuste y guardado.",
+    "excepciones": "La muestra funciona con la pista apagada y las frases se conservan.",
+    "coherencia": "Vista previa y exportación comparten los valores guardados."
+  }
+}

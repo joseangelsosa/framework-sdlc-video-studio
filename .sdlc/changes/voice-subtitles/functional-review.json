@@ -1,0 +1,13 @@
+{
+  "huella": "76b52e33e660d205880362945d9dd0c472bb80195ee320e0453b7a5f025316ea",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Pista de voz, presentación integrada y ajustes de tamaño acordados.",
+    "reglas": "Frases estimadas y editables en tiempos relativos al audio.",
+    "escenarios": "Movimiento, recorte, edición, muestra y exportación.",
+    "excepciones": "Se rechazan tiempos inválidos y se limita la salida al audio audible.",
+    "coherencia": "Vista previa y exportación comparten la presentación y los tiempos."
+  }
+}

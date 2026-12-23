@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Ofrecer ayuda integrada sobre todas las funciones y mantenerla al cambiar el producto.",
+    "alcance": "Icono junto al tema, índice buscable, temas reutilizables y reglas de mantenimiento.",
+    "actores": "Persona que utiliza y mantiene Video Studio.",
+    "reglas": "La ayuda funciona sin proyecto. Cada tema tiene un identificador estable para futuros enlaces desde controles.",
+    "datos": "Identificador, título, categoría y texto de cada tema.",
+    "excepciones": "Una búsqueda sin resultados informa y permite volver al índice. Un identificador desconocido abre el índice.",
+    "escenarios": "Consultar índice, abrir tema y actualizar ayuda con un cambio funcional.",
+    "fuentes": "Petición del responsable y controles actuales del editor."
+  },
+  "preguntas": []
+}

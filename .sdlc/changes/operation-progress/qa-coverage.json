@@ -1,0 +1,49 @@
+{
+  "refinement": "401424f6ef51da0c1bae627c31efff100f9ceb4621a0d4e9335fd6db616a0bfb",
+  "scenarios": {
+    "operation-progress::Estado persistente::Operación prolongada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_short_audio_preview.ShortAudioPreviewTests.test_preview_and_export_preserve_curtain_after_voice"
+        },
+        {
+          "check": "unit",
+          "id": "test_operation_progress.OperationProgressTests.test_editor_builds_persistent_status_panel"
+        }
+      ]
+    },
+    "operation-progress::Estado persistente::Error": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_operation_progress.OperationProgressTests.test_encoding_failure_is_reported"
+        }
+      ]
+    },
+    "operation-progress::Estado persistente::Espera sin medida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_operation_progress.OperationProgressTests.test_editor_builds_persistent_status_panel"
+        }
+      ]
+    },
+    "operation-progress::Nombre de exportación::Colisión": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_operation_progress.OperationProgressTests.test_export_name_and_collisions"
+        },
+        {
+          "check": "unit",
+          "id": "test_operation_progress.OperationProgressTests.test_concurrent_reservations_are_unique"
+        }
+      ]
+    }
+  }
+}

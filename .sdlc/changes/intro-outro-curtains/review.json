@@ -1,0 +1,6 @@
+{
+  "candidate": "c6006a00ea4a308e0c3b6ee6cd6aec4529f88290083712bee447ece6d9b44487",
+  "findings": [],
+  "qa_coverage": "4db01e700818ee91ab6adef61120228572dbd3f394de7fe59221674844515f43",
+  "qa_notes": "Se contrastaron el prompt, los roles y tiempos del proyecto inicial, la importación ZIP, el rechazo de cortinillas narradas y la conservación de roles al exportar. La suite ejecutó las pruebas referenciadas. El servidor local respondió HTTP 200. Se verificó la instrucción para que la IA elija una imagen compartida o dos distintas. La suite completa se volvió a ejecutar sobre la versión aceptada y los cambios de archivo de especificaciones."
+}

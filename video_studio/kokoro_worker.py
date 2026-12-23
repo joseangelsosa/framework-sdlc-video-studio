@@ -10,6 +10,12 @@ import time
 
 def main():
     request = json.load(sys.stdin)
+    progress_path = Path(request["progress_path"]) if request.get("progress_path") else None
+    def report(completed):
+        if progress_path:
+            progress_path.write_text(f"{completed}/{len(request['segments'])}")
+
+    report(0)
     with redirect_stdout(sys.stderr):
         import numpy as np
         import soundfile as sf
@@ -21,13 +27,14 @@ def main():
         load_seconds = time.perf_counter() - started
         started = time.perf_counter()
         pieces = []
-        for segment in request["segments"]:
+        for index, segment in enumerate(request["segments"], 1):
             generated = [np.asarray(audio, dtype=np.float32)
                          for _, _, audio in pipeline(segment, voice=request["voice"],
                                                       speed=request["speed"])]
             if not generated:
                 raise ValueError("Un segmento no produjo audio")
             pieces.extend(generated)
+            report(index)
         audio = np.concatenate(pieces)
         if not audio.size or not np.isfinite(audio).all():
             raise ValueError("Audio vacío o con valores no finitos")

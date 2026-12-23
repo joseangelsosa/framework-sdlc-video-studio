@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Mostrar avances y conservar mensajes de operaciones. Identificar exportaciones por título y fecha.",
+    "alcance": "Esperas del editor, vista previa, exportación y narraciones.",
+    "actores": "Persona que edita vídeos.",
+    "reglas": "Estado persistente, progreso medido cuando sea posible, actividad indeterminada en otras fases. Nombres locales únicos.",
+    "datos": "Título, fecha local, fotogramas y bloques terminados.",
+    "excepciones": "Errores visibles y colisiones resueltas mediante sufijos.",
+    "escenarios": "Consultar requisitos del cambio.",
+    "fuentes": "Petición del responsable y código del editor, render y síntesis."
+  },
+  "preguntas": []
+}

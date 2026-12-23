@@ -1,5 +1,4 @@
 """Cliente del proceso local de síntesis."""
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -9,6 +8,7 @@ import tempfile
 import wave
 
 from .project import store_asset
+from .pronunciation import spoken_text, text_hash
 
 VOICES = {
     "es": ("ef_dora", "em_alex"),
@@ -44,11 +44,20 @@ def voice_config(scene, defaults=None):
     return language, voice, speed
 
 
-def narration_status(scene, defaults=None):
+def text_is_current(scene, pronunciations=None):
+    expected = scene.narration.get("text_sha256")
+    if not expected:
+        return True
+    if expected != text_hash(scene.script):
+        return False
+    spoken_expected = scene.narration.get("spoken_text_sha256", expected)
+    return spoken_expected == text_hash(spoken_text(scene.script, pronunciations))
+
+
+def narration_status(scene, defaults=None, pronunciations=None):
     if not scene.audio:
         return "Pendiente"
-    expected = scene.narration.get("text_sha256")
-    if expected and expected != hashlib.sha256(scene.script.encode()).hexdigest():
+    if not text_is_current(scene, pronunciations):
         return "Desactualizada"
     if (scene.voice_settings or defaults) and scene.narration.get("voice"):
         language, voice, speed = voice_config(scene, defaults)
@@ -74,7 +83,7 @@ def segments(text, limit=350):
     return parts
 
 
-def generate(scene, directory, interpreter, language, voice, speed):
+def generate(scene, directory, interpreter, language, voice, speed, progress_path=None, pronunciations=None):
     if not scene.script.strip():
         raise ValueError("El guion está vacío")
     if language not in VOICES or voice not in VOICES[language] or not 0.5 <= speed <= 2:
@@ -92,11 +101,14 @@ def generate(scene, directory, interpreter, language, voice, speed):
         "TRANSFORMERS_OFFLINE": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
     })
-    chunks = segments(scene.script)
+    effective_text = spoken_text(scene.script, pronunciations)
+    chunks = segments(effective_text)
     with tempfile.TemporaryDirectory(prefix="video-narration-") as temp:
         output = Path(temp) / "narration.wav"
         request = {"segments": chunks, "language": language, "voice": voice,
                    "speed": speed, "output": str(output)}
+        if progress_path is not None:
+            request["progress_path"] = str(progress_path)
         try:
             result = subprocess.run(
                 [str(python), str(Path(__file__).with_name("kokoro_worker.py"))],
@@ -115,10 +127,21 @@ def generate(scene, directory, interpreter, language, voice, speed):
                 duration = audio.getnframes() / audio.getframerate()
         except (wave.Error, EOFError) as exc:
             raise ValueError("Kokoro produjo un WAV inválido") from exc
-        metadata.update({"text_sha256": hashlib.sha256(scene.script.encode()).hexdigest(),
+        metadata.update({"text_sha256": text_hash(scene.script), "spoken_text_sha256": text_hash(effective_text),
                          "segments": chunks, "language": language, "voice": voice,
                          "speed": speed, "duration_seconds": duration,
                          "warnings": result.stderr[-10000:]})
         store_asset(directory, scene, "audio", "narration.wav", output.read_bytes())
         scene.narration = metadata
     return metadata
+
+
+def preview_pronunciation(text, interpreter, defaults=None):
+    """Genera una muestra temporal con las preferencias de voz del proyecto."""
+    from .project import Scene, asset_path
+
+    scene = Scene(script=text)
+    language, voice, speed = voice_config(scene, defaults)
+    with tempfile.TemporaryDirectory(prefix="video-pronunciation-") as directory:
+        generate(scene, directory, interpreter, language, voice, speed)
+        return asset_path(directory, scene.audio).read_bytes()

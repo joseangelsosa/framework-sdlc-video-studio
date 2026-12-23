@@ -1,0 +1,44 @@
+{
+  "refinement": "a941161a7e73a7cb384589e52f9066b5e0e52894e109c5e940348eda7c5db1bf",
+  "scenarios": {
+    "help-center::Índice de ayuda::Consultar ayuda sin proyecto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_help_center.HelpCenterTests.test_navigation_search_and_contextual_open"
+        }
+      ]
+    },
+    "help-center::Contenido organizado::Abrir un tema": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_help_center.HelpCenterTests.test_navigation_search_and_contextual_open"
+        },
+        {
+          "check": "unit",
+          "id": "test_help_center.HelpCenterTests.test_search_ignores_accents_and_matches_all_words"
+        },
+        {
+          "check": "unit",
+          "id": "test_help_center.HelpCenterTests.test_invalid_catalog_and_links_are_rejected"
+        },
+        {
+          "check": "unit",
+          "id": "test_help_center.HelpCenterTests.test_catalog_covers_editor_and_all_related_topics_exist"
+        }
+      ]
+    },
+    "help-center::Mantenimiento funcional::Modificar una función": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_help_center.HelpCenterTests.test_functional_changes_require_help_maintenance"
+        }
+      ]
+    }
+  }
+}

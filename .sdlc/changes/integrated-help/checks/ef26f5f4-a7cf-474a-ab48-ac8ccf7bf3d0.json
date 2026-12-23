@@ -1,0 +1,19 @@
+{
+  "change": "integrated-help",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T17:20:38.572421+00:00",
+  "duration_seconds": 0.148,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "68373d835acd79a98d9f4067cccf41387b6a9b1427ef113e6cbb2ca59655b92f",
+  "candidate_after": "68373d835acd79a98d9f4067cccf41387b6a9b1427ef113e6cbb2ca59655b92f",
+  "local_log": ".sdlc/local/ef26f5f4-a7cf-474a-ab48-ac8ccf7bf3d0.log",
+  "type": "generic"
+}

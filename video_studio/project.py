@@ -25,6 +25,8 @@ class Scene:
     voice_settings: dict = field(default_factory=dict)
     linked: bool = True
     visual_only: bool = False
+    subtitle_cues: list[dict] | None = None
+    role: str = "content"
 
 
 @dataclass
@@ -44,6 +46,11 @@ class Project:
     video_auto: bool | None = None
     start_color: str = "black"
     end_color: str = "black"
+    subtitles_enabled: bool = False
+    subtitle_size: float = 4.5
+    subtitle_color: str = "white"
+    subtitle_opacity: float = 0.68
+    pronunciations: dict[str, str] = field(default_factory=dict)
 
     def add_scene(self):
         scene = Scene()
@@ -85,6 +92,10 @@ class Project:
         scenes = [Scene(**item) for item in data["scenes"]]
         if any(type(scene.visual_only) is not bool for scene in scenes):
             raise ValueError("Tipo de bloque visual inválido")
+        if any(scene.role not in ("content", "opening", "closing") or
+               (scene.role != "content" and (not scene.visual_only or scene.script.strip()))
+               for scene in scenes):
+            raise ValueError("Rol de bloque inválido")
         ids = [scene.id for scene in scenes]
         if len(set(ids)) != len(ids) or any(not value or not value.isalnum() for value in ids):
             raise ValueError("Identificadores de escena inválidos")
@@ -96,6 +107,16 @@ class Project:
                       block_links=data.get("block_links", []), video_start=data.get("video_start", 0),
                       video_end=data.get("video_end"), video_auto=data.get("video_auto"),
                       start_color=data.get("start_color", "black"), end_color=data.get("end_color", "black"))
+        project.subtitles_enabled = data.get("subtitles_enabled", False) if "subtitle_color" in data else False
+        from video_studio.pronunciation import validate_map
+        project.pronunciations = validate_map(data.get("pronunciations", {}))
+        project.subtitle_size = data.get("subtitle_size", 4.5)
+        project.subtitle_color = data.get("subtitle_color", "white")
+        project.subtitle_opacity = data.get("subtitle_opacity", 0.68)
+        if (type(project.subtitles_enabled) is not bool or type(project.subtitle_size) not in (int, float)
+                or not 2 <= project.subtitle_size <= 8 or project.subtitle_color not in ("white", "black")
+                or type(project.subtitle_opacity) not in (int, float) or not 0 <= project.subtitle_opacity <= 1):
+            raise ValueError("Configuración de subtítulos inválida")
         if project.start_color not in ("black", "white") or project.end_color not in ("black", "white"):
             raise ValueError("Color de fundido inválido")
         if (not isinstance(project.music, dict) or any(type(v) not in (int, float) or not 0 <= v <= 1
@@ -113,6 +134,15 @@ class Project:
             from video_studio.ripple import validate_links
             validate_clips(project)
             validate_links(project)
+        from video_studio.subtitles import scene_cues
+        for scene in scenes:
+            if scene.subtitle_cues is not None:
+                try:
+                    if not isinstance(scene.subtitle_cues, list):
+                        raise ValueError("Lista de subtítulos inválida")
+                    scene_cues(scene, clips or [])
+                except (TypeError, KeyError) as exc:
+                    raise ValueError("Formato de subtítulos inválido") from exc
         return project
 
 
@@ -167,6 +197,9 @@ def validate(project, directory):
         expected = scene.narration.get("text_sha256")
         if expected and expected != hashlib.sha256(scene.script.encode()).hexdigest():
             errors.append(f"Escena {index}: el guion cambió después de generar la narración")
+        from video_studio.narration import text_is_current
+        if expected and expected == hashlib.sha256(scene.script.encode()).hexdigest() and not text_is_current(scene, project.pronunciations):
+            errors.append(f"Escena {index}: la narración necesita regenerarse")
         for kind, extensions in (("image", {".png", ".jpg", ".jpeg", ".webp"}),
                                  ("audio", {".wav", ".mp3", ".m4a", ".flac", ".ogg"})):
             if kind not in kinds:

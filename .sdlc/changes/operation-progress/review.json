@@ -1,0 +1,6 @@
+{
+  "candidate": "b4de44f2baf31670c73af76db8c2a3830dbcf775bb12c8c718b29bf82e2a4949",
+  "findings": [],
+  "qa_coverage": "a4c33fa76fb5e449ddfce8c328610eda13f0d883daa6215746e08a124245fc78",
+  "qa_notes": "Se verificaron el panel inicial, el progreso real de FFmpeg, los errores de codificación y las reservas concurrentes. La animación y la persistencia visual durante la interacción requieren comprobación en navegador. La suite completa se volvió a ejecutar sobre la versión aceptada y los cambios de archivo de especificaciones."
+}

@@ -65,6 +65,9 @@ body.body--light {background:#dbe3ee}
  overflow:hidden; box-sizing:border-box; touch-action:none}
 .vs-clip.audio {background:#166534; border-color:#4ade80}
 .vs-clip.music {background:#6b21a8; border-color:#c084fc}
+.vs-caption {position:absolute; top:8px; height:40px; border:1px solid #fbbf24; border-radius:4px;
+ background:#854d0e; color:white; overflow:hidden; padding:4px; white-space:nowrap; text-overflow:ellipsis}
+.vs-caption.off {opacity:.45}
 .vs-thumbnail {position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
  object-position:left center; pointer-events:none}
 .vs-clip.has-thumbnail .vs-label {position:absolute; bottom:0; left:0; right:0; background:#0f172aaa;
@@ -417,7 +420,7 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
     labels = {scene.id: scene.script for scene in project.scenes}
     numbers = {scene.id: index for index, scene in enumerate(project.scenes, 1)}
     statuses = {scene.id: "Generando" if scene.id == generating else
-                narration_status(scene, project.narration_defaults) for scene in project.scenes}
+                narration_status(scene, project.narration_defaults, project.pronunciations) for scene in project.scenes}
     audio_ids = {scene.id for scene in project.scenes if scene.audio}
     scenes = {scene.id: scene for scene in project.scenes}
     layout = {
@@ -435,12 +438,16 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
     tick = max(1, ceil(55 / scale))
     out.extend(f'<span class="vs-tick" style="left:{s * scale}px">{s}s</span>' for s in range(0, seconds, tick))
     out.append('</div>')
-    for kind, name in (("image", "Imagen"), ("audio", "Voz"), ("music", "Música")):
+    for kind, name in (("image", "Imagen"), ("audio", "Voz"), ("subtitles", "Subtítulos"), ("music", "Música")):
         actions = []
         if kind == "image":
             actions = [("image_upload", "add_photo_alternate", "Añadir imagen en el cursor")]
         elif kind == "audio":
             actions = [("voice_volume", "volume_up", "Volumen de voz")]
+        elif kind == "subtitles":
+            toggle = ("subtitles_toggle", "visibility" if project.subtitles_enabled else "visibility_off",
+                      "Desactivar subtítulos" if project.subtitles_enabled else "Activar subtítulos")
+            actions = [toggle, ("subtitles", "tune", "Editar subtítulos y estilo")]
         elif kind == "music":
             actions = [("music_volume", "volume_up", "Volumen de música"),
                        ("music", "library_music", "Añadir música")]
@@ -452,6 +459,15 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
             for action, icon, label in actions)
         out.append(f'<div class="vs-track-row"><div class="vs-name"><span>{name}</span>{buttons}</div>'
                    f'<div class="vs-track" data-kind="{kind}" style="width:{width}px">')
+        if kind == "subtitles":
+            from video_studio.subtitles import timeline_cues
+            css = "" if project.subtitles_enabled else " off"
+            for cue in timeline_cues(project, include_disabled=True):
+                text = escape(cue.text, quote=True)
+                out.append(f'<div class="vs-caption{css}" title="{text}" style="left:{cue.start * scale / FPS}px;'
+                           f'width:{(cue.end - cue.start) * scale / FPS}px">{text}</div>')
+            out.append('</div></div>')
+            continue
         for clip in clips:
             if clip.kind != kind or (kind == "audio" and clip.scene_id not in audio_ids):
                 continue

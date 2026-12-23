@@ -1,0 +1,13 @@
+{
+  "huella": "1e7b35a888958b55876f67df9f11d14f6ea30f944cf9ecdad5ef81518fd280c8",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Prompt, contrato y proyecto inicial cubren los dos extremos y el contenido central.",
+    "reglas": "Los roles de cortinilla son visuales sin voz y duran dos segundos por defecto.",
+    "escenarios": "Se cubren creación manual, paquete, validación y exportación.",
+    "excepciones": "La edición puede eliminar cortinillas. Los roles inválidos se rechazan.",
+    "coherencia": "El ejemplo y el prompt usan el mismo contrato versión 2."
+  }
+}

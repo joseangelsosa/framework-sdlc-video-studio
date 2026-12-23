@@ -1,0 +1,19 @@
+{
+  "change": "subtitle-track-controls",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T14:13:22.952259+00:00",
+  "duration_seconds": 0.312,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "d30b587a92abc84988c06af9a73fc044446e832e3f3002f8390ce849fb3c2cfc",
+  "candidate_after": "d30b587a92abc84988c06af9a73fc044446e832e3f3002f8390ce849fb3c2cfc",
+  "local_log": ".sdlc/local/d29801d8-d908-4b44-a13e-69820409eb55.log",
+  "type": "generic"
+}

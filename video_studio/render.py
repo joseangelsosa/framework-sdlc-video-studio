@@ -55,6 +55,30 @@ def run(arguments, cwd=None):
     return result.stdout
 
 
+def run_encoding(arguments, cwd, seconds, progress):
+    """Lee el reloj de salida de FFmpeg sin bloquear su salida de errores."""
+    if progress is None:
+        return run(arguments, cwd)
+    with tempfile.TemporaryFile(mode="w+t") as errors:
+        try:
+            with subprocess.Popen([arguments[0], "-progress", "pipe:1", "-nostats", *arguments[1:]],
+                                  cwd=cwd, stdout=subprocess.PIPE, stderr=errors, text=True) as process:
+                for line in process.stdout:
+                    key, _, value = line.strip().partition("=")
+                    if key == "out_time_us":
+                        try:
+                            fraction = int(value) / (seconds * 1_000_000)
+                        except ValueError:
+                            continue
+                        progress(max(0, min(1, fraction)))
+                code = process.wait()
+        except OSError as exc:
+            raise RuntimeError(f"No se pudo ejecutar {arguments[0]}: {exc}") from exc
+        if code:
+            errors.seek(0)
+            raise RuntimeError(errors.read()[-3000:] or f"Error de {arguments[0]}")
+
+
 def probe(path, ffprobe="ffprobe"):
     output = run([ffprobe, "-v", "error", "-show_streams", "-show_format",
                   "-of", "json", str(path)])
@@ -152,7 +176,7 @@ def render(project, directory, destination, ffmpeg="ffmpeg", ffprobe="ffprobe"):
 
 
 def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="ffprobe",
-                    resolution="720p", preview=False):
+                    resolution="720p", preview=False, progress=None):
     """Montaje de pistas independientes desde una instantánea del proyecto."""
     validate_clips(project)
     errors = validate_media(project, directory, ffprobe)
@@ -167,6 +191,9 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
     from dataclasses import replace
     from video_studio.video_range import cropped_clips, music_fade, video_range
     start, end = video_range(project)
+    from video_studio.subtitles import Cue, timeline_cues, write_sequence
+    captions = [Cue(max(cue.start, start) - start, min(cue.end, end) - start, cue.text)
+                for cue in timeline_cues(project) if cue.start < end and cue.end > start]
     project = replace(project, clips=cropped_clips(project.clips, start, end))
     total = end - start
     target = Path(destination).resolve()
@@ -175,7 +202,9 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
         work = Path(temp)
         videos = []
         cursor = 0
+        rendered_frames = 0
         def segment(scene, length, previous=None, fade=0):
+            nonlocal rendered_frames
             name = f"part-{len(videos)}.mp4"
             args = [ffmpeg, "-v", "error", "-y"]
             if scene is None:
@@ -187,8 +216,15 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
             args += ["-r", str(FPS), "-frames:v", str(length), "-an", "-c:v", "libx264",
                      "-preset", "ultrafast" if preview else "medium", "-crf", "32" if preview else "20",
                      "-pix_fmt", "yuv420p", name]
-            run(args, work)
+            if progress:
+                start = rendered_frames
+                run_encoding(args, work, length / FPS,
+                             lambda fraction: progress(0.05 + 0.60 * (start + length * fraction) / total,
+                                                       "Montando imágenes"))
+            else:
+                run(args, work)
             videos.append(name)
+            rendered_frames += length
         previous_clip = None
         for clip in sorted((c for c in project.clips if c.kind == "image"), key=lambda c: c.start):
             if clip.start > cursor:
@@ -213,6 +249,8 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
                     output.writeframesraw(b"\0" * (count * 4))
                     samples -= count
             for clip in sorted((c for c in project.clips if c.kind == "audio"), key=lambda c: c.start):
+                if progress:
+                    progress(0.65 + 0.08 * clip.start / total, "Preparando narraciones")
                 silence(clip.start - cursor)
                 audio = asset_path(directory, scenes[clip.scene_id].audio)
                 duration = (clip.end - clip.start) / FPS
@@ -245,10 +283,26 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
         else:
             graph += ";[voice]anull[mix]"
         graph += f";[mix]apad,atrim=end_sample={total * (48000 // FPS)}[output]"
-        run([*args, "-filter_complex", graph, "-map", "0:v:0", "-map", "[output]",
-             "-vf", edge_fades(project, total), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+        video_map = "0:v:0"
+        video_filters = ["-vf", edge_fades(project, total)]
+        if captions:
+            if progress:
+                progress(0.73, "Preparando subtítulos")
+            write_sequence(captions, total, width, height, project.subtitle_size, work,
+                           project.subtitle_color, project.subtitle_opacity)
+            index = 3 if music else 2
+            args += ["-f", "concat", "-safe", "0", "-i", "subtitles.txt"]
+            graph += (f";[0:v]{edge_fades(project, total)}[base];"
+                      f"[{index}:v]fps={FPS},format=rgba[subs];"
+                      "[base][subs]overlay=0:0:eof_action=pass[video]")
+            video_map = "[video]"
+            video_filters = []
+        final_args = [*args, "-filter_complex_threads", "1", "-filter_complex", graph, "-map", video_map,
+             "-map", "[output]", *video_filters, "-c:v", "libx264", "-pix_fmt", "yuv420p",
              "-preset", "ultrafast" if preview else "medium", "-crf", "32" if preview else "20", "-c:a", "aac",
              "-b:a", "96k" if preview else "192k", "-t", f"{total / FPS:.9f}",
-             "-movflags", "+faststart", "result.mp4"], work)
+             "-movflags", "+faststart", "result.mp4"]
+        run_encoding(final_args, work, total / FPS,
+                     (lambda fraction: progress(0.75 + 0.24 * fraction, "Codificando vídeo")) if progress else None)
         (work / "result.mp4").replace(target)
     return target

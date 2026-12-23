@@ -29,7 +29,7 @@ class EditorControlsTests(unittest.TestCase):
         parser = Buttons()
         parser.feed(html)
         self.assertEqual([a["data-action"] for a in parser.actions],
-                         ["image_upload", "voice_volume", "music_volume", "music"])
+                         ["image_upload", "voice_volume", "subtitles_toggle", "subtitles", "music_volume", "music"])
         for action in parser.actions:
             self.assertEqual(action["aria-label"], action["data-tip"])
         self.assertNotIn('type="range"', html)

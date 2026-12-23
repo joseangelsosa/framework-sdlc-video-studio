@@ -1,0 +1,3 @@
+- [x] Crear catálogo de ayuda con temas de las funciones actuales.
+- [x] Añadir índice y navegación desde la cabecera.
+- [x] Registrar la obligación de mantenimiento en SDLC y probar catálogo y navegación.

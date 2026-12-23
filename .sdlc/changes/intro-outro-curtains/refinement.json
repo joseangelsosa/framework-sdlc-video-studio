@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Generar cortinillas con el prompt y crear proyectos con apertura y cierre.",
+    "alcance": "Contrato JSON, prompt, importación, exportación y creación manual.",
+    "actores": "Persona que prepara y edita el vídeo y herramienta externa de generación.",
+    "reglas": "Apertura y cierre visuales de dos segundos por defecto. El contenido central tiene imágenes y texto narrado. No se conserva el contrato anterior.",
+    "datos": "Roles opening, content y closing, visual_only, image, image_prompt y duration_seconds.",
+    "excepciones": "Una secuencia editada puede carecer de cortinillas. Los roles inválidos y las cortinillas con voz se rechazan.",
+    "escenarios": "Consultar los escenarios OpenSpec.",
+    "fuentes": "Petición del responsable y código de intercambio y línea de tiempo."
+  },
+  "preguntas": []
+}

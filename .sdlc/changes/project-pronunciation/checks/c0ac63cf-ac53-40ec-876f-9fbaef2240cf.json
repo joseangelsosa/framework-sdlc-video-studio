@@ -1,0 +1,19 @@
+{
+  "change": "project-pronunciation",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T17:12:13.845792+00:00",
+  "duration_seconds": 0.156,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "2e71268aa04a7a15f2b190993d1f80d1b0481b6c6baaf7b92c23b81186a51689",
+  "candidate_after": "2e71268aa04a7a15f2b190993d1f80d1b0481b6c6baaf7b92c23b81186a51689",
+  "local_log": ".sdlc/local/c0ac63cf-ac53-40ec-876f-9fbaef2240cf.log",
+  "type": "generic"
+}

@@ -1,0 +1,6 @@
+{
+  "candidate": "2930574debf38bc45a42a1b5a5072a6bd96574f6aece68fd1eeb5bea8a2f1077",
+  "findings": [],
+  "qa_coverage": "dee7095307fe822cfbaa044187f9737a54d61241f05e34db995f8f82f3e7172a",
+  "qa_notes": "Se verificaron tiempos relativos, recortes, persistencia y render real en ambas resoluciones. En Safari se comprobó la edición, el tamaño, la muestra, la vista previa y la exportación. La capa utiliza CoreText y CoreGraphics de macOS. La suite completa se volvió a ejecutar sobre la versión aceptada y los cambios de archivo de especificaciones."
+}

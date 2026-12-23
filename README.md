@@ -22,6 +22,8 @@ Abrir la dirección local indicada en la terminal. La pantalla inicial permite c
 
 Si el puerto 8080 está ocupado, se puede elegir otro con `VIDEO_STUDIO_PORT=8765 .venv/bin/python -m video_studio.ui`.
 
+El icono de ayuda junto al tema visual abre un índice buscable de las funciones. Está disponible incluso sin proyecto.
+
 ## Flujo
 
 1. Pulsa «Abrir ZIP» arriba a la izquierda. Selecciona el paquete con `AIDT_Video.json` y sus imágenes. «Ver prompt para mi IA» ofrece el contrato.
@@ -43,19 +45,42 @@ El ZIP admite hasta 100 MiB, 250 MiB descomprimidos y 500 entradas. Cada imagen 
 
 ## Contrato de contenido
 
-El JSON contiene bloques en orden de montaje. `id`, `script` e `image` son obligatorios. Los identificadores son alfanuméricos y únicos. `image` es un nombre de archivo PNG, JPEG o WebP en la carpeta de origen. `image_prompt` y `duration_seconds` son opcionales. La duración inicial es de cinco segundos si se omite. Al generar voz se ajustan los tiempos iniciales si no se han editado manualmente.
+El contrato versión 2 contiene bloques en orden de montaje. Cada bloque requiere `id`, `role`, `script` e `image`. Los identificadores son alfanuméricos y únicos. `image` es un nombre de archivo PNG, JPEG o WebP en la carpeta de origen. `image_prompt` describe la imagen y `duration_seconds` permite fijar su duración.
+
+El prompt solicita una imagen independiente para la apertura y otra para el cierre. Sus roles son `opening` y `closing`, llevan `visual_only: true` y tienen el guion vacío. Duran dos segundos por defecto. Los bloques centrales usan `content`, con imagen y texto narrado. La duración inicial de contenido es de cinco segundos si se omite. Al generar voz se ajustan los tiempos iniciales si no se han editado manualmente.
+
+Los proyectos creados manualmente incluyen espacios pendientes para las dos imágenes de cortinilla y un bloque central editable. El ZIP generado debe incluir las imágenes de ambos extremos. El contrato anterior ya no se importa.
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "title": "Mi vídeo",
   "blocks": [
     {
+      "id": "INICIO",
+      "role": "opening",
+      "visual_only": true,
+      "script": "",
+      "image": "INICIO.png",
+      "image_prompt": "Cortinilla de apertura horizontal sin texto.",
+      "duration_seconds": 2
+    },
+    {
       "id": "B001",
+      "role": "content",
       "script": "Texto del primer corte.",
       "image": "B001.png",
       "image_prompt": "Paisaje horizontal sin texto.",
       "duration_seconds": 5
+    },
+    {
+      "id": "FIN",
+      "role": "closing",
+      "visual_only": true,
+      "script": "",
+      "image": "FIN.png",
+      "image_prompt": "Cortinilla de cierre horizontal sin texto.",
+      "duration_seconds": 2
     }
   ]
 }
@@ -68,6 +93,24 @@ Si modificas manualmente los tiempos, revisa que la narración completa quepa en
 En «Configuración local» indicar el intérprete Python del entorno existente. La ruta inicial es `~/Projects/tts-evaluation/.venv/bin/python`. El adaptador espera las cachés bajo `tts-evaluation/cache/` y no descarga modelos. La síntesis de bloques pendientes comienza al abrir el proyecto. Puedes regenerar un bloque desde su modal.
 
 Las voces iniciales son Dora y Alex en español a velocidad 0.9, y las voces Heart, Michael, Emma y George en inglés a velocidad 1.0. La detección usa palabras frecuentes y elige español cuando el texto resulta ambiguo. Las preferencias manuales se guardan por bloque. Las voces españolas son preferencias provisionales y no garantizan acento peninsular. Los metadatos de síntesis se conservan en el proyecto. Si cambia un guion generado, hay que regenerar o importar otra narración antes de exportar.
+
+## Subtítulos
+
+La pista Subtítulos sigue los clips de Voz al moverlos o recortarlos. Las frases se estiman a partir del guion y de la duración del audio. Sus tiempos son aproximados y se pueden ajustar desde el botón de edición de la pista.
+
+El editor permite cambiar el texto, el inicio y el fin de cada frase en segundos del audio original. Los intervalos deben quedar ordenados y sin solaparse. Al cambiar el guion o reemplazar la narración se vuelven a estimar las frases.
+
+La pista empieza desactivada. Pulsa su icono de ojo para incluir los subtítulos en la vista previa y la exportación. Los proyectos anteriores conservan sus frases y empiezan con la pista desactivada.
+
+El botón de configuración de la pista abre el modal de edición. Los botones de reducir y ampliar ajustan la letra entre el 2% y el 8% de la altura del vídeo. Puedes elegir texto blanco o negro y ajustar la opacidad del fondo de color opuesto. La muestra conserva la proporción 16:9 y sitúa el texto sobre la imagen correspondiente al instante de la frase. Está disponible con la pista desactivada.
+
+La capa de texto utiliza CoreText y CoreGraphics de macOS. El vídeo exportado incluye los subtítulos en la imagen y se pueden desactivar antes de generar la salida.
+
+## Estado de las operaciones
+
+La franja inferior conserva el último mensaje hasta que se produce otra operación o aviso. Durante la vista previa y la exportación muestra la fase y el avance estimado a partir del tiempo de vídeo procesado. La generación de narraciones muestra el bloque y los segmentos terminados. Las esperas sin una medida disponible muestran una barra animada. Al finalizar o fallar una operación, la barra desaparece y el resultado permanece visible.
+
+Los vídeos se guardan en `exports/` con el título y la fecha y hora locales al iniciar la exportación, por ejemplo `Mi vídeo_23-12-2026_14-07.mp4`. Los caracteres incompatibles del título se sustituyen por guiones bajos. Si el nombre ya existe, se añade un contador como `_2`.
 
 ## Comprobaciones
 

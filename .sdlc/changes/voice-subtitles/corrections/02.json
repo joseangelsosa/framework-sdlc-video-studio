@@ -1,0 +1,7 @@
+{
+  "change": "voice-subtitles",
+  "number": 2,
+  "reason": "Corregir dimensiones esperadas de 360p en prueba de exportación",
+  "candidate": "a218c2d3abf0d45a0a40b1f592dee144e5e4b52019c84e56c47f117760a65ec3",
+  "date": "2026-12-23T14:03:53.471137+00:00"
+}

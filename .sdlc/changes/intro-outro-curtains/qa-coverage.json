@@ -1,0 +1,62 @@
+{
+  "refinement": "1e7b35a888958b55876f67df9f11d14f6ea30f944cf9ecdad5ef81518fd280c8",
+  "scenarios": {
+    "content-exchange::Prompt de cortinillas::Preparar contenido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_curtain_contract.CurtainContractTests.test_prompt_and_example_describe_generated_curtains"
+        },
+        {
+          "check": "unit",
+          "id": "test_guided_creation.GuidedCreationTests.test_prompt_guides_questions_and_uses_copyable_contract"
+        }
+      ]
+    },
+    "content-exchange::Proyecto inicial::Crear proyecto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_curtain_contract.CurtainContractTests.test_manual_project_and_insert_before_closing"
+        }
+      ]
+    },
+    "content-exchange::Intercambio de roles::Importar paquete": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_create_and_preserve_existing"
+        },
+        {
+          "check": "unit",
+          "id": "test_curtain_contract.CurtainContractTests.test_roundtrip_and_default_duration"
+        }
+      ]
+    },
+    "content-exchange::Intercambio de roles::Rechazar roles inválidos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_curtain_contract.CurtainContractTests.test_invalid_roles_and_narrated_curtains_are_rejected"
+        }
+      ]
+    },
+    "content-exchange::Intercambio de roles::Exportar secuencia editada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_curtain_contract.CurtainContractTests.test_roundtrip_and_default_duration"
+        },
+        {
+          "check": "unit",
+          "id": "test_curtain_contract.CurtainContractTests.test_manual_project_and_insert_before_closing"
+        }
+      ]
+    }
+  }
+}

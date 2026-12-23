@@ -1,0 +1,19 @@
+{
+  "change": "operation-progress",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T13:37:23.921641+00:00",
+  "duration_seconds": 0.159,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "a3db532bd4ceb5129254e7cea6b73b91121663811ceaa05cd96cf9d6812cb08f",
+  "candidate_after": "a3db532bd4ceb5129254e7cea6b73b91121663811ceaa05cd96cf9d6812cb08f",
+  "local_log": ".sdlc/local/76867795-e824-4770-b7ed-30e7039da936.log",
+  "type": "generic"
+}

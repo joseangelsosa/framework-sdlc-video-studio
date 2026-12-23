@@ -15,7 +15,7 @@ class Description:
 
 
 OPERATIONS = {
-    "add_block": Operation("add_circle", "Añadir · {target}"),
+    "add_block": Operation("add_circle", "Añadir bloque · {target}"),
     "add_image": Operation("add_photo_alternate", "Añadir imagen al track · {target}"),
     "delete_block": Operation("delete", "Eliminar · {target}"),
     "move": Operation("open_with", "Mover · {target}"),
@@ -31,6 +31,7 @@ OPERATIONS = {
     "narration": Operation("mic", "Narración · {target}"),
     "scene_voice": Operation("record_voice_over", "Voz · {target}"),
     "project_voice": Operation("record_voice_over", "Voz del proyecto"),
+    "pronunciations": Operation("record_voice_over", "Pronunciación del proyecto"),
     "music": Operation("music_note", "Música · {target}"),
     "voice_volume": Operation("volume_up", "Volumen de voz · {target}"),
     "music_volume": Operation("volume_up", "Volumen de música · {target}"),
@@ -39,6 +40,7 @@ OPERATIONS = {
     "video_end": Operation("movie", "Fin del vídeo"),
     "video_auto": Operation("movie", "Intervalo del vídeo"),
     "video_colors": Operation("gradient", "Colores de fundido del vídeo"),
+    "subtitles": Operation("subtitles", "Subtítulos · estilo o visibilidad"),
 }
 
 CLIP_NAMES = {"image": "Imagen", "audio": "Voz", "music": "Música"}

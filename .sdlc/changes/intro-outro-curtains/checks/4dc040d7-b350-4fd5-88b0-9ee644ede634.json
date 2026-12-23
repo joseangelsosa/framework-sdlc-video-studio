@@ -1,0 +1,19 @@
+{
+  "change": "intro-outro-curtains",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T17:20:47.124176+00:00",
+  "duration_seconds": 0.146,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "c6006a00ea4a308e0c3b6ee6cd6aec4529f88290083712bee447ece6d9b44487",
+  "candidate_after": "c6006a00ea4a308e0c3b6ee6cd6aec4529f88290083712bee447ece6d9b44487",
+  "local_log": ".sdlc/local/4dc040d7-b350-4fd5-88b0-9ee644ede634.log",
+  "type": "generic"
+}

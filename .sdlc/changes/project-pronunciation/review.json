@@ -1,0 +1,6 @@
+{
+  "candidate": "2e71268aa04a7a15f2b190993d1f80d1b0481b6c6baaf7b92c23b81186a51689",
+  "findings": [],
+  "qa_coverage": "c0887308dad567951b66da4062fa79a7ac609b3f63bd27dc7df3d8f6604c866a",
+  "qa_notes": "Se verificaron coincidencias, persistencia, estado de audio, subtítulos y síntesis con pruebas. Se generó un WAV real con Kokoro y se comprobó en navegador el modal, la muestra y el guardado. Se revisó la ayuda frente a la referencia previa."
+}
