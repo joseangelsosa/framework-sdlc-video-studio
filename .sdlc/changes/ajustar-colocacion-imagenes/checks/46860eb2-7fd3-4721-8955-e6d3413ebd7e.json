@@ -1,0 +1,19 @@
+{
+  "change": "ajustar-colocacion-imagenes",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T13:21:20.424382+00:00",
+  "duration_seconds": 0.309,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "7e1683c0741a92a51e7f1ec9f4d579ca03ca632e5400ab4903d4b01597bb8938",
+  "candidate_after": "7e1683c0741a92a51e7f1ec9f4d579ca03ca632e5400ab4903d4b01597bb8938",
+  "local_log": ".sdlc/local/46860eb2-7fd3-4721-8955-e6d3413ebd7e.log",
+  "type": "generic"
+}

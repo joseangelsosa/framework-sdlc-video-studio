@@ -85,7 +85,7 @@ La acción Crear vídeo desde imágenes y guion abre un modal con instrucciones 
 
 ## Cortinillas desde el track de imágenes
 
-Se puede arrastrar una imagen externa al track de imágenes o usar su botón de carga en el cursor. Si se suelta antes del primer visual, rellena desde el inicio del vídeo. En un hueco posterior comienza en la suelta y termina donde empieza el siguiente visual. Si se suelta sobre un visual, se coloca al terminar el último. Sin visual a la derecha dura dos segundos.
+Se puede arrastrar una imagen externa al track de imágenes o usar su botón de carga en el cursor. Si se suelta antes del primer visual, rellena desde el inicio del vídeo. En un hueco posterior comienza al terminar el visual anterior y termina donde empieza el siguiente visual. Si se suelta sobre un visual, se coloca al terminar el último. Sin visual a la derecha comienza al terminar el último y dura dos segundos. En un track vacío se conserva la posición de suelta y dura dos segundos.
 
 Las cortinillas se guardan sin voz ni guion. Si superan el fin manual de salida, la marca se amplía para incluirlas.
 

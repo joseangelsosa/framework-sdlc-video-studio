@@ -1,0 +1,6 @@
+{
+  "candidate": "7e1683c0741a92a51e7f1ec9f4d579ca03ca632e5400ab4903d4b01597bb8938",
+  "findings": [],
+  "qa_coverage": "19da749199ac0dc988634f861044a9162adbcd4608aa0aa4da022051a28be18f",
+  "qa_notes": "Revisión de principal. Las pruebas cubren inicio, huecos, final, suelta sobre clip y track vacío. La suite completa y OpenSpec estricto pasaron."
+}

@@ -22,8 +22,10 @@ def curtain_position(project, frame):
         return start, clips[0].start
     if any(c.start <= frame < c.end for c in clips):
         frame = clips[-1].end
+    previous = next((c for c in reversed(clips) if c.end <= frame), None)
     following = next((c for c in clips if c.start > frame), None)
-    return frame, following.start if following else frame + CURTAIN_FRAMES
+    start = max(start, previous.end) if previous else frame
+    return start, following.start if following else start + CURTAIN_FRAMES
 
 
 def add_curtain(project, directory, frame, filename, data):

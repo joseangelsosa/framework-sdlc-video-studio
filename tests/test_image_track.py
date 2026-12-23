@@ -21,12 +21,21 @@ class ImageTrackTests(unittest.TestCase):
     def test_positions(self):
         p = self.project()
         self.assertEqual(curtain_position(p, 30), (0, 90))
-        self.assertEqual(curtain_position(p, 165), (165, 210))
+        self.assertEqual(curtain_position(p, 165), (150, 210))
         self.assertEqual(curtain_position(p, 110), (270, 270 + CURTAIN_FRAMES))
         self.assertEqual(curtain_position(p, 240), (270, 270 + CURTAIN_FRAMES))
-        self.assertEqual(curtain_position(p, 300), (300, 360))
+        self.assertEqual(curtain_position(p, 300), (270, 330))
         with self.assertRaises(ValueError):
             curtain_position(p, -1)
+
+    def test_gap_and_final_snap_to_previous_visual(self):
+        p = self.project()
+        for frame in (150, 151, 180, 209):
+            with self.subTest(frame=frame):
+                self.assertEqual(curtain_position(p, frame), (150, 210))
+        for frame in (270, 271, 400):
+            with self.subTest(frame=frame):
+                self.assertEqual(curtain_position(p, frame), (270, 270 + CURTAIN_FRAMES))
 
     def test_manual_start_and_empty_track(self):
         p = self.project()

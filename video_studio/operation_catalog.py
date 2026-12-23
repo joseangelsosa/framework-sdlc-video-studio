@@ -16,7 +16,7 @@ class Description:
 
 OPERATIONS = {
     "add_block": Operation("add_circle", "Añadir · {target}"),
-    "add_image": Operation("add_photo_alternate", "Añadir cortinilla · {target}"),
+    "add_image": Operation("add_photo_alternate", "Añadir imagen al track · {target}"),
     "delete_block": Operation("delete", "Eliminar · {target}"),
     "move": Operation("open_with", "Mover · {target}"),
     "trim": Operation("content_cut", "Recortar · {target}"),

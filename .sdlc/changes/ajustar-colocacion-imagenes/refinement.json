@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Unir las imágenes externas con el visual anterior al incorporarlas.",
+    "alcance": "Colocación automática de imágenes en el track visual.",
+    "actores": "Persona que edita el montaje.",
+    "reglas": "En un hueco con visual anterior se comienza al terminarlo. Se rellena hasta el siguiente visual o se usan dos segundos al final.",
+    "datos": "Posición de suelta y límites de clips en fotogramas.",
+    "excepciones": "Se conserva la colocación inicial y en track vacío. Sobre un clip se conserva la inserción tras el último.",
+    "escenarios": "Inicio, hueco intermedio, final, suelta sobre clip y track vacío.",
+    "fuentes": "Petición actual y especificación vigente image-track-import."
+  },
+  "preguntas": []
+}

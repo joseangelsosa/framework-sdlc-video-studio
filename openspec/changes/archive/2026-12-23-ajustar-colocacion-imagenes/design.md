@@ -1,0 +1,2 @@
+# Diseño
+En una suelta en un hueco se busca el visual anterior y el siguiente. Si existe anterior, el inicio es su fin. Sin anterior se conserva el comportamiento inicial desde el inicio del vídeo. El siguiente determina el fin y, si falta, se añaden 60 fotogramas. Una suelta sobre un visual conserva la colocación después del último visual. Un track vacío conserva la posición válida de suelta y dos segundos.

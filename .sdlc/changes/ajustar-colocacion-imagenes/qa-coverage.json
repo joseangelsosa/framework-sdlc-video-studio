@@ -1,0 +1,50 @@
+{
+  "refinement": "173441fc216fd95843894e81b060180ad772d8e01914fb049a6aaca8e2e51d91",
+  "scenarios": {
+    "image-track-import::Colocación automática::Antes del primer clip": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_positions"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Hueco intermedio": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_gap_and_final_snap_to_previous_visual"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Sobre un clip": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_positions"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Sin clip a la derecha": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_gap_and_final_snap_to_previous_visual"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Track vacío": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_manual_start_and_empty_track"
+        }
+      ]
+    }
+  }
+}

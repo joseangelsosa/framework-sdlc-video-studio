@@ -1,0 +1,13 @@
+{
+  "huella": "173441fc216fd95843894e81b060180ad772d8e01914fb049a6aaca8e2e51d91",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Se modifica la colocación al cargar imágenes externas en el track visual.",
+    "reglas": "En cada hueco el fin del visual anterior fija el inicio y el siguiente fija el fin. Al final se añaden dos segundos.",
+    "escenarios": "Se especifican huecos intermedios, finales, inicio, suelta sobre clip y track vacío.",
+    "excepciones": "Se conservan las reglas anteriores para sueltas sobre clips y ausencia de visual anterior.",
+    "coherencia": "El diseño y la especificación mantienen clips sin solapamiento y la edición existente."
+  }
+}

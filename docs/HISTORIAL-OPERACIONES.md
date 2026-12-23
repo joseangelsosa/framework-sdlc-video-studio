@@ -5,7 +5,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | Operación | Icono | Texto |
 |---|---|---|
 | add_block | add_circle | Añadir · {target} |
-| add_image | add_photo_alternate | Añadir cortinilla · {target} |
+| add_image | add_photo_alternate | Añadir imagen al track · {target} |
 | delete_block | delete | Eliminar · {target} |
 | move | open_with | Mover · {target} |
 | trim | content_cut | Recortar · {target} |
