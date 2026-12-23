@@ -22,3 +22,29 @@ La aplicación SHALL registrar texto o su hash, voz, idioma, velocidad, modelo, 
 #### Scenario: Audio inválido
 - **WHEN** la síntesis produce audio vacío o no válido
 - **THEN** se informa del error y se conserva la referencia anterior
+
+### Requirement: Voz predeterminada según guion
+La aplicación SHALL elegir una voz española o inglesa según el idioma detectado del guion y permitir al usuario cambiar idioma y voz para cada bloque.
+
+#### Scenario: Guion inglés
+- **WHEN** un bloque contiene un guion en inglés sin elección manual
+- **THEN** se propone una voz inglesa
+
+#### Scenario: Elección manual
+- **WHEN** el usuario cambia la voz de un bloque y reabre el proyecto
+- **THEN** se conserva su elección
+
+### Requirement: Estado y generación por bloque
+La aplicación SHALL mostrar el estado de cada narración, generar automáticamente las pendientes al abrir el proyecto con la voz elegida y permitir editar y regenerar desde el modal del bloque.
+
+#### Scenario: Bloque pendiente
+- **WHEN** se abre un proyecto con bloques sin audio
+- **THEN** se generan las narraciones pendientes y se muestra su estado
+
+#### Scenario: Generación de pendientes
+- **WHEN** se solicita generar narraciones pendientes
+- **THEN** se generan las que faltan o están desactualizadas sin sustituir las listas
+
+#### Scenario: Guion modificado
+- **WHEN** cambia el guion después de generar audio
+- **THEN** se indica que la narración está desactualizada y se puede regenerar con la misma voz

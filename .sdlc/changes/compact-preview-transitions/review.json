@@ -1,0 +1,20 @@
+{
+  "candidate": "ee3c70a6137dd500181851cafb157617dc5898338abc389d4103dd37d45986bf",
+  "findings": [
+    {
+      "description": "La cabecera y las pistas se dibujaban dos veces.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La disposición del visor alteraba el tamaño de las pistas.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La reapertura omitía la voz predeterminada del proyecto.",
+      "blocking": true,
+      "resolved": true
+    }
+  ]
+}

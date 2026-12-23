@@ -22,6 +22,7 @@ class NarrationTests(unittest.TestCase):
         def synthesize(args, **kwargs):
             request = json.loads(kwargs["input"])
             self.assertEqual(request["voice"], "ef_dora")
+            self.assertEqual("".join(request["segments"]), "Texto editado")
             self.assertEqual(kwargs["env"]["HF_HUB_OFFLINE"], "1")
             with wave.open(request["output"], "wb") as audio:
                 audio.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
@@ -29,6 +30,7 @@ class NarrationTests(unittest.TestCase):
             return subprocess.CompletedProcess(args, 0, '{"model":"test"}', "")
         with tempfile.TemporaryDirectory() as directory:
             scene = Scene(script="Hola")
+            scene.script = "Texto editado"
             with patch("video_studio.narration.subprocess.run", side_effect=synthesize):
                 metadata = generate(scene, directory, sys.executable, "es", "ef_dora", 0.9)
             self.assertTrue((Path(directory) / scene.audio).is_file())
@@ -48,3 +50,15 @@ class NarrationTests(unittest.TestCase):
     def test_invalid_voice(self):
         with self.assertRaises(ValueError):
             generate(Scene(script="Hola"), ".", sys.executable, "es", "af_heart", 1)
+
+    def test_invalid_wav_preserves_previous_audio(self):
+        def synthesize(args, **kwargs):
+            request = json.loads(kwargs["input"])
+            Path(request["output"]).write_bytes(b"invalid")
+            return subprocess.CompletedProcess(args, 0, '{"model":"test"}', "")
+        scene = Scene(script="Hola", audio="previous.wav", narration={"old": True})
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("video_studio.narration.subprocess.run", side_effect=synthesize):
+                with self.assertRaisesRegex(ValueError, "WAV inválido"):
+                    generate(scene, directory, sys.executable, "es", "ef_dora", 0.9)
+        self.assertEqual((scene.audio, scene.narration), ("previous.wav", {"old": True}))

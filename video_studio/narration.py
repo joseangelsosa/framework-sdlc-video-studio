@@ -19,6 +19,44 @@ DEFAULT_SPEED = {"es": 0.9, "en-US": 1.0, "en-GB": 1.0}
 DEFAULT_PYTHON = str(Path.home() / "Projects/tts-evaluation/.venv/bin/python")
 
 
+def detect_language(text):
+    """Detecta español e inglés con palabras frecuentes; usa español si hay empate."""
+    words = re.findall(r"[^\W\d_]+", text.lower(), re.UNICODE)
+    spanish = set("el la los las un una unos unas de del que y en es por para con se al su sus como más pero este esta estos estas sobre una son está están".split())
+    english = set("the a an of and in is for with to on this that these those are as but from by it its be was were".split())
+    es = sum(word in spanish for word in words) + sum(bool(re.search(r"[ñáéíóúü¿¡]", word)) for word in words)
+    en = sum(word in english for word in words)
+    return "en-US" if en > es else "es"
+
+
+def voice_config(scene, defaults=None):
+    """Resuelve las preferencias guardadas o la voz automática del guion."""
+    settings = scene.voice_settings
+    if not settings or settings.get("inherit"):
+        settings = defaults or {}
+    language = settings.get("language") or detect_language(scene.script)
+    if language not in VOICES:
+        language = detect_language(scene.script)
+    voice = settings.get("voice")
+    if voice not in VOICES[language]:
+        voice = VOICES[language][0]
+    speed = settings.get("speed", DEFAULT_SPEED[language])
+    return language, voice, speed
+
+
+def narration_status(scene, defaults=None):
+    if not scene.audio:
+        return "Pendiente"
+    expected = scene.narration.get("text_sha256")
+    if expected and expected != hashlib.sha256(scene.script.encode()).hexdigest():
+        return "Desactualizada"
+    if (scene.voice_settings or defaults) and scene.narration.get("voice"):
+        language, voice, speed = voice_config(scene, defaults)
+        if (scene.narration.get("language"), scene.narration.get("voice"), scene.narration.get("speed")) != (language, voice, speed):
+            return "Desactualizada"
+    return "Lista"
+
+
 def segments(text, limit=350):
     """Conserva el texto y sus espacios al dividir por frases o palabras."""
     parts = []
@@ -70,10 +108,13 @@ def generate(scene, directory, interpreter, language, voice, speed):
         if result.returncode:
             raise RuntimeError(result.stderr[-3000:] or "Kokoro terminó con un error")
         metadata = json.loads(result.stdout)
-        with wave.open(str(output), "rb") as audio:
-            if audio.getnframes() <= 0 or audio.getframerate() != 24000 or audio.getnchannels() != 1:
-                raise ValueError("Kokoro produjo un WAV inválido")
-            duration = audio.getnframes() / audio.getframerate()
+        try:
+            with wave.open(str(output), "rb") as audio:
+                if audio.getnframes() <= 0 or audio.getframerate() != 24000 or audio.getnchannels() != 1:
+                    raise ValueError("Kokoro produjo un WAV inválido")
+                duration = audio.getnframes() / audio.getframerate()
+        except (wave.Error, EOFError) as exc:
+            raise ValueError("Kokoro produjo un WAV inválido") from exc
         metadata.update({"text_sha256": hashlib.sha256(scene.script.encode()).hexdigest(),
                          "segments": chunks, "language": language, "voice": voice,
                          "speed": speed, "duration_seconds": duration,

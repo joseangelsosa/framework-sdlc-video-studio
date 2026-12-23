@@ -1,0 +1,147 @@
+{
+  "change": "timeline-visual-editor",
+  "check": "unit",
+  "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests"
+  ],
+  "date": "2026-12-22T14:44:11.758880+00:00",
+  "duration_seconds": 0.857,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "df18239f5eb54a72cfb88f97d451eb9d27c7a9458cee4c764b33538c1c0f4943",
+  "candidate_after": "df18239f5eb54a72cfb88f97d451eb9d27c7a9458cee4c764b33538c1c0f4943",
+  "local_log": ".sdlc/local/694f85d3-d043-4e3b-bb98-c80c44a2dd3f.log",
+  "type": "unittest",
+  "test_results": {
+    "report": {
+      "version": 1,
+      "runner": "unittest",
+      "complete": true,
+      "tests_run": 21,
+      "tests": [
+        {
+          "id": "test_narration.NarrationTests.test_failure_preserves_previous_audio",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_narration.NarrationTests.test_generation_associates_valid_audio",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_narration.NarrationTests.test_invalid_voice",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_narration.NarrationTests.test_invalid_wav_preserves_previous_audio",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_narration.NarrationTests.test_segments_preserve_text",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_project.ProjectTests.test_asset_import_and_contract",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_project.ProjectTests.test_changed_script_rejects_generated_narration",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_project.ProjectTests.test_missing_and_invalid_assets",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_project.ProjectTests.test_reject_unknown_version",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_project.ProjectTests.test_roundtrip_and_order",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_render.RenderTests.test_duration_rejects_non_audio_and_invalid_values",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_render.RenderTests.test_incomplete_project_blocks_export",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_render.RenderTests.test_render_joins_segments_in_order",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_render.RenderTests.test_render_order_and_failure_cleanup",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_render_integration.RenderIntegrationTests.test_two_scenes",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_sources.SourceTests.test_python_sources_parse",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_startup.StartupTests.test_entrypoint_imports_without_package_context",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_timeline.TimelineTests.test_contract",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_timeline.TimelineTests.test_edit_and_persist",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_timeline.TimelineTests.test_migration_and_automatic_resize",
+          "started": true,
+          "state": "passed"
+        },
+        {
+          "id": "test_timeline.TimelineTests.test_preview_with_gaps",
+          "started": true,
+          "state": "passed"
+        }
+      ],
+      "issues": []
+    },
+    "counts": {
+      "discovered": 21,
+      "executed": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "not_run": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "optional_tests": {}
+  }
+}

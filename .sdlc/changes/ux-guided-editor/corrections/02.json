@@ -1,0 +1,7 @@
+{
+  "change": "ux-guided-editor",
+  "number": 2,
+  "reason": "La revisión detectó que volver a la voz automática podía dejar una narración de otra voz marcada como lista.",
+  "candidate": "884fbb6c82ca897a5cd688d41c633b9e97b9a41f665ffcbbe60a5064e66c92d6",
+  "date": "2026-12-22T23:39:51.187384+00:00"
+}

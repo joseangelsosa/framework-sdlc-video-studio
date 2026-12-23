@@ -1,0 +1,15 @@
+{
+  "candidate": "19caafb1153a7f81fe00018621af4f0a39a00abced2843719ba7c802e9d79967",
+  "findings": [
+    {
+      "description": "La cabecera dejaba un espacio visible al desplazar las pistas.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La especificación creada por el archivo anterior conservaba un propósito provisional.",
+      "blocking": true,
+      "resolved": true
+    }
+  ]
+}

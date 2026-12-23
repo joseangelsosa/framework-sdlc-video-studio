@@ -1,0 +1,7 @@
+{
+  "change": "timeline-visual-editor",
+  "number": 2,
+  "reason": "Normalizar errores de WAV inválido para que un fallo de síntesis no interrumpa el lote de narraciones",
+  "candidate": "a786a13063f2cb8bb21dc3ff5749da1e79be3df7b1644e93fb71fbb1bdc17b45",
+  "date": "2026-12-22T14:43:51.835175+00:00"
+}

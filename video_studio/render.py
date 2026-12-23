@@ -8,9 +8,30 @@ import tempfile
 import wave
 
 from .project import asset_path, validate
+from .timeline import FPS as TIMELINE_FPS, frames, validate_clips
 
 FPS = 30
 WIDTH, HEIGHT = 1920, 1080
+RESOLUTIONS = {"720p": (1280, 720), "1024": (1024, 576), "480p": (854, 480), "360p": (640, 360)}
+FADE_SECONDS = 0.5
+
+
+def image_filters(width, height):
+    return (f"scale={width}:{height}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
+            f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p")
+
+
+def image_inputs(image, previous, fade_frames, width, height):
+    """Construye la entrada y el filtro de disolución sin alterar la duración."""
+    inputs = ["-loop", "1", "-framerate", str(FPS), "-i", str(image)]
+    filters = image_filters(width, height)
+    if previous is None or fade_frames <= 0:
+        return inputs + ["-vf", filters]
+    duration = fade_frames / FPS
+    inputs += ["-loop", "1", "-framerate", str(FPS), "-i", str(previous)]
+    graph = (f"[0:v]{filters}[current];[1:v]{filters}[previous];"
+             f"[previous][current]blend=all_expr='A*(1-min(1,T/{duration:.9f}))+B*min(1,T/{duration:.9f})'")
+    return inputs + ["-filter_complex_threads", "1", "-filter_complex", graph]
 
 
 def run(arguments, cwd=None):
@@ -61,6 +82,8 @@ def validate_media(project, directory, ffprobe="ffprobe"):
 
 
 def render(project, directory, destination, ffmpeg="ffmpeg", ffprobe="ffprobe"):
+    if project.clips is not None:
+        return render_timeline(project, directory, destination, ffmpeg, ffprobe)
     errors = validate_media(project, directory, ffprobe)
     if errors:
         raise ValueError("\n".join(errors))
@@ -76,12 +99,12 @@ def render(project, directory, destination, ffmpeg="ffmpeg", ffprobe="ffprobe"):
             frames = max(1, math.ceil(audio_duration(audio, ffprobe) * FPS))
             duration = frames / FPS
             video_name, audio_name = f"scene-{index}.mp4", f"scene-{index}.wav"
-            filters = (f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease:"
-                       f"force_divisible_by=2,pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2,"
-                       "setsar=1,format=yuv420p")
-            run([ffmpeg, "-v", "error", "-y", "-loop", "1", "-i", str(image),
-                 "-vf", filters, "-r", str(FPS), "-frames:v", str(frames),
+            previous = asset_path(directory, project.scenes[index - 1].image) if index else None
+            fade = min(round(FADE_SECONDS * FPS), frames // 2, previous_frames // 2) if index else 0
+            run([ffmpeg, "-v", "error", "-y", *image_inputs(image, previous, fade, WIDTH, HEIGHT),
+                 "-r", str(FPS), "-frames:v", str(frames),
                  "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", video_name], work)
+            previous_frames = frames
             run([ffmpeg, "-v", "error", "-y", "-i", str(audio),
                  "-af", f"apad,atrim=duration={duration:.9f},asetpts=PTS-STARTPTS",
                  "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", audio_name], work)
@@ -98,5 +121,83 @@ def render(project, directory, destination, ffmpeg="ffmpeg", ffprobe="ffprobe"):
              "-i", "videos.txt", "-i", "audio.wav", "-map", "0:v:0", "-map", "1:a:0",
              "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
              "-movflags", "+faststart", "result.mp4"], work)
+        (work / "result.mp4").replace(target)
+    return target
+
+
+def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="ffprobe",
+                    resolution="720p", preview=False):
+    """Montaje de pistas independientes desde una instantánea del proyecto."""
+    validate_clips(project)
+    errors = validate_media(project, directory, ffprobe)
+    if errors:
+        raise ValueError("\n".join(errors))
+    if resolution not in RESOLUTIONS:
+        raise ValueError("Resolución incompatible")
+    if not project.clips:
+        raise ValueError("La línea de tiempo está vacía")
+    width, height = (480, 270) if preview else RESOLUTIONS[resolution]
+    scenes = {scene.id: scene for scene in project.scenes}
+    total = max(clip.end for clip in project.clips)
+    target = Path(destination).resolve()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".render-", dir=target.parent) as temp:
+        work = Path(temp)
+        videos = []
+        cursor = 0
+        def segment(scene, length, previous=None, fade=0):
+            name = f"part-{len(videos)}.mp4"
+            args = [ffmpeg, "-v", "error", "-y"]
+            if scene is None:
+                args += ["-f", "lavfi", "-i", f"color=c=black:s={width}x{height}:r={FPS}"]
+                args += ["-vf", image_filters(width, height)]
+            else:
+                args += image_inputs(asset_path(directory, scene.image),
+                                     asset_path(directory, previous.image) if previous else None, fade, width, height)
+            args += ["-r", str(FPS), "-frames:v", str(length), "-an", "-c:v", "libx264",
+                     "-preset", "ultrafast" if preview else "medium", "-crf", "32" if preview else "20",
+                     "-pix_fmt", "yuv420p", name]
+            run(args, work)
+            videos.append(name)
+        previous_clip = None
+        for clip in sorted((c for c in project.clips if c.kind == "image"), key=lambda c: c.start):
+            if clip.start > cursor:
+                segment(None, clip.start - cursor)
+            adjacent = previous_clip is not None and previous_clip.end == clip.start
+            fade = min(round(FADE_SECONDS * FPS), (clip.end - clip.start) // 2,
+                       (previous_clip.end - previous_clip.start) // 2) if adjacent else 0
+            segment(scenes[clip.scene_id], clip.end - clip.start,
+                    scenes[previous_clip.scene_id] if adjacent else None, fade)
+            cursor = clip.end
+            previous_clip = clip
+        if cursor < total:
+            segment(None, total - cursor)
+        (work / "videos.txt").write_text("".join(f"file '{name}'\n" for name in videos), encoding="utf-8")
+        cursor = 0
+        with wave.open(str(work / "audio.wav"), "wb") as output:
+            output.setparams((2, 2, 48000, 0, "NONE", "not compressed"))
+            def silence(frame_count):
+                samples = frame_count * (48000 // FPS)
+                while samples:
+                    count = min(samples, 65536)
+                    output.writeframesraw(b"\0" * (count * 4))
+                    samples -= count
+            for clip in sorted((c for c in project.clips if c.kind == "audio"), key=lambda c: c.start):
+                silence(clip.start - cursor)
+                audio = asset_path(directory, scenes[clip.scene_id].audio)
+                duration = (clip.end - clip.start) / FPS
+                if clip.offset / FPS >= audio_duration(audio, ffprobe):
+                    raise ValueError("El recorte de audio comienza fuera del archivo")
+                run([ffmpeg, "-v", "error", "-y", "-ss", f"{clip.offset / FPS:.9f}", "-i", str(audio),
+                     "-af", f"apad,atrim=duration={duration:.9f},asetpts=PTS-STARTPTS", "-ar", "48000",
+                     "-ac", "2", "-c:a", "pcm_s16le", "part.wav"], work)
+                with wave.open(str(work / "part.wav"), "rb") as source:
+                    while data := source.readframes(65536):
+                        output.writeframesraw(data)
+                cursor = clip.end
+            silence(total - cursor)
+        run([ffmpeg, "-v", "error", "-y", "-f", "concat", "-safe", "1", "-i", "videos.txt",
+             "-i", "audio.wav", "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac",
+             "-b:a", "96k" if preview else "192k", "-shortest", "-movflags", "+faststart", "result.mp4"], work)
         (work / "result.mp4").replace(target)
     return target

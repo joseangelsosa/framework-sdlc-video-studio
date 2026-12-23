@@ -32,3 +32,13 @@ Python, NiceGUI y FFmpeg fueron aprobados para el MVP. Kokoro se integra como he
 ## Fuera del primer MVP
 
 Generación interna con LLM, edición avanzada de audio, transiciones complejas, publicación remota y colaboración multiusuario. La síntesis se limita a la integración local opcional con Kokoro.
+
+## Ampliación aprobada del editor
+
+La línea de tiempo permite mover y recortar imágenes y narraciones en pistas independientes y consultar el guion de cada bloque. Los elementos de una misma pista no se solapan. Los huecos se montan como negro o silencio.
+
+La aplicación muestra un prompt y un contrato JSON para generar imágenes y guiones con una IA externa. Permite importar los bloques y generar un WAV con Kokoro por bloque. Los tiempos se ajustan inicialmente a la duración de la narración.
+
+La pantalla inicial acepta un ZIP con el contrato JSON y sus imágenes. Crea un proyecto local nuevo y comunica los archivos ausentes o incompatibles antes de guardarlo.
+
+Reload genera una vista previa de 480 × 270. La exportación final usa 1280 × 720 por defecto y permite 1024 × 576, 854 × 480 y 640 × 360. Ambos resultados usan MP4 con H.264 y AAC.

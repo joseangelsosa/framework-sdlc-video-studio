@@ -1,0 +1,19 @@
+{
+  "change": "timeline-visual-editor",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-22T14:40:09.481146+00:00",
+  "duration_seconds": 0.321,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "12f9bfb6c104bf219b3b066d97638b93b5f77d5e5d457331b1eb1f4642224fa0",
+  "candidate_after": "12f9bfb6c104bf219b3b066d97638b93b5f77d5e5d457331b1eb1f4642224fa0",
+  "local_log": ".sdlc/local/408d3cb6-1dc4-4c08-8746-def9b5d2854c.log",
+  "type": "generic"
+}

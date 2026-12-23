@@ -1,0 +1,7 @@
+{
+  "change": "ux-guided-editor",
+  "number": 1,
+  "reason": "La comprobación de interfaz detectó un aviso tras generar audio que usaba un elemento eliminado al refrescar la lista.",
+  "candidate": "714ddee9b153f4251761a76f82b7202b94318fd365521299b547fc332dd1cfd6",
+  "date": "2026-12-22T23:38:28.512228+00:00"
+}

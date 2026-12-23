@@ -1,0 +1,15 @@
+{
+  "candidate": "1bf3a793d790a347895713abe114b3d453f6e39ec0d6459a7ed3755beada28b4",
+  "findings": [
+    {
+      "description": "El aviso de generación podía usar un elemento eliminado al actualizar la lista.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Al volver a la voz automática faltaba marcar audio de otra voz como desactualizado.",
+      "blocking": true,
+      "resolved": true
+    }
+  ]
+}

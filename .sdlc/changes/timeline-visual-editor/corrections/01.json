@@ -1,0 +1,7 @@
+{
+  "change": "timeline-visual-editor",
+  "number": 1,
+  "reason": "Actualizar el aviso de narración desactualizada durante la edición del guion y recuperar la validación explícita de entradas",
+  "candidate": "b1af46b8c01807e44decbb75cf7f8f59016e521859e8ac2fb87e4655e0656c69",
+  "date": "2026-12-22T14:42:26.771000+00:00"
+}

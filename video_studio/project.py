@@ -6,6 +6,8 @@ from pathlib import Path
 import tempfile
 from uuid import uuid4
 
+from video_studio.timeline import Clip
+
 
 def identifier():
     return uuid4().hex
@@ -18,13 +20,18 @@ class Scene:
     image: str = ""
     audio: str = ""
     narration: dict = field(default_factory=dict)
+    pending_image: str = ""
+    image_prompt: str = ""
+    voice_settings: dict = field(default_factory=dict)
 
 
 @dataclass
 class Project:
     title: str
     scenes: list[Scene] = field(default_factory=list)
-    version: int = 1
+    version: int = 2
+    clips: list[Clip] | None = None
+    narration_defaults: dict = field(default_factory=dict)
 
     def add_scene(self):
         scene = Scene()
@@ -40,6 +47,15 @@ class Project:
     def save(self, directory):
         root = Path(directory)
         root.mkdir(parents=True, exist_ok=True)
+        existing = root / "project.json"
+        if self.version == 2 and existing.exists():
+            previous = json.loads(existing.read_text(encoding="utf-8"))
+            if previous.get("version") == 1:
+                try:
+                    with (root / "project.v1.backup.json").open("xb") as backup:
+                        backup.write(existing.read_bytes())
+                except FileExistsError:
+                    pass
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=root, delete=False) as f:
             temporary = Path(f.name)
             json.dump(asdict(self), f, ensure_ascii=False, indent=2)
@@ -51,13 +67,20 @@ class Project:
     @classmethod
     def load(cls, directory):
         data = json.loads((Path(directory) / "project.json").read_text(encoding="utf-8"))
-        if data.get("version") != 1:
+        version = data.get("version")
+        if version not in (1, 2):
             raise ValueError("Versión de proyecto incompatible")
         scenes = [Scene(**item) for item in data["scenes"]]
         ids = [scene.id for scene in scenes]
         if len(set(ids)) != len(ids) or any(not value or not value.isalnum() for value in ids):
             raise ValueError("Identificadores de escena inválidos")
-        return cls(title=data["title"], scenes=scenes)
+        clips = None if data.get("clips") is None else [Clip(**item) for item in data["clips"]]
+        project = cls(title=data["title"], scenes=scenes, version=version, clips=clips,
+                      narration_defaults=data.get("narration_defaults", {}))
+        if clips is not None:
+            from video_studio.timeline import validate_clips
+            validate_clips(project)
+        return project
 
 
 def asset_path(directory, reference):
@@ -80,6 +103,8 @@ def store_asset(directory, scene, kind, filename, content):
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(content)
     setattr(scene, kind, relative.as_posix())
+    if kind == "image":
+        scene.pending_image = ""
     if kind == "audio":
         scene.narration = {}
     return destination

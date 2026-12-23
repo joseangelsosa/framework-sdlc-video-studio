@@ -1,0 +1,7 @@
+{
+  "change": "compact-preview-transitions",
+  "number": 2,
+  "reason": "La regla de tamaño de los hijos del editor alteraba la disposición del visor y las pistas.",
+  "candidate": "9afa7d631203d4d5ec97578a72fd3a57d4a942d072550d276ad7b59b7a806011",
+  "date": "2026-12-22T23:59:36.735579+00:00"
+}

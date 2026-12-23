@@ -1,215 +1,555 @@
-"""Interfaz local de Video Studio."""
+"""Editor local de Video Studio."""
 from copy import deepcopy
+from dataclasses import asdict
+import hashlib
 import json
+import os
 from pathlib import Path
+from uuid import uuid4
 
 from nicegui import run as background, ui
 
-from video_studio import narration
-from video_studio.project import Project, exchange, store_asset
-from video_studio.render import render, validate_media
+from video_studio import content, narration
+from video_studio.package_import import MAX_ZIP, create_from_package
+from video_studio.project import Project, asset_path, store_asset
+from video_studio.render import RESOLUTIONS, audio_duration, render_timeline, validate_media
+from video_studio.timeline import FPS, append_scene, edit_clip, frames, initialize, resize_automatic
+from video_studio.timeline_view import STYLE_AND_SCRIPT, timeline_html
+
+
+def fingerprint(project):
+    return hashlib.sha256(json.dumps(asdict(project), sort_keys=True).encode()).hexdigest()
 
 
 def main():
-    state = {"project": None, "directory": None, "busy": False}
-    ui.label("Video Studio").classes("text-3xl font-bold")
-    ui.label("Montaje local por escenas").classes("text-gray-500")
-    directory_input = ui.input("Carpeta del proyecto", value=str(Path.cwd() / "workspace" / "mi-video")).classes("w-full")
-    title_input = ui.input("Título del nuevo proyecto", value="Mi vídeo").classes("w-full")
-    with ui.expansion("Configuración local").classes("w-full"):
-        ffmpeg_input = ui.input("Ejecutable FFmpeg", value="ffmpeg").classes("w-full")
-        ffprobe_input = ui.input("Ejecutable FFprobe", value="ffprobe").classes("w-full")
-        python_input = ui.input("Python del entorno Kokoro", value=narration.DEFAULT_PYTHON).classes("w-full")
+    client = ui.context.client
 
-    def notify_error(exc):
-        ui.notify(str(exc), type="negative", timeout=8000)
+    def notify(message, **kwargs):
+        with client:
+            ui.notify(message, **kwargs)
+
+    state = {"project": None, "root": None, "selected": None, "busy": False, "preview_hash": None,
+             "preview": None, "scale": 70, "generating": None}
+    ui.add_body_html(STYLE_AND_SCRIPT)
+    with ui.row().classes("w-full items-center justify-between"):
+        ui.button("Abrir ZIP", icon="folder_zip", on_click=lambda: zip_dialog.open())
+        ui.label("Video Studio").classes("text-2xl font-bold")
+        ui.button("Exportar", icon="file_download", on_click=lambda: export_dialog())
+    async def upload_package(event):
+        if state["busy"]:
+            notify("Espera a que termine la operación", type="warning")
+            return
+        state["busy"] = True
+        try:
+            data = await event.file.read()
+            project, root = await background.io_bound(create_from_package, data, Path.cwd() / "workspace")
+            activate(project, root)
+            notify("Proyecto creado. Revisa las narraciones de cada bloque.",
+                      type="positive", timeout=10000)
+        except (OSError, ValueError, TypeError) as exc:
+            notify(str(exc), type="negative", timeout=10000)
+        finally:
+            state["busy"] = False
+
+    with ui.dialog() as zip_dialog, ui.card().classes("w-full max-w-xl"):
+        ui.label("Abrir proyecto desde ZIP").classes("text-xl font-bold")
+        ui.label("Selecciona el paquete con el JSON y las imágenes.")
+        ui.upload(label="Seleccionar paquete ZIP", on_upload=upload_package, auto_upload=True,
+                  max_file_size=MAX_ZIP,
+                  on_rejected=lambda: notify("El ZIP supera el límite de 100 MiB", type="negative")).props("accept=.zip")
+        with ui.row():
+            ui.button("Ver prompt para mi IA", on_click=lambda: show_prompt()).props("flat")
+            ui.button("Cerrar", on_click=zip_dialog.close).props("flat")
+    with ui.dialog() as project_dialog, ui.card().classes("w-full max-w-xl") as project_panel:
+        ui.label("Proyecto y ajustes").classes("text-xl font-bold")
+        directory = ui.input("Carpeta del proyecto", value=str(Path.cwd() / "workspace" / "mi-video")).classes("w-full")
+        title = ui.input("Título del nuevo proyecto", value="Mi vídeo").classes("w-full")
+        with ui.expansion("Configuración local").classes("w-full"):
+            ffmpeg = ui.input("FFmpeg", value="ffmpeg").classes("w-full")
+            ffprobe = ui.input("FFprobe", value="ffprobe").classes("w-full")
+            python = ui.input("Python de Kokoro", value=narration.DEFAULT_PYTHON).classes("w-full")
+
+    def error(exc):
+        notify(str(exc), type="negative", timeout=10000)
 
     def save():
-        state["project"].save(state["directory"])
+        state["project"].save(state["root"])
+        if state["preview"]:
+            state.update(preview=None, preview_hash=None)
+            player.refresh()
+        update_status()
 
-    def open_project(create=False):
-        if state["busy"]:
-            ui.notify("Espera a que termine la operación", type="warning")
+    def update_status():
+        project = state["project"]
+        if project is None:
             return
+        fresh = state["preview_hash"] == fingerprint(project)
+        status.text = "Vista previa actualizada" if fresh else "Vista previa pendiente de actualizar"
+        status.update()
+
+    def activate(project, root):
+        state.update(project=project, root=root, selected=project.scenes[0].id if project.scenes else None,
+                     preview_hash=None, preview=None)
+        ui.run_javascript("window.videoStudioTimelineReset?.()")
+        editor.refresh()
+        zip_dialog.close()
+        project_dialog.close()
+        update_status()
+        schedule_narration(project)
+
+    def schedule_narration(project):
+        async def generate_pending():
+            if state["project"] is project and not state["busy"]:
+                pending = [scene for scene in project.scenes if not scene.audio and scene.script.strip()]
+                if pending:
+                    await generate_scenes(pending)
+        with client:
+            ui.timer(0.1, generate_pending, once=True)
+
+    async def open_project(create=False):
+        if state["busy"]:
+            notify("Espera a que termine la operación", type="warning")
+            return
+        state["busy"] = True
         try:
-            if not directory_input.value or not directory_input.value.strip():
-                raise ValueError("Indica una carpeta de proyecto")
-            root = Path(directory_input.value).expanduser().resolve()
+            if not directory.value or not directory.value.strip():
+                raise ValueError("Indica una carpeta")
+            root = Path(directory.value).expanduser().resolve()
             if create:
-                if not title_input.value.strip():
-                    raise ValueError("Escribe un título")
-                if (root / "project.json").exists():
-                    raise ValueError("Ya existe un proyecto en esa carpeta")
-                project = Project(title_input.value.strip())
-                project.add_scene()
+                if not title.value.strip() or (root / "project.json").exists():
+                    raise ValueError("Indica un título y una carpeta sin proyecto")
+                project = Project(title.value.strip(), clips=[])
+                append_scene(project, project.add_scene())
                 project.save(root)
             else:
-                project = Project.load(root)
-            state.update(project=project, directory=root)
-            editor.refresh()
+                project = await background.io_bound(Project.load, root)
+                await background.io_bound(initialize, project, root, ffprobe.value)
+            activate(project, root)
         except (OSError, ValueError, KeyError, TypeError) as exc:
-            notify_error(exc)
+            error(exc)
+        finally:
+            state["busy"] = False
 
-    with ui.row():
-        ui.button("Crear proyecto", on_click=lambda: open_project(True))
-        ui.button("Abrir proyecto", on_click=lambda: open_project(False))
+    with project_panel:
+        with ui.row():
+            ui.button("Crear proyecto", on_click=lambda: open_project(True))
+            ui.button("Abrir proyecto", on_click=lambda: open_project(False))
+            ui.button("Nuevo desde ZIP", on_click=lambda: (project_dialog.close(), zip_dialog.open()))
+            ui.button("Cerrar", on_click=project_dialog.close).props("flat")
 
-    def change_title(event):
-        state["project"].title = event.value
-        save()
-
-    def move(scene, offset):
-        state["project"].move(scene.id, offset)
-        save()
-        editor.refresh()
-
-    def remove(scene):
-        with ui.dialog() as dialog, ui.card():
-            ui.label("¿Eliminar esta escena del proyecto?")
+    def show_prompt():
+        with ui.dialog() as dialog, ui.card().classes("w-full max-w-3xl"):
+            ui.label("Prompt y contrato para IA").classes("text-xl font-bold")
+            field = ui.textarea(value=content.prompt()).classes("w-full").props("autogrow")
             with ui.row():
-                ui.button("Cancelar", on_click=dialog.close)
-                def confirm():
-                    state["project"].scenes.remove(scene)
-                    save()
-                    dialog.close()
-                    editor.refresh()
-                ui.button("Eliminar escena", on_click=confirm, color="negative")
+                ui.button("Copiar prompt", on_click=lambda: ui.clipboard.write(field.value))
+                ui.button("Descargar ejemplo JSON", on_click=lambda: ui.download(
+                    json.dumps(content.example(), ensure_ascii=False, indent=2).encode(), "ejemplo.json", "application/json"))
+                ui.button("Cerrar", on_click=dialog.close)
         dialog.open()
 
-    def add_scene():
-        state["project"].add_scene()
+    def import_dialog():
+        if state["busy"]:
+            return
+        uploaded = {}
+        with ui.dialog() as dialog, ui.card().classes("w-full max-w-xl"):
+            ui.label("Importar contenido").classes("text-xl font-bold")
+            ui.label("El proyecto se creará en la carpeta indicada arriba. Las imágenes se leen de la carpeta de origen.")
+            source = ui.input("Carpeta de origen de las imágenes").classes("w-full")
+            async def receive_json(event):
+                try:
+                    uploaded["data"] = json.loads((await event.file.read()).decode("utf-8"))
+                    notify("Contrato leído")
+                except (ValueError, UnicodeError) as exc:
+                    uploaded.clear()
+                    error(exc)
+            ui.upload(label="Contrato JSON", on_upload=receive_json, auto_upload=True).props("accept=.json")
+            def do_import():
+                try:
+                    if state["busy"] or "data" not in uploaded or not source.value.strip() or not directory.value.strip():
+                        raise ValueError("Indica la carpeta de origen y carga el contrato")
+                    root = Path(directory.value).expanduser().resolve()
+                    if (root / "project.json").exists():
+                        raise ValueError("Usa una carpeta sin proyecto para importar")
+                    project = content.import_content(uploaded["data"], Path(source.value).expanduser(), root)
+                    project.save(root)
+                    activate(project, root)
+                    dialog.close()
+                except (OSError, ValueError, TypeError) as exc:
+                    error(exc)
+            with ui.row():
+                ui.button("Importar proyecto", on_click=do_import)
+                ui.button("Cancelar", on_click=dialog.close)
+        dialog.open()
+
+    with project_panel:
+        with ui.row():
+            ui.button("Ver prompt y contrato", on_click=show_prompt)
+            ui.button("Importar JSON y carpeta", on_click=import_dialog)
+
+    status = ui.label("Sin proyecto").classes("text-amber-600")
+    status.set_visibility(False)
+
+    def selected_scene():
+        project = state["project"]
+        return next((s for s in project.scenes if s.id == state["selected"]), None) if project else None
+
+    def select_event(event):
+        if not state["project"]:
+            return
+        clip = next((c for c in state["project"].clips or [] if c.id == event.args.get("id")), None)
+        if not clip:
+            return
+        state["selected"] = clip.scene_id
+        details.refresh()
+        player.refresh()
+        tracks.refresh()
+        if event.args.get("activate"):
+            details_dialog.open()
+
+    def edit_event(event):
+        if not state["project"]:
+            return
+        try:
+            edit_clip(state["project"], event.args["id"], event.args["start"], event.args["end"], event.args["offset"])
+            save()
+        except (ValueError, KeyError, TypeError) as exc:
+            error(exc)
+        tracks.refresh()
+        details.refresh()
+
+    ui.on("vs_select", select_event)
+    ui.on("vs_edit", edit_event)
+
+    def add_block():
+        project = state["project"]
+        scene = project.add_scene()
+        append_scene(project, scene)
+        state["selected"] = scene.id
         save()
         editor.refresh()
+        details.refresh()
+        details_dialog.open()
 
-    def upload_handler(scene, kind):
+    def export_contract():
+        data = json.dumps(content.export_content(state["project"]), ensure_ascii=False, indent=2).encode()
+        ui.download(data, "contenido.json", "application/json")
+
+    def remove_block(scene):
+        with ui.dialog() as dialog, ui.card():
+            ui.label("¿Eliminar este bloque y sus elementos de las pistas?")
+            def confirm():
+                project = state["project"]
+                project.scenes.remove(scene)
+                project.clips = [c for c in project.clips if c.scene_id != scene.id]
+                state["selected"] = project.scenes[0].id if project.scenes else None
+                save()
+                dialog.close()
+                details_dialog.close()
+                editor.refresh()
+            with ui.row():
+                ui.button("Cancelar", on_click=dialog.close)
+                ui.button("Eliminar", on_click=confirm, color="negative")
+        dialog.open()
+
+    async def generate_scenes(scenes=None):
+        if state["busy"] or not state["project"]:
+            return
+        project, root = state["project"], state["root"]
+        if scenes is None:
+            scenes = [s for s in project.scenes if narration.narration_status(s, project.narration_defaults) != "Lista"]
+        if not scenes:
+            notify("No hay narraciones pendientes")
+            return
+        state["busy"] = True
+        failures = []
+        try:
+            for scene in scenes:
+                if scene is None:
+                    continue
+                state["generating"] = scene.id
+                details.refresh()
+                tracks.refresh()
+                snapshot = deepcopy(scene)
+                previous = scene.audio
+                try:
+                    language, voice, speed = narration.voice_config(snapshot, project.narration_defaults)
+                    await background.io_bound(narration.generate, snapshot, root, python.value, language, voice, speed)
+                    if (scene not in project.scenes or scene.script != snapshot.script or scene.audio != previous
+                            or scene.voice_settings != snapshot.voice_settings):
+                        failures.append(f"{scene.id} cambió durante la síntesis")
+                        continue
+                    scene.audio, scene.narration = snapshot.audio, snapshot.narration
+                    if not resize_automatic(project, scene.id, frames(snapshot.narration["duration_seconds"])):
+                        failures.append(f"{scene.id} conserva sus tiempos editados")
+                    save()
+                except (OSError, ValueError, RuntimeError) as exc:
+                    failures.append(f"{scene.id} {exc}")
+            notify("\n".join(failures) if failures else "Narraciones guardadas",
+                   type="warning" if failures else "positive", timeout=10000)
+        finally:
+            state["busy"] = False
+            state["generating"] = None
+            tracks.refresh()
+            details.refresh()
+
+    def upload(scene, kind):
+        project, root = state["project"], state["root"]
         async def receive(event):
             try:
-                content = await event.file.read()
-                store_asset(state["directory"], scene, kind, event.file.name, content)
+                content_bytes = await event.file.read()
+                snapshot = deepcopy(scene)
+                previous = getattr(scene, kind)
+                store_asset(root, snapshot, kind, event.file.name, content_bytes)
+                if kind == "audio":
+                    duration = await background.io_bound(audio_duration, root / snapshot.audio, ffprobe.value)
+                    snapshot.narration = {"imported": True, "duration_seconds": duration}
+                if state["project"] is not project or scene not in project.scenes or getattr(scene, kind) != previous:
+                    notify("El bloque cambió durante la importación", type="warning")
+                    return
+                setattr(scene, kind, getattr(snapshot, kind))
+                if kind == "audio":
+                    scene.narration = snapshot.narration
+                    resize_automatic(project, scene.id, frames(duration))
+                else:
+                    scene.pending_image = ""
                 save()
-                editor.refresh()
-            except (OSError, ValueError) as exc:
-                notify_error(exc)
+                player.refresh()
+                tracks.refresh()
+                details.refresh()
+            except (OSError, ValueError, RuntimeError) as exc:
+                error(exc)
         return receive
 
-    async def synthesize(scene, language, voice, speed):
-        if state["busy"]:
-            ui.notify("Hay una operación en curso", type="warning")
+    async def make_video(preview=False, resolution="720p"):
+        if state["busy"] or not state["project"]:
             return
-        project, root = state["project"], state["directory"]
-        snapshot = deepcopy(scene)
-        previous_audio = scene.audio
-        if speed.value is None or not 0.5 <= float(speed.value) <= 2:
-            ui.notify("La velocidad debe estar entre 0.5 y 2", type="warning")
-            return
+        project, root = deepcopy(state["project"]), state["root"]
+        stamp = fingerprint(project)
+        target = root / ("preview" if preview else "exports") / (uuid4().hex + ".mp4")
         state["busy"] = True
-        ui.notify("Generando narración local")
+        notify("Generando vista previa" if preview else "Exportando vídeo")
         try:
-            await background.io_bound(narration.generate, snapshot, root, python_input.value,
-                                      language.value, voice.value, float(speed.value))
-            if scene in project.scenes and scene.script == snapshot.script and scene.audio == previous_audio:
-                scene.audio, scene.narration = snapshot.audio, snapshot.narration
-                project.save(root)
-                ui.notify("Narración guardada", type="positive")
+            await background.io_bound(render_timeline, project, root, target, ffmpeg.value, ffprobe.value,
+                                      resolution, preview)
+            if preview:
+                state.update(preview=target, preview_hash=stamp)
+                player.refresh()
+                update_status()
             else:
-                ui.notify("La escena cambió durante la síntesis. Se conserva el audio actual.", type="warning")
+                notify(f"Vídeo guardado en {target}", type="positive", timeout=10000)
+                with client:
+                    ui.download(str(target))
         except (OSError, ValueError, RuntimeError) as exc:
-            notify_error(exc)
+            error(exc)
         finally:
             state["busy"] = False
-            editor.refresh()
 
     async def check_project():
-        if state["busy"]:
+        if state["busy"] or not state["project"]:
             return
+        project, root = deepcopy(state["project"]), state["root"]
         state["busy"] = True
         try:
-            errors = await background.io_bound(validate_media, deepcopy(state["project"]),
-                                               state["directory"], ffprobe_input.value)
-            ui.notify("\n".join(errors) if errors else "Entradas válidas",
+            errors = await background.io_bound(validate_media, project, root, ffprobe.value)
+            notify("\n".join(errors) if errors else "Entradas válidas",
                       type="negative" if errors else "positive", timeout=10000)
         except (OSError, ValueError, RuntimeError) as exc:
-            notify_error(exc)
+            error(exc)
         finally:
             state["busy"] = False
 
-    async def export_video():
-        if state["busy"]:
-            return
-        project, root = deepcopy(state["project"]), state["directory"]
-        target = root / "video.mp4"
-        if target.exists():
-            ui.notify("video.mp4 ya existe. Muévelo antes de exportar de nuevo.", type="warning")
-            return
-        state["busy"] = True
-        ui.notify("Montando vídeo")
-        try:
-            await background.io_bound(render, project, root, target, ffmpeg_input.value, ffprobe_input.value)
-            ui.notify(f"Vídeo guardado en {target}", type="positive", timeout=10000)
-            ui.download(str(target))
-        except (OSError, ValueError, RuntimeError) as exc:
-            notify_error(exc)
-        finally:
-            state["busy"] = False
+    @ui.refreshable
+    def player():
+        project = state["project"]
+        scene = selected_scene()
+        with ui.element("div").classes("vs-preview"):
+            if project and state["preview"] and state["preview_hash"] == fingerprint(project):
+                ui.video(state["preview"]).classes("w-full h-full")
+            elif scene and scene.image:
+                ui.image(asset_path(state["root"], scene.image)).props("fit=contain").classes("w-full h-full")
+            else:
+                ui.label("Vista previa").classes("text-gray-400")
 
-    def export_exchange():
-        try:
-            target = state["directory"] / "exchange.json"
-            target.write_text(json.dumps(exchange(state["project"]), ensure_ascii=False, indent=2), encoding="utf-8")
-            ui.download(str(target))
-        except OSError as exc:
-            notify_error(exc)
+    @ui.refreshable
+    def tracks():
+        if state["project"]:
+            ui.html(timeline_html(state["project"], state["selected"], state["scale"], state["generating"]),
+                    sanitize=False).classes("w-full")
+
+    @ui.refreshable
+    def details():
+        scene = selected_scene()
+        if not scene:
+            ui.label("Selecciona un bloque.")
+            return
+        project = state["project"]
+        index = project.scenes.index(scene) + 1
+        with ui.card().classes("w-full"):
+            ui.label(f"Detalles del bloque {index}").classes("text-xl font-bold")
+            status_label = ui.label("Generando" if state["generating"] == scene.id else
+                                    narration.narration_status(scene, project.narration_defaults)).classes("font-medium")
+            def script_changed(event):
+                scene.script = event.value
+                status_label.text = narration.narration_status(scene, project.narration_defaults)
+                save()
+                tracks.refresh()
+                if not scene.voice_settings.get("language"):
+                    lang, selected_voice, rate = narration.voice_config(scene, project.narration_defaults)
+                    language.value = lang
+                    voice.options = list(narration.VOICES[lang])
+                    voice.value = selected_voice
+                    speed.value = rate
+            ui.textarea("Guion", value=scene.script, on_change=script_changed).classes("w-full")
+            if not scene.image:
+                ui.label("Imagen pendiente").classes("text-amber-700")
+            with ui.expansion("Imagen y archivos").classes("w-full"):
+                ui.label(scene.image_prompt or f"Imagen horizontal 16:9 sin texto para {scene.script}")
+                ui.upload(label="Importar imagen", on_upload=upload(scene, "image"),
+                          auto_upload=True).props("accept=.png,.jpg,.jpeg,.webp")
+                ui.upload(label="Importar audio", on_upload=upload(scene, "audio"),
+                          auto_upload=True).props("accept=.wav,.mp3,.m4a,.flac,.ogg")
+            lang, selected_voice, rate = narration.voice_config(scene, project.narration_defaults)
+            with ui.row().classes("w-full items-center"):
+                language = ui.select(list(narration.VOICES), value=lang, label="Idioma")
+                voice = ui.select(list(narration.VOICES[lang]), value=selected_voice, label="Voz")
+                speed = ui.number("Velocidad", value=rate, min=0.5, max=2, step=0.1)
+            def language_changed(event):
+                if not scene.voice_settings.get("language") and event.value == narration.voice_config(scene, project.narration_defaults)[0]:
+                    return
+                language_value = event.value
+                voice.options = list(narration.VOICES[language_value])
+                voice.value = voice.options[0]
+                speed.value = narration.DEFAULT_SPEED[language_value]
+                scene.voice_settings = {"language": language_value, "voice": voice.value, "speed": speed.value}
+                save()
+                status_label.text = narration.narration_status(scene, project.narration_defaults)
+            def settings_changed(event):
+                if speed.value is not None and 0.5 <= speed.value <= 2:
+                    if not scene.voice_settings.get("language") and (language.value, voice.value, speed.value) == narration.voice_config(scene, project.narration_defaults):
+                        return
+                    scene.voice_settings = {"language": language.value, "voice": voice.value, "speed": speed.value}
+                    save()
+                    status_label.text = narration.narration_status(scene, project.narration_defaults)
+            language.on_value_change(language_changed)
+            voice.on_value_change(settings_changed)
+            speed.on_value_change(settings_changed)
+            def automatic_voice():
+                scene.voice_settings = {"inherit": True}
+                save()
+                details.refresh()
+            ui.button("Usar voz del proyecto", on_click=automatic_voice).props("flat")
+            with ui.row():
+                ui.button("Regenerar narración" if scene.audio else "Generar narración",
+                          on_click=lambda: generate_scenes([scene]))
+                ui.button("Eliminar bloque", on_click=lambda: remove_block(scene)).props("flat color=negative")
+            duration = scene.narration.get("duration_seconds")
+            if duration and any(c.scene_id == scene.id and c.kind == "audio" and
+                                (c.offset or c.end - c.start < frames(duration))
+                                for c in project.clips or []):
+                ui.label("El recorte puede cortar parte de la narración.").classes("text-amber-700")
+
+    def change_zoom(event):
+        state["scale"] = int(event.value)
+        tracks.refresh()
+
+    def set_zoom(scale):
+        state["scale"] = scale
+        editor.refresh()
+
+    def export_dialog():
+        if not state["project"]:
+            notify("Abre un proyecto antes de exportar", type="warning")
+            return
+        with ui.dialog() as dialog, ui.card().classes("w-full max-w-md"):
+            ui.label("Exportar vídeo").classes("text-xl font-bold")
+            resolution = ui.select(list(RESOLUTIONS), value="720p", label="Resolución final")
+            async def export():
+                dialog.close()
+                await make_video(False, resolution.value)
+            with ui.row():
+                ui.button("Validar entradas", on_click=check_project).props("outline")
+                ui.button("Exportar vídeo", on_click=export)
+                ui.button("Cancelar", on_click=dialog.close).props("flat")
+        dialog.open()
+
+    def voice_dialog():
+        project = state["project"]
+        if not project or state["busy"]:
+            notify("Abre un proyecto y espera a que termine la operación", type="warning")
+            return
+        defaults = project.narration_defaults
+        with ui.dialog() as dialog, ui.card().classes("w-full max-w-md"):
+            ui.label("Voz del proyecto").classes("text-xl font-bold")
+            language = ui.select(["Automático", *narration.VOICES],
+                                 value=defaults.get("language", "Automático"), label="Idioma")
+            selected = language.value if language.value in narration.VOICES else "es"
+            voice = ui.select(list(narration.VOICES[selected]), value=defaults.get("voice", narration.VOICES[selected][0]), label="Voz")
+            speed = ui.number("Velocidad", value=defaults.get("speed", narration.DEFAULT_SPEED[selected]), min=0.5, max=2, step=0.1)
+            def update_voice(event):
+                lang = event.value if event.value in narration.VOICES else "es"
+                voice.options = list(narration.VOICES[lang])
+                voice.value = voice.options[0]
+                speed.value = narration.DEFAULT_SPEED[lang]
+                voice.set_enabled(event.value != "Automático")
+                speed.set_enabled(event.value != "Automático")
+            language.on_value_change(update_voice)
+            voice.set_enabled(language.value != "Automático")
+            speed.set_enabled(language.value != "Automático")
+            def apply_voice():
+                if language.value != "Automático" and (speed.value is None or not 0.5 <= speed.value <= 2):
+                    error("Velocidad inválida")
+                    return
+                project.narration_defaults = {} if language.value == "Automático" else {
+                    "language": language.value, "voice": voice.value, "speed": speed.value}
+                save()
+                dialog.close()
+                tracks.refresh()
+                schedule_narration(project)
+            with ui.row():
+                ui.button("Guardar selección", on_click=apply_voice)
+                ui.button("Cancelar", on_click=dialog.close).props("flat")
+        dialog.open()
 
     @ui.refreshable
     def editor():
         project = state["project"]
-        if project is None:
-            return
-        ui.separator()
-        ui.input("Título", value=project.title, on_change=change_title).classes("w-full")
-        ui.label(str(state["directory"])).classes("text-gray-500")
-        with ui.row():
-            ui.button("Añadir escena", on_click=add_scene)
-            ui.button("Validar", on_click=check_project)
-            ui.button("Exportar MP4", on_click=export_video)
-            ui.button("Exportar contrato", on_click=export_exchange)
-        for index, scene in enumerate(project.scenes, 1):
-            with ui.card().classes("w-full"):
-                ui.label(f"Escena {index}").classes("text-xl font-bold")
-                with ui.row():
-                    ui.button("↑", on_click=lambda _event, s=scene: move(s, -1))
-                    ui.button("↓", on_click=lambda _event, s=scene: move(s, 1))
-                    ui.button("Eliminar", on_click=lambda _event, s=scene: remove(s))
-                script = ui.textarea("Guion", value=scene.script).classes("w-full")
-                ui.label("Prompt de imagen")
-                prompt = ui.textarea(value=f"Ilustración para esta escena: {scene.script}. Composición horizontal 16:9, sin texto incrustado.").props("readonly").classes("w-full")
-                def update_script(event, s=scene, p=prompt):
-                    s.script = event.value
-                    p.value = f"Ilustración para esta escena: {s.script}. Composición horizontal 16:9, sin texto incrustado."
-                    save()
-                script.on_value_change(update_script)
-                ui.label(f"Imagen: {scene.image or 'Sin imagen'}")
-                ui.upload(label="Importar imagen", on_upload=upload_handler(scene, "image"),
-                          auto_upload=True).props("accept=.png,.jpg,.jpeg,.webp")
-                ui.label(f"Audio: {scene.audio or 'Sin audio'}")
-                ui.upload(label="Importar narración", on_upload=upload_handler(scene, "audio"),
-                          auto_upload=True).props("accept=.wav,.mp3,.m4a,.flac,.ogg")
-                with ui.expansion("Generar narración con Kokoro").classes("w-full"):
-                    language = ui.select(list(narration.VOICES), value="es", label="Idioma")
-                    voice = ui.select(list(narration.VOICES["es"]), value="ef_dora", label="Voz")
-                    speed = ui.number("Velocidad", value=0.9, min=0.5, max=2, step=0.1)
-                    def change_language(event, v=voice, sp=speed):
-                        v.options = list(narration.VOICES[event.value])
-                        v.value = v.options[0]
-                        v.update()
-                        sp.value = narration.DEFAULT_SPEED[event.value]
-                    language.on_value_change(change_language)
-                    async def generate_scene(_event, s=scene, lang=language, v=voice, sp=speed):
-                        await synthesize(s, lang, v, sp)
-                    ui.button("Generar audio", on_click=generate_scene)
+        with ui.element("div").classes("vs-top"):
+            with ui.column().classes("flex-1 gap-2"):
+                if project:
+                    def title_changed(event):
+                        project.title = event.value
+                        save()
+                    ui.input("Título del vídeo", value=project.title, on_change=title_changed).classes("w-full max-w-xl")
+                else:
+                    ui.label("Montaje de vídeo").classes("text-2xl font-bold")
+                with ui.row().classes("items-center gap-2"):
+                    ui.button("Proyecto y ajustes", on_click=project_dialog.open).props("flat")
+                    if project:
+                        ui.button("Voz del proyecto", on_click=voice_dialog).props("flat")
+                        ui.button("Generar vídeo de ejemplo", on_click=lambda: make_video(True)).props("outline")
+            player()
+        with ui.row().classes("w-full items-center gap-2"):
+            ui.label("Montaje").classes("text-xl font-bold")
+            ui.button(icon="remove", on_click=lambda: set_zoom(max(15, state["scale"] // 2))).props("flat")
+            ui.slider(min=15, max=160, step=5, value=state["scale"], on_change=change_zoom).classes("w-32")
+            ui.button(icon="add", on_click=lambda: set_zoom(min(160, state["scale"] * 2))).props("flat")
+            if project:
+                ui.button("Añadir bloque", on_click=add_block).props("outline")
+                ui.button("Reintentar pendientes", on_click=lambda: schedule_narration(project)).props("flat")
+        with ui.element("div").classes("vs-timeline"):
+            if project:
+                tracks()
+            else:
+                ui.html(timeline_html(Project("", clips=[]), None), sanitize=False).classes("w-full")
+        ui.label("Pulsa un bloque para editarlo. Arrastra para mover o recortar.").classes("text-gray-500 text-sm")
 
-    editor()
-    ui.run(host="127.0.0.1", title="Video Studio", reload=False)
+    with ui.dialog() as details_dialog, ui.card().classes("vs-modal"):
+        details()
+    with ui.element("div").classes("vs-editor"):
+        editor()
+    ui.run(host="127.0.0.1", port=int(os.environ.get("VIDEO_STUDIO_PORT", "8080")),
+           title="Video Studio", reload=False)
 
 
 if __name__ == "__main__":

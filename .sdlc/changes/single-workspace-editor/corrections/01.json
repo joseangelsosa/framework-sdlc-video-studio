@@ -1,0 +1,7 @@
+{
+  "change": "single-workspace-editor",
+  "number": 1,
+  "reason": "La revisión visual mostró un espacio entre la cabecera fija y las pistas por el que se veía contenido al desplazar.",
+  "candidate": "612d7214e70cabc24d6a0ac33d22268fa85432624df219feba8b2cde1e91bf60",
+  "date": "2026-12-22T23:48:21.357470+00:00"
+}
