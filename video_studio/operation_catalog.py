@@ -43,6 +43,12 @@ OPERATIONS = {
     "subtitles": Operation("subtitles", "Subtítulos · estilo o visibilidad"),
 }
 
+# Las operaciones de archivo pertenecen a la sesión y no al historial reversible.
+FILE_OPERATIONS = {
+    "open_project": Operation("folder_open", "Abrir proyecto"),
+    "save_project": Operation("save", "Guardar proyecto"),
+}
+
 CLIP_NAMES = {"image": "Imagen", "audio": "Voz", "music": "Música"}
 CLIP_PLURALS = {"image": "imágenes", "audio": "voces", "music": "pistas de música"}
 
@@ -77,6 +83,8 @@ def markdown():
              "Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.", "",
              "| Operación | Icono | Texto |", "|---|---|---|"]
     lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in OPERATIONS.items())
+    lines.extend(["", "## Operaciones de archivo", "", "| Operación | Icono | Texto |", "|---|---|---|"])
+    lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in FILE_OPERATIONS.items())
     return "\n".join(lines) + "\n"
 
 

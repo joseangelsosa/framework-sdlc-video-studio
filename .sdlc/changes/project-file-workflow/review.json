@@ -1,0 +1,6 @@
+{
+  "candidate": "84a3c73c171865715ab68c9cb890768a34c569bd940fefc84a20062f52231f56",
+  "findings": [],
+  "qa_coverage": "9c737bab18926e53388ace8d5213ca2b51d3867dcb957c1b361985dd69a9bbe7",
+  "qa_notes": "Revisión de los 17 escenarios y las cuatro decisiones del refinamiento. La ida y vuelta compara todos los campos del montaje, la selección, escala, resolución, enlaces, y bytes de los recursos, incluso tras liberar la raíz. La prueba interactiva de NiceGUI ejecuta apertura, guardado, aviso de cambios, rechazo de ZIP inválido, reemplazo y finalización. Las pruebas de importación y narración contrastan los estados pendientes, listos, desactualizados y la generación inicial. El aviso al cerrar se conecta a beforeunload; el navegador decide si muestra su aviso nativo, no se automatizó un navegador gráfico. Se conserva el comportamiento de generación existente al importar contenido y se verifica su conexión. La evidencia de la suite completa es vigente y no tiene omisiones. Se verificó el nuevo destino: el cliente simulado propone Documents/Video Studio/<título>.zip, la carpeta está ausente antes de guardar y se crea con un solo ZIP al confirmar. Se usó un directorio temporal que reproduce Documents, sin escribir en la carpeta personal del responsable."
+}

@@ -3,7 +3,7 @@
     "id": "getting-started",
     "category": "Primeros pasos",
     "title": "Empezar un vídeo",
-    "body": "Video Studio monta imágenes, narraciones y música en una línea de tiempo local.\n\n1. Pulsa **Crear vídeo desde imágenes y guion** para preparar un proyecto con tu IA, o **Abrir proyecto** para crear uno manualmente.\n2. Revisa las imágenes y los guiones de los bloques. Genera o importa las narraciones.\n3. Ajusta el montaje y genera una vista previa. Cuando esté listo, pulsa **Exportar**.\n\nLos proyectos y sus archivos se guardan en la carpeta local del proyecto.\n\nEl botón **Editar vídeo** de la pantalla inicial permanece deshabilitado. Para montar un vídeo, crea o abre un proyecto y trabaja en sus pistas.",
+    "body": "Video Studio monta imágenes, narraciones y música en una línea de tiempo local.\n\n1. Pulsa **Crear vídeo desde imágenes y guion** para empezar con el ZIP de tu IA, o el icono de carpeta **Abrir proyecto** para continuar un montaje guardado.\n2. Revisa las imágenes y los guiones. Genera o importa las narraciones y ajusta el montaje.\n3. Pulsa el icono de disco **Guardar proyecto** para conservar el montaje en un ZIP.\n4. Genera una vista previa y, cuando esté listo, pulsa **Exportar** para obtener el MP4.\n\nLa copia de trabajo se elimina al cambiar de proyecto o terminar la sesión. Guarda el ZIP antes de salir. El botón **Editar vídeo** permanece deshabilitado.",
     "related": [
       "guided-project",
       "projects",
@@ -15,7 +15,7 @@
     "id": "guided-project",
     "category": "Primeros pasos",
     "title": "Crear desde un ZIP y consultar el prompt",
-    "body": "Pulsa **Crear vídeo desde imágenes y guion**. Copia el prompt y pégalo en tu IA. Responde sus preguntas sobre el tema, el público, la duración y los materiales disponibles. También puedes copiar el JSON de ejemplo.\n\nDescarga el ZIP con `AIDT_Video.json` y las imágenes y selecciónalo en el modal. El contrato versión 2 ordena los bloques e identifica apertura, contenido y cierre. Las cortinillas duran dos segundos por defecto y no llevan voz. La IA puede usar la misma imagen para ambas o dos distintas.\n\nEl ZIP admite hasta 100 MiB. Si falta una imagen o el paquete no es válido, corrígelo y vuelve a cargarlo.",
+    "body": "Pulsa **Crear vídeo desde imágenes y guion**. Copia el prompt y pégalo en tu IA. Responde sus preguntas sobre el tema, el público, la duración y los materiales disponibles. También puedes copiar el JSON de ejemplo.\n\nDescarga el ZIP con `AIDT_Video.json` y las imágenes y selecciónalo en el modal. El contrato versión 2 ordena los bloques e identifica apertura, contenido y cierre. Las cortinillas duran dos segundos por defecto y no llevan voz. La IA puede usar la misma imagen para ambas o dos distintas.\n\nEl ZIP admite hasta 100 MiB. Si falta una imagen o el paquete no es válido, corrígelo y vuelve a cargarlo.\n\nEste ZIP inicial contiene el material de partida. Para conservar la edición y las voces generadas, usa **Guardar proyecto**. Se crea un único ZIP de montaje completo que podrás abrir desde el icono de carpeta.",
     "related": [
       "projects",
       "curtains",
@@ -25,8 +25,8 @@
   {
     "id": "projects",
     "category": "Proyectos",
-    "title": "Crear, abrir e importar proyectos",
-    "body": "En **Abrir proyecto** indica la carpeta para abrir un proyecto existente o escribe un título y crea uno nuevo en una carpeta sin proyecto. Los proyectos nuevos incluyen espacios para la apertura, el contenido y el cierre.\n\nCon **Importar JSON y carpeta** puedes cargar el contrato y señalar la carpeta de imágenes de origen. El proyecto se crea en la carpeta indicada en el panel. En **Ver prompt y contrato** puedes copiar las instrucciones para tu IA.\n\nCambia el título desde el campo del proyecto. Los cambios se guardan en la carpeta del proyecto.",
+    "title": "Abrir y guardar proyectos",
+    "body": "Pulsa el icono de carpeta **Abrir proyecto** y selecciona el ZIP guardado de Video Studio. Para recuperar un proyecto anterior, despliega la opción correspondiente e indica la ruta de su `project.json` o carpeta. Se prepara una copia de trabajo temporal.\n\nPulsa el icono de disco **Guardar proyecto** para guardar en un único ZIP el JSON del montaje y todos los recursos referenciados. El destino propuesto es `~/Documents/Video Studio/<título del vídeo>.zip`. La carpeta Video Studio se crea al primer guardado si aún no existe y puedes cambiar la ruta. Si falta un recurso se indica qué archivo hay que recuperar antes de guardar. Al abrir el ZIP se restauran los clips y sus tiempos, guiones, configuración de voz, música, subtítulos, enlaces, cursor, selección, escala y resolución de salida.\n\nLa copia de trabajo automática se elimina al cambiar de proyecto o cerrar la sesión. Si hay cambios pendientes, se muestra un aviso y puedes cancelar para guardar. Los ZIP guardados, los originales de proyectos anteriores y los MP4 exportados permanecen disponibles.",
     "related": [
       "guided-project",
       "local-tools",
@@ -37,7 +37,7 @@
     "id": "local-tools",
     "category": "Proyectos",
     "title": "Configuración local",
-    "body": "Abre **Proyecto y ajustes** y despliega **Configuración local**. Indica los ejecutables de FFmpeg y FFprobe y el intérprete Python del entorno de Kokoro.\n\nFFmpeg genera los vídeos y procesa el audio. FFprobe consulta la duración y los datos de los archivos. Kokoro utiliza sus recursos locales para sintetizar voces. Si la síntesis no está disponible, puedes importar un archivo de audio por bloque.",
+    "body": "Pulsa el icono de engranaje de la cabecera para abrir **Configuración local**. Indica los ejecutables de FFmpeg y FFprobe y el intérprete Python del entorno de Kokoro.\n\nFFmpeg genera los vídeos y procesa el audio. FFprobe consulta la duración y los datos de los archivos. Kokoro utiliza sus recursos locales para sintetizar voces. Si la síntesis no está disponible, puedes importar un archivo de audio por bloque.",
     "related": [
       "projects",
       "narration",
@@ -59,7 +59,7 @@
     "id": "timeline",
     "category": "Montaje",
     "title": "Navegar y seleccionar en la línea de tiempo",
-    "body": "Las pistas muestran imágenes, voz, subtítulos y música. Usa las lupas para cambiar la escala y desplázate horizontalmente para recorrer el montaje.\n\nLa línea sigue el cursor. Haz clic en la regla o en un hueco para fijar la marca temporal. Haz doble clic en un bloque para abrir sus detalles. Los clips de una misma pista no pueden solaparse.\n\nPara seleccionar varios elementos, mantén **Shift** y haz clic en cada clip. También puedes mantener Shift y arrastrar desde un hueco para dibujar un rectángulo. Consulta **Selección múltiple y movimiento** para ver un ejemplo.",
+    "body": "Las pistas muestran imágenes, voz, subtítulos y música. Usa las lupas para cambiar la escala y desplázate horizontalmente para recorrer el montaje.\n\nLa línea sigue el cursor. Haz clic en la regla o en un hueco para fijar la marca temporal. Haz doble clic en un bloque para abrir sus detalles. Los clips de una misma pista no pueden solaparse.\n\nPara seleccionar varios elementos, mantén **Shift** y haz clic en cada clip. También puedes mantener Shift y arrastrar desde un hueco para dibujar un rectángulo. Consulta **Selección múltiple y movimiento** para ver un ejemplo.\n\nAl guardar el proyecto se incluyen la escala de zoom, la selección y la marca del cursor.",
     "related": [
       "multi-selection",
       "links",
@@ -94,7 +94,7 @@
     "id": "narration",
     "category": "Audio y texto",
     "title": "Generar o importar narraciones",
-    "body": "Los bloques con guion y sin audio pueden generar voz localmente con Kokoro. Al abrir el proyecto se intenta generar la narración pendiente. **Reintentar pendientes** repite el intento.\n\nAbre los detalles de un bloque para generar o regenerar su narración, elegir idioma, voz y velocidad, o importar audio desde el equipo. La duración inicial se ajusta al audio si los tiempos no se han editado manualmente. Revisa los recortes si ya modificaste el montaje.",
+    "body": "Los bloques con guion y sin audio pueden generar voz localmente con Kokoro. Al crear el montaje desde el ZIP de contenido se intenta generar la narración pendiente. Al abrir un proyecto guardado se recuperan las voces existentes y los bloques pendientes conservan su estado. **Reintentar pendientes** inicia las narraciones que falten.\n\nAbre los detalles de un bloque para generar o regenerar su narración, elegir idioma, voz y velocidad, o importar audio desde el equipo. La duración inicial se ajusta al audio si los tiempos no se han editado manualmente. Revisa los recortes si ya modificaste el montaje.",
     "related": [
       "voices",
       "local-tools",
@@ -160,7 +160,7 @@
     "id": "export",
     "category": "Salida",
     "title": "Vista previa, validación y exportación",
-    "body": "Pulsa **Vista previa** para generar una muestra de 480 × 270. Si cambias el montaje, vuelve a generarla para ver los cambios.\n\nEn **Exportar**, elige la resolución y usa **Validar entradas** para comprobar los archivos. La salida ofrece 720p, 1024 × 576, 854 × 480 y 640 × 360. El vídeo se guarda en `exports/` dentro del proyecto con el título y la fecha y hora de generación. La vista previa se guarda en `preview/`.\n\nLa franja inferior conserva el último mensaje. Durante las operaciones muestra el avance o una barra animada cuando no se conoce el total.",
+    "body": "Pulsa **Vista previa** para generar una muestra de 480 × 270. Si cambias el montaje, vuelve a generarla para ver los cambios.\n\nEn **Exportar**, elige la resolución y usa **Validar entradas** para comprobar los archivos. La última resolución utilizada se conserva con el proyecto. La salida ofrece 720p, 1024 × 576, 854 × 480 y 640 × 360. El vídeo se guarda en `workspace/exports/` fuera de la carpeta temporal del montaje con el título y la fecha y hora de generación. La vista previa se guarda en la copia temporal y se elimina cuando termina la sesión. El MP4 exportado se conserva.\n\nLa franja inferior conserva el último mensaje. Durante las operaciones muestra el avance o una barra animada cuando no se conoce el total.",
     "related": [
       "range",
       "fades",
@@ -172,7 +172,7 @@
     "id": "history",
     "category": "Montaje",
     "title": "Historial, deshacer y borrar",
-    "body": "El historial de la sesión conserva hasta diez acciones. Usa las flechas de deshacer y rehacer o selecciona una entrada del historial para volver a ese estado. También puedes usar Ctrl o Command con Z para deshacer y con Y o Shift + Z para rehacer.\n\nSelecciona clips y pulsa Delete o Backspace para eliminarlos. Los demás clips conservan sus posiciones. Para borrar un bloque completo, abre sus detalles y usa la opción de eliminación.",
+    "body": "El historial de la sesión conserva hasta diez acciones. Usa las flechas de deshacer y rehacer o selecciona una entrada del historial para volver a ese estado. También puedes usar Ctrl o Command con Z para deshacer y con Y o Shift + Z para rehacer.\n\nSelecciona clips y pulsa Delete o Backspace para eliminarlos. Los demás clips conservan sus posiciones. Para borrar un bloque completo, abre sus detalles y usa la opción de eliminación.\n\nEl historial empieza vacío al abrir otro proyecto. Guarda el ZIP para conservar el estado actual del montaje antes de cerrar la sesión.",
     "related": [
       "timeline",
       "links",

@@ -1,0 +1,19 @@
+{
+  "change": "project-file-workflow",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T18:03:03.859442+00:00",
+  "duration_seconds": 0.16,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "ca89bbed07e5000b56c3579850cb0d7f5de97f8d3681465ca346bd5eb8eeb5a6",
+  "candidate_after": "ca89bbed07e5000b56c3579850cb0d7f5de97f8d3681465ca346bd5eb8eeb5a6",
+  "local_log": ".sdlc/local/e09b5f39-6f07-41f7-9cb4-91c60be1919a.log",
+  "type": "generic"
+}

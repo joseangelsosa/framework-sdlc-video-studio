@@ -92,3 +92,10 @@ Las cortinillas se guardan sin voz ni guion. Si superan el fin manual de salida,
 ## Audio independiente de la imagen
 
 La vista previa y la exportación mantienen la duración del intervalo visual aunque la voz termine antes. El tramo restante queda en silencio si no hay otra pista de audio. Un recorte de voz situado después del archivo fuente también produce silencio.
+
+
+## Archivos de proyecto y recursos temporales
+
+El montaje se guarda mediante el icono de disco en un único ZIP cuyo nombre propuesto es el título del vídeo y cuya carpeta predeterminada es `~/Documents/Video Studio/`, que se crea al primer guardado. El archivo incluye un JSON versionado con el estado completo del proyecto, referencias de recursos y selección, escala de la línea de tiempo y resolución de salida, además de las imágenes, narraciones y música referenciadas. El icono de carpeta permite abrirlo. El ZIP de creación guiada desde imágenes y guion sigue siendo el material de partida.
+
+La copia de trabajo automática y las vistas previas residen en un espacio temporal de sesión. Se liberan al cambiar de proyecto o cerrar la sesión. Si hay cambios pendientes se avisa antes de descartar el montaje. Los ZIP guardados, los proyectos anteriores y los vídeos exportados se conservan; los MP4 se guardan en `workspace/exports/`. El panel Proyecto y ajustes se sustituye por los iconos de apertura y guardado, y la configuración local de herramientas se accede desde la cabecera. Los proyectos anteriores pueden abrirse desde su JSON y se copian al espacio temporal.

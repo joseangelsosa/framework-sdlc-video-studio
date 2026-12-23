@@ -1,0 +1,7 @@
+{
+  "change": "project-file-workflow",
+  "number": 1,
+  "reason": "Corregir la comparación de rutas del test de ida y vuelta en macOS, donde /var y /private/var resuelven al mismo archivo.",
+  "candidate": "9f2f3b53492e28fd63e146cece5200fb68517cc4622f6eb49be92d958c7382b5",
+  "date": "2026-12-23T17:56:41.308967+00:00"
+}

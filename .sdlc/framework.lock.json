@@ -1,15 +1,15 @@
 {
-  "commit": "e47720dad5b602b0ac17a5ccc3bb03ed2a075aa5",
+  "commit": "58f858fe33aa2f7b0ccfc0c83dd0046d8e97db4e",
   "files": {
     ".agents/skills/sdlc-cerrar/SKILL.md": "a3a60f3d01da3b87ff2385db1e4b89978a8d817c4001adc4db0ad19eaf9c50e6",
     ".agents/skills/sdlc-definir/SKILL.md": "ea17c5b909a8e72d2d42e07984bb07595aac83c590d823703fafc4b92d0c5770",
-    ".agents/skills/sdlc-implementar/SKILL.md": "47d4eef1a3d1917824fa1754d72f592c0bf596a08d9605db7e77eb0066a67ea5",
+    ".agents/skills/sdlc-implementar/SKILL.md": "5b05bb37e053bb582aec74d6da7b608b574589c8569536bf0516f13f29e45b24",
     ".agents/skills/sdlc-planificar/SKILL.md": "72a509a1c641c374ee88579f1344513d5ef0ec716cdda2be6f7f58eca8b78511",
     ".agents/skills/sdlc-publicar/SKILL.md": "8a69c2eeb9e14ec62ea3ccd530710f65b23d6fb4c77107806330c39aed20e26f",
     ".agents/skills/sdlc-revisar-funcional/SKILL.md": "394753092245e45e4475f3f08696b9766930b0d3fdc062b24ed7a2dc941d7fa5",
     ".agents/skills/sdlc-revisar/SKILL.md": "92188657ad7d36b3f58685d614c4accc80f31a1a5f5a26d6a99807d46e231af8",
-    ".agents/skills/sdlc/SKILL.md": "30cd62eb56f922044e662b7f8d55b7cc73ba784d79f83841d33b182bce721379",
-    ".agents/skills/sync/SKILL.md": "e2362d6cb7688a9efd64e919aab73699ba647abbdad6db8fdfdf96fc67bb1286",
+    ".agents/skills/sdlc/SKILL.md": "ac05afe65a564d3b4b103c5996e1bc23494d1ed2ca306a734650f8c7215b57ae",
+    ".agents/skills/sync/SKILL.md": "bb3ab4a3535116fe09e9a027dce0ea067c55e06bb074ba71656bc2f55865617f",
     ".codex/agents/sdlc-qa.toml": "d3d8eff94aeeac112a459edb232b65907bf162a0df6599f0218f8c51ef578611",
     ".codex/agents/sdlc-revisor.toml": "8efa51666ec62c3226d6023e0fec1acfae4229c95222b4e500c6a2dcfcab2d5e",
     ".codex/config.toml": "74dff9cb679d0fe695874f573dd7d2bc1dbd800c31aa7124f2535fbd593acc93",
@@ -27,5 +27,5 @@
   },
   "schema_version": 1,
   "source": "https://github.com/joseangelsosa/sdlc-framework.git",
-  "version": "v1.5.0"
+  "version": "v1.5.1"
 }

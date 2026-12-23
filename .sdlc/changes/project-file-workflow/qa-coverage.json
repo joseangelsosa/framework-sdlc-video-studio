@@ -1,0 +1,259 @@
+{
+  "refinement": "7de8181bded41633df22c02d74999e2f15080de016c1ea191e7761f23748f6f5",
+  "scenarios": {
+    "project-management::Persistencia de escenas::Reapertura": {
+      "decisions": [
+        "formato",
+        "zip",
+        "guardado"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_roundtrip_after_cleanup"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_block_mappings_survive_and_shared_resources_are_stored_once"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_file_ui.ProjectFileUITests.test_open_save_and_cleanup_interactive_flow"
+        }
+      ]
+    },
+    "project-management::Persistencia de escenas::Guardado fallido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_failure_retains_previous_file_and_work"
+        }
+      ]
+    },
+    "project-management::Proyectos anteriores::Proyecto de escenas": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_legacy_copy_and_cleanup_leave_originals_and_exports"
+        }
+      ]
+    },
+    "project-management::Crear proyecto desde la pantalla inicial::Primera carga": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_create_and_preserve_existing"
+        },
+        {
+          "check": "unit",
+          "id": "test_guided_creation.GuidedCreationTests.test_dialog_offers_copy_and_upload_without_json_view"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFileEditorTests.test_direct_controls_and_dirty_confirmation"
+        }
+      ]
+    },
+    "project-management::Crear proyecto desde la pantalla inicial::Error de carga": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_missing_image_and_multiple_contracts"
+        },
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_unsafe_entries"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_file_ui.ProjectFileUITests.test_open_save_and_cleanup_interactive_flow"
+        }
+      ]
+    },
+    "project-management::Crear proyecto desde la pantalla inicial::Nombre repetido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_create_and_preserve_existing"
+        }
+      ]
+    },
+    "project-management::Apertura y ciclo temporal::ZIP inválido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_invalid_archive_cannot_extract_or_replace"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_file_ui.ProjectFileUITests.test_open_save_and_cleanup_interactive_flow"
+        }
+      ]
+    },
+    "project-management::Apertura y ciclo temporal::Finalizar montaje": {
+      "decisions": [
+        "limpieza"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_changing_project_releases_only_previous_root"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_legacy_copy_and_cleanup_leave_originals_and_exports"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_file_ui.ProjectFileUITests.test_open_save_and_cleanup_interactive_flow"
+        }
+      ]
+    },
+    "guided-editor::Pasos visibles::Proyecto recién importado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFileEditorTests.test_direct_controls_and_dirty_confirmation"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_file_ui.ProjectFileUITests.test_open_save_and_cleanup_interactive_flow"
+        },
+        {
+          "check": "unit",
+          "id": "test_editor_controls.EditorControlsTests.test_header_and_actions_are_wired"
+        }
+      ]
+    },
+    "guided-editor::Pasos visibles::Exportar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFileEditorTests.test_direct_controls_and_dirty_confirmation"
+        },
+        {
+          "check": "unit",
+          "id": "test_operation_progress.OperationProgressTests.test_export_name_and_collisions"
+        },
+        {
+          "check": "unit",
+          "id": "test_operation_catalog.OperationCatalogTests.test_file_operations_are_documented_and_wired"
+        }
+      ]
+    },
+    "guided-editor::Estado de edición y cambios pendientes::Recuperar selección y escala": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_roundtrip_after_cleanup"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_file_name_and_selection"
+        }
+      ]
+    },
+    "guided-editor::Estado de edición y cambios pendientes::Cambios pendientes": {
+      "decisions": [
+        "guardado",
+        "limpieza"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_file_ui.ProjectFileUITests.test_open_save_and_cleanup_interactive_flow"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFileEditorTests.test_direct_controls_and_dirty_confirmation"
+        }
+      ]
+    },
+    "local-narration::Estado y generación por bloque::Bloque pendiente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFileEditorTests.test_direct_controls_and_dirty_confirmation"
+        },
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_create_and_preserve_existing"
+        },
+        {
+          "check": "unit",
+          "id": "test_narration.NarrationTests.test_generation_associates_valid_audio"
+        },
+        {
+          "check": "unit",
+          "id": "test_guided_editor.GuidedEditorTests.test_status_changes"
+        }
+      ]
+    },
+    "local-narration::Estado y generación por bloque::Reabrir bloque pendiente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_pending_resources_and_duplicate_references"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFileEditorTests.test_direct_controls_and_dirty_confirmation"
+        }
+      ]
+    },
+    "local-narration::Estado y generación por bloque::Generación de pendientes": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_guided_editor.GuidedEditorTests.test_status_changes"
+        },
+        {
+          "check": "unit",
+          "id": "test_narration.NarrationTests.test_generation_associates_valid_audio"
+        },
+        {
+          "check": "unit",
+          "id": "test_narration.NarrationTests.test_failure_preserves_previous_audio"
+        }
+      ]
+    },
+    "local-narration::Estado y generación por bloque::Guion modificado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_guided_editor.GuidedEditorTests.test_status_changes"
+        },
+        {
+          "check": "unit",
+          "id": "test_project.ProjectTests.test_changed_script_rejects_generated_narration"
+        }
+      ]
+    },
+    "project-management::Persistencia de escenas::Primer guardado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_file_ui.ProjectFileUITests.test_open_save_and_cleanup_interactive_flow"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_file_name_and_selection"
+        }
+      ]
+    }
+  }
+}

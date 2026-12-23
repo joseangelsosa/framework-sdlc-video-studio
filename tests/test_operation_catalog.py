@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 from video_studio.edit_history import EditHistory
-from video_studio.operation_catalog import OPERATIONS, describe, markdown
+from video_studio.operation_catalog import FILE_OPERATIONS, OPERATIONS, describe, markdown
 from video_studio.project import Project
 from video_studio.timeline import append_scene
 
@@ -38,6 +38,13 @@ class OperationCatalogTests(unittest.TestCase):
 
     def test_documentation_matches_catalog(self):
         self.assertEqual((ROOT / "docs/HISTORIAL-OPERACIONES.md").read_text(), markdown())
+
+    def test_file_operations_are_documented_and_wired(self):
+        source = (ROOT / "video_studio/ui.py").read_text()
+        self.assertEqual(FILE_OPERATIONS["open_project"].icon, "folder_open")
+        self.assertEqual(FILE_OPERATIONS["save_project"].icon, "save")
+        for key in FILE_OPERATIONS:
+            self.assertIn(f'FILE_OPERATIONS["{key}"].icon', source)
 
     def test_editor_save_operations_are_registered(self):
         tree = ast.parse((ROOT / "video_studio/ui.py").read_text())

@@ -63,7 +63,7 @@ class Project:
         if 0 <= destination < len(self.scenes):
             self.scenes.insert(destination, self.scenes.pop(index))
 
-    def save(self, directory):
+    def save(self, directory, editor=None):
         root = Path(directory)
         root.mkdir(parents=True, exist_ok=True)
         existing = root / "project.json"
@@ -77,7 +77,10 @@ class Project:
                     pass
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=root, delete=False) as f:
             temporary = Path(f.name)
-            json.dump(asdict(self), f, ensure_ascii=False, indent=2)
+            data = asdict(self)
+            if editor is not None:
+                data["editor"] = editor
+            json.dump(data, f, ensure_ascii=False, indent=2)
         try:
             temporary.replace(root / "project.json")
         finally:
@@ -85,11 +88,22 @@ class Project:
 
     @classmethod
     def load(cls, directory):
-        data = json.loads((Path(directory) / "project.json").read_text(encoding="utf-8"))
+        return cls.from_data(json.loads((Path(directory) / "project.json").read_text(encoding="utf-8")))
+
+    @classmethod
+    def from_data(cls, data):
+        if not isinstance(data, dict):
+            raise ValueError("El JSON no contiene un proyecto")
         version = data.get("version")
-        if version not in (1, 2):
+        if type(version) is not int or version not in (1, 2):
             raise ValueError("Versión de proyecto incompatible")
+        if not isinstance(data.get("title"), str) or not isinstance(data.get("scenes"), list):
+            raise ValueError("Título o escenas de proyecto inválidos")
         scenes = [Scene(**item) for item in data["scenes"]]
+        if any(not all(isinstance(value, str) for value in (scene.id, scene.script, scene.image, scene.audio,
+                     scene.pending_image, scene.image_prompt)) or not isinstance(scene.narration, dict)
+               or not isinstance(scene.voice_settings, dict) or type(scene.linked) is not bool for scene in scenes):
+            raise ValueError("Datos de escena inválidos")
         if any(type(scene.visual_only) is not bool for scene in scenes):
             raise ValueError("Tipo de bloque visual inválido")
         if any(scene.role not in ("content", "opening", "closing") or
@@ -119,7 +133,8 @@ class Project:
             raise ValueError("Configuración de subtítulos inválida")
         if project.start_color not in ("black", "white") or project.end_color not in ("black", "white"):
             raise ValueError("Color de fundido inválido")
-        if (not isinstance(project.music, dict) or any(type(v) not in (int, float) or not 0 <= v <= 1
+        if (not isinstance(project.music, dict) or not isinstance(project.narration_defaults, dict)
+                or any(type(v) not in (int, float) or not 0 <= v <= 1
                 for v in (project.voice_volume, project.music_volume))):
             raise ValueError("Configuración de música o volumen inválida")
         if project.video_auto is not None and type(project.video_auto) is not bool:

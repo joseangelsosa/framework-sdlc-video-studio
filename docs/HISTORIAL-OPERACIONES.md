@@ -30,3 +30,10 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | video_auto | movie | Intervalo del vídeo |
 | video_colors | gradient | Colores de fundido del vídeo |
 | subtitles | subtitles | Subtítulos · estilo o visibilidad |
+
+## Operaciones de archivo
+
+| Operación | Icono | Texto |
+|---|---|---|
+| open_project | folder_open | Abrir proyecto |
+| save_project | save | Guardar proyecto |

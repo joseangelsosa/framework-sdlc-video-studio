@@ -1,0 +1,13 @@
+{
+  "huella": "7de8181bded41633df22c02d74999e2f15080de016c1ea191e7761f23748f6f5",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "El cambio reemplaza Proyecto y ajustes por Abrir y Guardar; conserva la creación guiada, controles de montaje y configuración local independiente.",
+    "reglas": "Las respuestas de la segunda ronda concretan un solo ZIP autocontenido por guardado y limpieza de la copia de trabajo al cambiar o cerrar la sesión. El título propone el nombre; los archivos de salida permanecen. El estado de archivo incluye también la última resolución final utilizada para reproducir los valores seleccionados. El responsable pidió que el primer guardado proponga Documents/Video Studio, con el ZIP nombrado por el título.",
+    "escenarios": "Los requisitos de persistencia, estado de edición y ciclo temporal cubren ida y vuelta sin assets previos, guardado fallido, apertura anterior, selección, avisos y limpieza. Se incluye la distinción entre importar contenido y reabrir narraciones pendientes o existentes. La reapertura comprueba la resolución junto a selección, escala y cursor. Se incluye el primer guardado con la carpeta predeterminada aún ausente.",
+    "excepciones": "Los archivos inválidos o ausentes impiden sustituir el montaje o crear un ZIP incompleto; se confirma la sobrescritura y la raíz anterior se mantiene hasta una apertura exitosa.",
+    "coherencia": "Proposal y design distinguen el ZIP de contenido inicial del ZIP completo; ambos usan raíz temporal. El modelo Project existente se reutiliza y la selección se serializa con el contenedor. No se altera el historial de sesión aprobado. El delta local-narration concreta la generación inicial y conserva los pendientes al reabrir; content-exchange retira el requisito de creación manual, manteniendo el ZIP de contenido. El destino elegido y las reglas de sobrescritura se conservan para siguientes guardados."
+  }
+}

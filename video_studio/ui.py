@@ -1,4 +1,5 @@
 """Editor local de Video Studio."""
+import asyncio
 from copy import deepcopy
 import base64
 from dataclasses import asdict
@@ -20,16 +21,18 @@ from video_studio.help_center import create_help_center
 from video_studio.edit_history import EditHistory
 from video_studio.editor_controls import set_track_volume, zoom_scale
 from video_studio.image_track import MAX_IMAGE, add_curtain
-from video_studio.operation_catalog import Description, describe
+from video_studio.operation_catalog import Description, FILE_OPERATIONS, describe
 from video_studio.operation_progress import reserve_export
 from video_studio.pronunciation import from_rows, spoken_text
 from video_studio.ripple import toggle_link, validate_links
 from video_studio.package_import import MAX_ZIP, create_from_package
 from video_studio.project import Project, asset_path, store_asset
+from video_studio.project_files import (SessionWorkspace, copy_legacy, default_project_directory, editor_state, project_filename,
+                                        read_archive, snapshot, write_archive)
 from video_studio.render import RESOLUTIONS, audio_duration, render_timeline, validate_media
 from video_studio.subtitles import Cue, scene_cues, source_duration, estimate_cues, validate_cues
 from video_studio.subtitle_image import render_subtitle
-from video_studio.timeline import (FPS, append_scene, delete_clips, edit_clip, frames, initialize, move_clips,
+from video_studio.timeline import (FPS, append_scene, delete_clips, edit_clip, frames, move_clips,
                                    resize_automatic, sync_music_extent)
 from video_studio.timeline_view import STYLE_AND_SCRIPT, timeline_html
 from video_studio.video_range import set_automatic, set_boundary
@@ -81,7 +84,25 @@ def build_editor():
     state = {"project": None, "root": None, "selected": None, "selected_ids": [], "busy": False, "preview_hash": None,
              "preview": None, "scale": 70, "generating": None, "track_token": ""}
     history = EditHistory()
-    ui.add_body_html(STYLE_AND_SCRIPT)
+    workspace = SessionWorkspace()
+    state.update(saved_hash=None, save_path=None, closing=False, resolution="720p")
+
+    async def close_session():
+        state["closing"] = True
+        while state["busy"]:
+            await asyncio.sleep(0.1)
+        await background.io_bound(workspace.close)
+
+    client.on_delete(close_session)
+    ui.add_body_html(STYLE_AND_SCRIPT + """<script>
+        window.videoStudioProjectDirty = false;
+        window.addEventListener('beforeunload', event => {
+            if (window.videoStudioProjectDirty) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        });
+    </script>""")
     dark = ui.dark_mode(True)
     open_help = create_help_center()
     def described(button, label):
@@ -93,26 +114,32 @@ def build_editor():
         with ui.row().classes("items-center gap-1").style("grid-column:3"):
             described(ui.button(icon="brightness_6", on_click=dark.toggle).props("flat round"),
                       "Alternar tema claro y oscuro")
+            described(ui.button(icon="settings", on_click=lambda: settings_dialog.open()).props("flat round"),
+                      "Configuración local de herramientas")
             described(ui.button(icon="help_outline", on_click=lambda: open_help()).props("flat round"),
                       "Abrir ayuda de Video Studio")
     async def upload_package(event):
-        if state["busy"]:
+        if state["busy"] or state["closing"]:
             notify("Espera a que termine la operación", type="warning")
             return
         state["busy"] = True
         begin_operation("Importando proyecto ZIP")
+        root = None
         try:
             data = await event.file.read()
-            project, root = await background.io_bound(create_from_package, data, Path.cwd() / "workspace")
+            project, root = await background.io_bound(create_from_package, data, workspace.path)
             await activate(project, root, new=True)
             finish_operation("Proyecto creado. Revisa las narraciones de cada bloque.")
             notify("Proyecto creado. Revisa las narraciones de cada bloque.",
                       type="positive", timeout=10000)
         except (OSError, ValueError, TypeError) as exc:
+            if root is not None and root != state["root"]:
+                await background.io_bound(workspace.release, root)
             finish_operation(str(exc))
             notify(str(exc), type="negative", timeout=10000)
         finally:
             state["busy"] = False
+            content_upload.reset()
 
     with ui.dialog() as zip_dialog, ui.card().classes("w-full max-w-4xl"):
         ui.label("Crear vídeo desde imágenes y guion").classes("text-xl font-bold")
@@ -130,20 +157,18 @@ def build_editor():
             with ui.column().classes("w-full gap-3"):
                 ui.label("2. Carga el ZIP").classes("text-lg font-semibold")
                 ui.label("Selecciona aquí el ZIP descargado para crear el proyecto.")
-                ui.upload(label="Seleccionar paquete ZIP", on_upload=upload_package, auto_upload=True,
+                content_upload = ui.upload(label="Seleccionar paquete ZIP", on_upload=upload_package, auto_upload=True,
                           max_file_size=MAX_ZIP,
                           on_rejected=lambda: notify("El ZIP supera el límite de 100 MiB", type="negative")
                           ).props("accept=.zip").classes("w-full")
         with ui.row():
             ui.button("Cerrar", on_click=zip_dialog.close).props("flat")
-    with ui.dialog() as project_dialog, ui.card().classes("w-full max-w-xl") as project_panel:
-        ui.label("Proyecto y ajustes").classes("text-xl font-bold")
-        directory = ui.input("Carpeta del proyecto", value=str(Path.cwd() / "workspace" / "mi-video")).classes("w-full")
-        title = ui.input("Título del nuevo proyecto", value="Mi vídeo").classes("w-full")
-        with ui.expansion("Configuración local").classes("w-full"):
-            ffmpeg = ui.input("FFmpeg", value="ffmpeg").classes("w-full")
-            ffprobe = ui.input("FFprobe", value="ffprobe").classes("w-full")
-            python = ui.input("Python de Kokoro", value=narration.DEFAULT_PYTHON).classes("w-full")
+    with ui.dialog() as settings_dialog, ui.card().classes("w-full max-w-md"):
+        ui.label("Configuración local").classes("text-xl font-bold")
+        ffmpeg = ui.input("FFmpeg", value="ffmpeg").classes("w-full")
+        ffprobe = ui.input("FFprobe", value="ffprobe").classes("w-full")
+        python = ui.input("Python de Kokoro", value=narration.DEFAULT_PYTHON).classes("w-full")
+        ui.button("Cerrar", on_click=settings_dialog.close).props("flat")
 
     def error(exc):
         notify(str(exc), type="negative", timeout=10000)
@@ -151,9 +176,29 @@ def build_editor():
     def description(operation, **context):
         return describe(operation, state["project"], **context)
 
+    def current_editor():
+        return editor_state(state["project"], state["selected"], state["selected_ids"], state["scale"],
+                            state["resolution"])
+
+    def current_hash():
+        if state["project"] is None:
+            return None
+        data = snapshot(state["project"], current_editor())
+        return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+    def is_dirty():
+        return state["project"] is not None and current_hash() != state["saved_hash"]
+
+    def update_dirty():
+        ui.run_javascript(f"window.videoStudioProjectDirty = {str(is_dirty()).lower()};")
+
+    def save_working():
+        state["project"].save(state["root"], current_editor())
+        update_dirty()
+
     def save(operation, **context):
         entry = operation if isinstance(operation, Description) else description(operation, **context)
-        state["project"].save(state["root"])
+        save_working()
         if history.record(state["project"], entry.text, entry.icon):
             history_panel.refresh()
         if state["preview"]:
@@ -169,131 +214,153 @@ def build_editor():
         status.text = "Vista previa actualizada" if fresh else "Vista previa pendiente de actualizar"
         status.update()
 
-    async def activate(project, root, new=False):
-        default_pending = (project.music.get("pending") is True
-                           and project.music.get("source") == music.track_page(music.DEFAULT_TRACK))
-        if new or default_pending:
+    async def activate(project, root, new=False, editor_values=None, saved=False):
+        if new:
             try:
                 await background.io_bound(music.prepare_default, project, root, ffprobe.value)
-                await background.io_bound(project.save, root)
             except (OSError, ValueError, RuntimeError) as exc:
                 notify(f"No se pudo preparar la música local. Importa otro audio desde el selector. {exc}",
                        type="warning", timeout=10000)
-        state.update(project=project, root=root, selected=project.scenes[0].id if project.scenes else None, selected_ids=[],
+        values = editor_values if editor_values is not None else editor_state(
+            project, project.scenes[0].id if project.scenes else None)
+        await background.io_bound(project.save, root, values)
+        previous_root = state["root"]
+        state.update(project=project, root=root, **values, saved_hash=None, save_path=None,
                      preview_hash=None, preview=None, track_token=uuid4().hex)
+        if saved:
+            state["saved_hash"] = current_hash()
         history.reset(project)
         ui.run_javascript("window.videoStudioTimelineReset?.()")
         editor.refresh()
+        details.refresh()
         zip_dialog.close()
-        project_dialog.close()
+        open_dialog.close()
+        update_dirty()
         update_status()
-        schedule_narration(project)
+        if previous_root != root:
+            try:
+                await background.io_bound(workspace.release, previous_root)
+            except OSError as exc:
+                notify(f"No se pudo limpiar la carpeta anterior: {exc}", type="warning")
+        if new:
+            schedule_narration(project)
 
     def schedule_narration(project):
         async def generate_pending():
-            if state["project"] is project and not state["busy"]:
+            if state["project"] is project and not state["busy"] and not state["closing"]:
                 pending = [scene for scene in project.scenes if not scene.audio and scene.script.strip()]
                 if pending:
                     await generate_scenes(pending)
         with client:
             ui.timer(0.1, generate_pending, once=True)
 
-    async def open_project(create=False):
-        if state["busy"]:
+    def choose_project(action):
+        if state["busy"] or state["closing"]:
+            notify("Espera a que termine la operación", type="warning")
+            return
+        if not is_dirty():
+            action()
+            return
+        with ui.dialog() as dialog, ui.card().classes("w-full max-w-md"):
+            ui.label("Hay cambios sin guardar").classes("text-lg font-bold")
+            ui.label("Si abres otro proyecto, se eliminará la copia temporal del montaje actual. "
+                     "Cancela y guarda el proyecto si quieres conservarlo.")
+            def proceed():
+                dialog.close()
+                action()
+            with ui.row():
+                ui.button("Cancelar", on_click=dialog.close).props("flat")
+                ui.button("Continuar sin guardar", on_click=proceed, color="negative")
+        dialog.open()
+
+    async def open_saved_project(source, legacy=False):
+        if state["busy"] or state["closing"]:
             notify("Espera a que termine la operación", type="warning")
             return
         state["busy"] = True
-        begin_operation("Abriendo proyecto" if not create else "Creando proyecto")
+        begin_operation("Abriendo proyecto")
+        temporary = None
+        root = None
         try:
-            if not directory.value or not directory.value.strip():
-                raise ValueError("Indica una carpeta")
-            root = Path(directory.value).expanduser().resolve()
-            if create:
-                if not title.value.strip() or (root / "project.json").exists():
-                    raise ValueError("Indica un título y una carpeta sin proyecto")
-                project = content.create_default_project(title.value.strip())
-                project.save(root)
+            if legacy:
+                project, root, values = await background.io_bound(copy_legacy, source, workspace.path, ffprobe.value)
             else:
-                project = await background.io_bound(Project.load, root)
-                await background.io_bound(initialize, project, root, ffprobe.value)
-            await activate(project, root, new=create)
-            finish_operation("Proyecto preparado")
-        except (OSError, ValueError, KeyError, TypeError) as exc:
+                temporary = workspace.path / (uuid4().hex + ".zip")
+                await source.save(temporary)
+                project, root, values = await background.io_bound(read_archive, temporary, workspace.path)
+            await activate(project, root, editor_values=values, saved=not legacy)
+            finish_operation("Proyecto abierto")
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+            if root is not None and root != state["root"]:
+                await background.io_bound(workspace.release, root)
             finish_operation(str(exc))
             error(exc)
         finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
             if operation["active"]:
                 finish_operation("Apertura interrumpida")
             state["busy"] = False
 
-    with project_panel:
-        with ui.row():
-            ui.button("Crear proyecto", on_click=lambda: open_project(True))
-            ui.button("Abrir proyecto", on_click=lambda: open_project(False))
-            ui.button("Crear vídeo desde imágenes y guion", on_click=lambda: (project_dialog.close(), zip_dialog.open()))
-            ui.button("Cerrar", on_click=project_dialog.close).props("flat")
+    with ui.dialog() as open_dialog, ui.card().classes("w-full max-w-lg"):
+        ui.label("Abrir proyecto").classes("text-xl font-bold")
+        async def open_uploaded(event):
+            try:
+                await open_saved_project(event.file)
+            finally:
+                project_upload.reset()
+        project_upload = ui.upload(label="Seleccionar proyecto ZIP", auto_upload=True,
+                                   on_upload=open_uploaded).props("accept=.zip").classes("w-full")
+        with ui.expansion("Abrir un proyecto anterior de Video Studio").classes("w-full"):
+            legacy_source = ui.input("Ruta del project.json o su carpeta").classes("w-full")
+            async def open_legacy():
+                if not legacy_source.value.strip():
+                    error("Indica el archivo project.json de un proyecto anterior")
+                    return
+                await open_saved_project(legacy_source.value.strip(), legacy=True)
+            ui.button("Abrir proyecto anterior", on_click=open_legacy).props("flat")
+        ui.button("Cancelar", on_click=open_dialog.close).props("flat")
 
-    def show_prompt():
-        with ui.dialog() as dialog, ui.card().classes("w-full max-w-3xl"):
-            ui.label("Prompt y contrato para IA").classes("text-xl font-bold")
-            field = ui.textarea(value=content.prompt()).classes("w-full").props("autogrow")
-            with ui.row():
-                ui.button("Copiar prompt", on_click=lambda: ui.clipboard.write(field.value))
-                ui.button("Descargar ejemplo JSON", on_click=lambda: ui.download(
-                    json.dumps(content.example(), ensure_ascii=False, indent=2).encode(), "ejemplo.json", "application/json"))
-                ui.button("Cerrar", on_click=dialog.close)
-        dialog.open()
-
-    def import_dialog():
-        if state["busy"]:
+    def save_project_dialog():
+        project = state["project"]
+        if project is None or state["busy"] or state["closing"]:
             return
-        uploaded = {}
+        suggested = state["save_path"] or default_project_directory() / project_filename(project.title)
         with ui.dialog() as dialog, ui.card().classes("w-full max-w-xl"):
-            ui.label("Importar contenido").classes("text-xl font-bold")
-            ui.label("El proyecto se creará en la carpeta indicada arriba. Las imágenes se leen de la carpeta de origen.")
-            source = ui.input("Carpeta de origen de las imágenes").classes("w-full")
-            async def receive_json(event):
-                try:
-                    uploaded["data"] = json.loads((await event.file.read()).decode("utf-8"))
-                    notify("Contrato leído")
-                except (ValueError, UnicodeError) as exc:
-                    uploaded.clear()
-                    error(exc)
-            ui.upload(label="Contrato JSON", on_upload=receive_json, auto_upload=True).props("accept=.json")
-            async def do_import():
-                if state["busy"]:
-                    notify("Espera a que termine la operación", type="warning")
+            ui.label("Guardar proyecto").classes("text-xl font-bold")
+            ui.label("Se guardará un ZIP con el montaje y todos sus recursos.")
+            destination = ui.input("Archivo de proyecto", value=str(suggested)).classes("w-full")
+            overwrite = ui.checkbox("Reemplazar otro archivo si ya existe")
+            async def persist():
+                if state["project"] is not project or state["busy"] or state["closing"]:
                     return
                 state["busy"] = True
-                begin_operation("Importando proyecto")
+                begin_operation("Guardando proyecto")
                 try:
-                    if "data" not in uploaded or not source.value.strip() or not directory.value.strip():
-                        raise ValueError("Indica la carpeta de origen y carga el contrato")
-                    root = Path(directory.value).expanduser().resolve()
-                    if (root / "project.json").exists():
-                        raise ValueError("Usa una carpeta sin proyecto para importar")
-                    project = await background.io_bound(content.import_content, uploaded["data"],
-                                                        Path(source.value).expanduser(), root)
-                    project.save(root)
-                    await activate(project, root, new=True)
+                    if not destination.value.strip():
+                        raise ValueError("Indica el archivo de destino")
+                    target = Path(destination.value).expanduser().resolve()
+                    if target.is_relative_to(workspace.path):
+                        raise ValueError("Elige un destino fuera del espacio temporal")
+                    model, values, stamp = deepcopy(project), current_editor(), current_hash()
+                    replace = target == state["save_path"] or overwrite.value
+                    path = await background.io_bound(write_archive, model, state["root"], values, target, replace)
+                    state.update(saved_hash=stamp, save_path=path)
+                    update_dirty()
                     dialog.close()
-                    finish_operation("Proyecto importado")
-                except (OSError, ValueError, TypeError) as exc:
+                    finish_operation(f"Proyecto guardado en {path}")
+                    notify(f"Proyecto guardado en {path}", type="positive")
+                except (OSError, ValueError, TypeError, RuntimeError) as exc:
                     finish_operation(str(exc))
                     error(exc)
                 finally:
                     if operation["active"]:
-                        finish_operation("Importación interrumpida")
+                        finish_operation("Guardado interrumpido")
                     state["busy"] = False
             with ui.row():
-                ui.button("Importar proyecto", on_click=do_import)
-                ui.button("Cancelar", on_click=dialog.close)
+                ui.button("Guardar", icon="save", on_click=persist)
+                ui.button("Cancelar", on_click=dialog.close).props("flat")
         dialog.open()
-
-    with project_panel:
-        with ui.row():
-            ui.button("Ver prompt y contrato", on_click=show_prompt)
-            ui.button("Importar JSON y carpeta", on_click=import_dialog)
 
     status = ui.label("Sin proyecto").classes("text-amber-600")
     status.set_visibility(False)
@@ -314,6 +381,7 @@ def build_editor():
         primary = event.args.get("primary")
         clip = available.get(primary) if primary in state["selected_ids"] else None
         state["selected"] = clip.scene_id if clip else None
+        save_working()
         details.refresh()
         player.refresh()
 
@@ -325,6 +393,7 @@ def build_editor():
                 music_dialog()
                 return
             state["selected"] = clip.scene_id
+            save_working()
             details.refresh()
             details_dialog.open()
 
@@ -333,7 +402,7 @@ def build_editor():
         frame = event.args.get("frame")
         if project and type(frame) is int and frame >= 0:
             project.playhead_frame = frame
-            project.save(state["root"])
+            save_working()
 
     def move_event(event):
         if not state["project"]:
@@ -417,7 +486,7 @@ def build_editor():
         if history.restore(project, index):
             state["selected_ids"] = []
             state["selected"] = None
-            project.save(state["root"])
+            save_working()
             state.update(preview=None, preview_hash=None)
             details_dialog.close()
             editor.refresh()
@@ -464,10 +533,6 @@ def build_editor():
         editor.refresh()
         details.refresh()
         details_dialog.open()
-
-    def export_contract():
-        data = json.dumps(content.export_content(state["project"]), ensure_ascii=False, indent=2).encode()
-        ui.download(data, "contenido.json", "application/json")
 
     def remove_block(scene):
         with ui.dialog() as dialog, ui.card():
@@ -654,7 +719,7 @@ def build_editor():
         timer = ui.timer(0.2, drain)
         try:
             target = (root / "preview" / (uuid4().hex + ".mp4") if preview
-                      else reserve_export(root / "exports", project.title))
+                      else reserve_export(Path.cwd() / "workspace" / "exports", project.title))
             await background.io_bound(render_timeline, project, root, target, ffmpeg.value, ffprobe.value,
                                       resolution, preview, lambda value, message: updates.put((value, message)))
             drain()
@@ -802,6 +867,8 @@ def build_editor():
 
     def set_zoom(scale):
         state["scale"] = scale
+        if state["project"]:
+            save_working()
         editor.refresh()
 
     def export_dialog():
@@ -810,8 +877,13 @@ def build_editor():
             return
         with ui.dialog() as dialog, ui.card().classes("w-full max-w-md"):
             ui.label("Exportar vídeo").classes("text-xl font-bold")
-            resolution = ui.select(list(RESOLUTIONS), value="720p", label="Resolución final")
+            resolution = ui.select(list(RESOLUTIONS), value=state["resolution"], label="Resolución final")
             async def export():
+                if state["busy"]:
+                    notify("Espera a que termine la operación en curso", type="warning")
+                    return
+                state["resolution"] = resolution.value
+                save_working()
                 dialog.close()
                 await make_video(False, resolution.value)
             with ui.row():
@@ -1238,11 +1310,16 @@ def build_editor():
         with ui.element("div").classes("vs-top"):
             with ui.element("div").classes("vs-section vs-project-panel"):
                 ui.label("Nuevo proyecto").classes("vs-section-title")
-                described(ui.button("Crear vídeo desde imágenes y guion", icon="folder_zip", on_click=zip_dialog.open).props("outline"),
+                described(ui.button("Crear vídeo desde imágenes y guion", icon="folder_zip", on_click=lambda: choose_project(zip_dialog.open)).props("outline"),
                           "Crear vídeo desde imágenes y guion")
                 described(ui.button("Editar vídeo", icon="movie_edit").props("outline disable"), "Editar vídeo estará disponible próximamente")
-                described(ui.button("Abrir proyecto", icon="folder_open", on_click=project_dialog.open).props("flat"),
-                          "Abrir un proyecto guardado o crear uno")
+                with ui.row().classes("items-center gap-1"):
+                    described(ui.button(icon=FILE_OPERATIONS["open_project"].icon,
+                                        on_click=lambda: choose_project(open_dialog.open)).props("flat round"),
+                              "Abrir proyecto")
+                    described(ui.button(icon=FILE_OPERATIONS["save_project"].icon,
+                                        on_click=save_project_dialog).props("flat round"),
+                              "Guardar proyecto").set_enabled(bool(project))
             with ui.element("div").classes("vs-section vs-project-panel" + ("" if project else " vs-inactive")):
                 ui.label("Proyecto").classes("vs-section-title")
                 def title_changed(event):
@@ -1251,8 +1328,6 @@ def build_editor():
                         save("title")
                 ui.input("Título del vídeo", value=project.title if project else "", on_change=title_changed).classes("w-full").set_enabled(bool(project))
                 with ui.row().classes("items-center gap-2"):
-                    described(ui.button("Proyecto y ajustes", on_click=project_dialog.open).props("flat"),
-                              "Proyecto y ajustes").set_enabled(bool(project))
                     described(ui.button("Voz del proyecto", on_click=voice_dialog).props("flat"),
                               "Configurar voz del proyecto").set_enabled(bool(project))
                     described(ui.button("Pronunciación", icon="record_voice_over", on_click=pronunciation_dialog).props("flat"),

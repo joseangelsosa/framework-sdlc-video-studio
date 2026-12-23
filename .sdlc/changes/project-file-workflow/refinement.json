@@ -1,0 +1,84 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Abrir y guardar el montaje en un archivo ZIP autocontenido y liberar los recursos de la sesión.",
+    "alcance": "Controles de apertura y guardado, formato ZIP con JSON completo y recursos referenciados, recuperación de proyectos anteriores, espacio de trabajo temporal y aviso de cambios pendientes. Mantener creación guiada y ajustes funcionales de voz, pronunciación y fundidos; configuración de herramientas en control independiente.",
+    "actores": "Persona que edita el vídeo localmente.",
+    "reglas": "Un único ZIP por guardado, con nombre por defecto del vídeo en `~/Documents/Video Studio/`, carpeta creada al primer guardado si no existe. Copia de trabajo automática interna que se elimina al cambiar o cerrar la sesión; conservar archivos guardados, exportaciones y proyectos anteriores. Abrir recupera el estado sin regenerar recursos. Al sustituir un montaje con cambios, avisar y permitir cancelar. Al cerrar una página con cambios, usar el aviso nativo del navegador.",
+    "datos": "Todos los campos de Project, escenas, clips, referencias, música, voces, pronunciación, subtítulos, marcas, estilos, selección actual, escala y resolución de salida; guardar los archivos referenciados sin duplicar; metadatos de formato versionados.",
+    "excepciones": "ZIP inválido o incompleto no sustituye el montaje activo. Guardado fallido conserva montaje y archivo previo. Proyectos antiguos se copian al espacio temporal sin eliminar el original. Una desconexión breve no elimina el montaje hasta que la página expire. Las salidas MP4 se guardan fuera del espacio temporal.",
+    "escenarios": "Guardar y reabrir ZIP tras borrar assets; preservar valores y archivos; rechazar archivos ausentes o peligrosos; abrir proyecto anterior; nuevo montaje desde ZIP de contenido; cancelar cambio con cambios pendientes; limpiar sesión sin eliminar salidas ni originales.",
+    "fuentes": "Petición del responsable; video_studio/project.py, ui.py, package_import.py, music.py y narration.py; especificaciones project-management y guided-editor. Petición posterior del responsable de guardar por defecto en Documents/Video Studio."
+  },
+  "preguntas": [
+    {
+      "id": "formato",
+      "tipo": "refinamiento",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "¿Cómo quieres conservar los recursos al guardar el proyecto?",
+      "motivo": "Determinar si el fichero de configuración será suficiente y si se ofrecerá un paquete portable.",
+      "opciones": [
+        "JSON con referencias a esos recursos y ZIP completo opcional (recomendado)",
+        "Solo JSON con referencias a esos recursos",
+        "Solo ZIP autocontenido"
+      ],
+      "recomendacion": "JSON con referencias a esos recursos y ZIP completo opcional (recomendado)",
+      "justificacion": "El JSON permite guardar rápidamente y el ZIP trasladar todo el montaje.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "la 1ra opción es correcta pero no debes generar dos ficheros, tienes que generar uno solo, porque si no va a ser confuso para el usuario tener dos ficheros.",
+      "estado": "respondida"
+    },
+    {
+      "id": "guardado",
+      "tipo": "refinamiento",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "¿Qué comportamiento quieres para el guardado?",
+      "motivo": "Determinar cómo conservar el trabajo y cuándo actualizar el fichero elegido.",
+      "opciones": [
+        "Guardar explícitamente el JSON con el título del vídeo y mantener una copia de trabajo automática (recomendado)",
+        "Guardar únicamente cuando pulse Guardar, avisando antes de descartar cambios"
+      ],
+      "recomendacion": "Guardar explícitamente el JSON con el título del vídeo y mantener una copia de trabajo automática (recomendado)",
+      "justificacion": "Conservar la recuperación automática actual y distinguirla del fichero que elige el usuario.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Guardar explícitamente el JSON con el título del vídeo y mantener una copia de trabajo automática (recomendado)",
+      "estado": "respondida"
+    },
+    {
+      "id": "zip",
+      "tipo": "refinamiento",
+      "ronda": 2,
+      "critica": true,
+      "pregunta": "Si los recursos temporales se eliminan al terminar la sesión, ¿qué archivo debe generar Guardar proyecto?",
+      "motivo": "El JSON de referencias puede perder los recursos al limpiar assets.",
+      "opciones": [
+        "Un ZIP por defecto con el JSON y todos los recursos, listo para reabrir (recomendado)",
+        "Elegir JSON o ZIP al guardar; el JSON se podrá abrir con recursos ausentes"
+      ],
+      "recomendacion": "Un ZIP por defecto con el JSON y todos los recursos, listo para reabrir (recomendado)",
+      "justificacion": "El JSON de referencias puede perder los recursos al limpiar assets.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Un ZIP por defecto con el JSON y todos los recursos, listo para reabrir (recomendado)",
+      "estado": "respondida"
+    },
+    {
+      "id": "limpieza",
+      "tipo": "refinamiento",
+      "ronda": 2,
+      "critica": true,
+      "pregunta": "¿Cuándo quieres liberar los archivos temporales del montaje?",
+      "motivo": "Evitar acumulación de assets tras cerrar o cambiar de proyecto.",
+      "opciones": [
+        "Al cambiar de proyecto o cerrar la sesión, avisando si hay cambios pendientes de guardar (recomendado)",
+        "Mediante una acción manual de limpieza al terminar de editar"
+      ],
+      "recomendacion": "Al cambiar de proyecto o cerrar la sesión, avisando si hay cambios pendientes de guardar (recomendado)",
+      "justificacion": "Evitar acumulación de assets tras cerrar o cambiar de proyecto.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Al cambiar de proyecto o cerrar la sesión, avisando si hay cambios pendientes de guardar (recomendado)",
+      "estado": "respondida"
+    }
+  ]
+}
