@@ -1,0 +1,19 @@
+{
+  "change": "visual-thumbnails-end-fades",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T12:12:29.530910+00:00",
+  "duration_seconds": 0.15,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "cebccda1455f2c43a7556c343b6451a77160e1b808e54f562f807d01a2044ec5",
+  "candidate_after": "cebccda1455f2c43a7556c343b6451a77160e1b808e54f562f807d01a2044ec5",
+  "local_log": ".sdlc/local/3fe17bb2-c8c8-4949-9355-72ccf3365b19.log",
+  "type": "generic"
+}

@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "ficha": {
+    "objetivo": "Visualizar audio y delimitar el cierre del vídeo.",
+    "alcance": "Ondas reales, guía al ampliar, marcas de inicio y fin persistentes, fade musical de 2 segundos, catálogo JSON y URLs Pixabay.",
+    "actores": "Persona que edita el montaje.",
+    "reglas": "La música se repite si hace falta. Sin marcas se usa todo el montaje. El fade se limita al intervalo disponible.",
+    "datos": "Fotogramas, duración de origen, procedencia de música y marcas.",
+    "excepciones": "Una URL ajena o descarga fallida conserva la música previa. Audio ilegible sin onda.",
+    "escenarios": "Ampliar clips con guía, recuperar marcas, exportar con fade, elegir siete temas o añadir URL.",
+    "fuentes": "Petición del usuario y ficha presentada en la conversación."
+  },
+  "preguntas": [
+    {
+      "id": "validacion-1",
+      "tipo": "validacion",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "¿Apruebas esta propuesta?",
+      "motivo": "Validar alcance funcional.",
+      "opciones": [
+        "Aprobar",
+        "Corregir"
+      ],
+      "recomendacion": "Aprobar",
+      "justificacion": "Cubre los escenarios presentados.",
+      "presentacion": "Ficha Ondas y cierre de vídeo en la conversación.",
+      "contenido": "b05a0159839bc3e3d5227e36185483da3613ff95b76f9e809b00e54154d79093",
+      "respuesta": "apruebo, continúa",
+      "estado": "aprobada"
+    }
+  ],
+  "aprobacion": {
+    "huella": "ccf433727f5508d96ce0cd79ae101ef2b14dd3f8bc76f49b211c0c118ee1ff77",
+    "responsable": "Responsable del proyecto",
+    "decision": "apruebo, continúa"
+  }
+}

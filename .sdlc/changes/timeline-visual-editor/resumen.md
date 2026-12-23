@@ -20,3 +20,10 @@ Editor visual con pistas de imagen y audio, ajuste temporal con ratón, guion po
 - `checks/833b054d-f7d1-45b5-bcfc-562e34e740b0.json` registra la validación OpenSpec estricta correcta.
 - En el navegador se comprobó el ajuste de un borde y su persistencia, la vista del prompt y el flujo de dos bloques con Kokoro, Reload y exportación. FFprobe confirmó H.264 a 1280 × 720 y AAC, con duración de 2.5 s.
 - La revisión semántica cubrió las pistas, la importación, la persistencia, la narración y los perfiles de montaje. El aviso dinámico y el tratamiento de WAV inválidos se corrigieron y se repitieron las comprobaciones. La interfaz se comprobó antes de la última corrección, limitada a la validación del WAV.
+
+## Cierre de la versión estable
+Decisión del responsable: vale, tenemos versión estable. Guarda todas las specs abiertas, y hagamos commit y push.
+
+Candidata aceptada: `2df2ba2ab94c9c97e4d4871c7c790173b6a25693e9eeef111cf4a845c53f4cec`
+
+Archivo OpenSpec: `openspec/changes/archive/2026-12-23-timeline-visual-editor`. Comprobaciones actualizadas y control de aceptación correcto.

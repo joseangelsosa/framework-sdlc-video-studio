@@ -1,0 +1,19 @@
+{
+  "change": "preview-with-short-audio",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T13:17:05.332914+00:00",
+  "duration_seconds": 0.144,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "6524f9a9749eb2b3c37296368e6bd55ad1d5babed4547366e71ccd66af28b1f4",
+  "candidate_after": "6524f9a9749eb2b3c37296368e6bd55ad1d5babed4547366e71ccd66af28b1f4",
+  "local_log": ".sdlc/local/cf9b79f8-29dd-4907-9261-3c89e1e8a347.log",
+  "type": "generic"
+}

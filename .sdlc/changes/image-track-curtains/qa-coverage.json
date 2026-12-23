@@ -1,0 +1,83 @@
+{
+  "refinement": "e90444e6ca2b3d8e6abf1a368076d1d62d43df883536f8ace3669024626d0970",
+  "scenarios": {
+    "image-track-import::Colocación automática::Antes del primer clip": {
+      "decisions": [
+        "tipo"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_positions"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Hueco intermedio": {
+      "decisions": [
+        "posicion"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_positions"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Sobre un clip": {
+      "decisions": [
+        "posicion"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_positions"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Sin clip a la derecha": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_positions"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Track vacío": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_manual_start_and_empty_track"
+        }
+      ]
+    },
+    "image-track-import::Imagen independiente::Guardar y abrir": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_persistence_and_contract_without_voice"
+        }
+      ]
+    },
+    "image-track-import::Imagen independiente::Archivo inválido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_invalid_file_leaves_project_unchanged"
+        }
+      ]
+    },
+    "image-track-import::Imagen independiente::Fin manual": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_persistence_and_contract_without_voice"
+        }
+      ]
+    }
+  }
+}

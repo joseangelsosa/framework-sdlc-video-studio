@@ -1,0 +1,13 @@
+{
+  "huella": "e90444e6ca2b3d8e6abf1a368076d1d62d43df883536f8ace3669024626d0970",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Carga externa directa al track visual, sin generar voz.",
+    "reglas": "La posición decide el inicio o final y el siguiente visual determina la duración.",
+    "escenarios": "Se cubren huecos iniciales e intermedios, suelta sobre clip, final y track vacío.",
+    "excepciones": "Los archivos inválidos no alteran el montaje y el fin manual se amplía cuando es necesario.",
+    "coherencia": "El diseño conserva clips visuales independientes y el historial de edición."
+  }
+}

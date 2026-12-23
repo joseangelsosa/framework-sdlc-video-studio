@@ -1,0 +1,6 @@
+{
+  "candidate": "12e902ac7a10f4e792deb179cd25b1f9b6dd50aa2a018133a1527e671d3dd745",
+  "findings": [],
+  "qa_coverage": "98ed2591bc94b6a3575f394ac3d9fc5f70397e605f828aff30597550a12f427b",
+  "qa_notes": "Revisión de la ficha y los ocho escenarios. Se contrastaron límites, persistencia, ondas, guía HTML, validación de dominios y exportación con audio real. Los gestos del navegador y las descargas reales de Pixabay quedan sin verificación interactiva por falta de conexión directa."
+}

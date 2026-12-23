@@ -1,0 +1,32 @@
+{
+  "refinement": "dc47801772fbe4cba0cac4048a29ae389c0d43d4bab47147d547d16eb72d0021",
+  "scenarios": {
+    "independent-audio::Audio más corto que el vídeo::Cortinilla final": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_short_audio_preview.ShortAudioPreviewTests.test_preview_and_export_preserve_curtain_after_voice"
+        }
+      ]
+    },
+    "independent-audio::Audio más corto que el vídeo::Recorte sin audio disponible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_short_audio_preview.ShortAudioPreviewTests.test_crop_beyond_source_is_silent"
+        }
+      ]
+    },
+    "independent-audio::Estado ocupado::Operación en curso": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_short_audio_preview.PreviewStatusTests.test_busy_preview_has_visible_feedback"
+        }
+      ]
+    }
+  }
+}

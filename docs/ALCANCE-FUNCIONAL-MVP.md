@@ -72,3 +72,23 @@ Delete y Backspace eliminan los clips seleccionados sin mover los restantes, aun
 Cada acción del historial muestra un icono y una descripción del elemento afectado. El catálogo se mantiene en [HISTORIAL-OPERACIONES.md](HISTORIAL-OPERACIONES.md).
 
 Cada sesión comienza en modo oscuro y permite cambiar al modo claro. Las marcas automáticas siguen los límites de los clips de imagen, voz y música. Al marcar manualmente un límite se conservan ambos valores hasta recuperar el ajuste automático. La vista previa y la exportación comparten el intervalo y el fade musical.
+
+## Miniaturas y fundidos del vídeo
+
+Los clips de imagen muestran una miniatura proporcional. Si falta el archivo se conserva la etiqueta del bloque. Los controles Fundidos del proyecto permiten elegir blanco o negro para el inicio y el final de forma independiente. Ambos colores son negros por defecto, también al abrir proyectos anteriores.
+
+La vista previa y la exportación disuelven desde el color inicial y hacia el final durante un máximo de medio segundo por extremo. Los fundidos se limitan a la mitad del intervalo disponible y conservan la duración del montaje. Una salida de un fotograma usa el color inicial.
+
+## Creación guiada desde imágenes y guion
+
+La acción Crear vídeo desde imágenes y guion abre un modal con instrucciones y copia directa del prompt y del JSON de ejemplo. La IA del usuario debe aclarar el objetivo y los materiales disponibles antes de preparar el ZIP. El control de carga aparece a la derecha en pantallas amplias. Las miniaturas de la línea de tiempo se alinean a la izquierda de cada bloque.
+
+## Cortinillas desde el track de imágenes
+
+Se puede arrastrar una imagen externa al track de imágenes o usar su botón de carga en el cursor. Si se suelta antes del primer visual, rellena desde el inicio del vídeo. En un hueco posterior comienza en la suelta y termina donde empieza el siguiente visual. Si se suelta sobre un visual, se coloca al terminar el último. Sin visual a la derecha dura dos segundos.
+
+Las cortinillas se guardan sin voz ni guion. Si superan el fin manual de salida, la marca se amplía para incluirlas.
+
+## Audio independiente de la imagen
+
+La vista previa y la exportación mantienen la duración del intervalo visual aunque la voz termine antes. El tramo restante queda en silencio si no hay otra pista de audio. Un recorte de voz situado después del archivo fuente también produce silencio.

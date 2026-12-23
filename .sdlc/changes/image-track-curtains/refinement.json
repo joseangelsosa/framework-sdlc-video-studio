@@ -1,0 +1,17 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Añadir imágenes externas al track visual como cortinillas.",
+    "alcance": "Carga por suelta, ubicación automática y duración según huecos.",
+    "actores": "Persona que edita la línea de tiempo.",
+    "reglas": "Antes del primer clip se rellena desde el inicio del vídeo. En un hueco se rellena hasta el siguiente visual. Sin visual a la derecha se usan dos segundos.",
+    "datos": "Imagen externa, posición en fotogramas y límites de salida.",
+    "excepciones": "Una suelta sobre un clip se coloca tras el último visual. Un archivo inválido no altera el montaje.",
+    "escenarios": "Inicio, hueco intermedio, suelta sobre clip, final, track vacío y persistencia.",
+    "fuentes": "Petición del usuario y respuestas explícitas sobre posición y detección automática."
+  },
+  "preguntas": [
+    {"id":"posicion","tipo":"negocio","ronda":1,"critica":true,"pregunta":"¿Dónde comienza la final?","motivo":"Determina la ubicación al soltar.","opciones":[],"recomendacion":null,"justificacion":"Evita solapamientos.","respuesta":"en el punto donde la suelto si no hay un elemento allí, si existe un elemento, al terminar el último bloque visual."},
+    {"id":"tipo","tipo":"negocio","ronda":1,"critica":true,"pregunta":"¿Cómo se elige el tipo?","motivo":"Define el flujo de carga.","opciones":[],"recomendacion":null,"justificacion":"Determina la interacción.","respuesta":"Detectarlo automáticamente según la posición"}
+  ]
+}

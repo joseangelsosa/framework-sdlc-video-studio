@@ -17,20 +17,27 @@ def example():
          "image": "B002.png", "image_prompt": "Describe la segunda imagen horizontal sin texto.", "duration_seconds": 5}]}
 
 
+def example_json():
+    return json.dumps(example(), ensure_ascii=False, indent=2)
+
+
 def prompt():
-    return ("Prepara el contenido de un vídeo a partir del tema y las instrucciones que añadiré al final. "
-            "Divide el guion en bloques ordenados, cada uno con una idea y una imagen horizontal 16:9. "
-            "Escribe el texto exacto que se narrará en script. Genera una imagen por bloque sin texto incrustado "
-            "y entrégala con el nombre indicado en image. Usa identificadores alfanuméricos únicos. "
-            "Entrega un archivo JSON válido con version igual a 1, title y blocks en el orden de montaje. "
-            "Cada bloque requiere id, script e image. Incluye image_prompt con una descripción visual detallada. "
-            "duration_seconds es opcional y debe ser positivo. "
-            "No incluyas comentarios en el JSON. Entrega un único archivo ZIP con el JSON llamado "
-            "AIDT_Video.json y todas las imágenes en la misma carpeta. Los nombres deben coincidir exactamente "
-            "con image en cada bloque. Si no puedes generar imágenes o un ZIP, indícalo y entrega el JSON "
-            "y los prompts de imagen para que pueda preparar el paquete.\n\n"
-            "Ejemplo del formato esperado\n" + json.dumps(example(), ensure_ascii=False, indent=2) +
-            "\n\nTema e instrucciones del vídeo\n[Escribe aquí tu tema, público y duración deseada]")
+    return ("Ayúdame a preparar un vídeo para Video Studio. Antes de crear el contenido, hazme las "
+            "preguntas funcionales necesarias para entender qué quiero construir. Pregunta por el objetivo, "
+            "el público, el tema, la duración y el estilo. Averigua qué imágenes y qué guion tengo ya, "
+            "y qué partes necesito que prepares. Espera mis respuestas y aclara las dudas pendientes.\n\n"
+            "Con esa información, organiza el guion en bloques ordenados. Escribe en script el texto exacto "
+            "que se narrará. Asocia una imagen horizontal 16:9 sin texto incrustado a cada bloque y "
+            "describe la imagen en image_prompt. Usa las imágenes que aporte o genera las que falten. "
+            "Usa identificadores alfanuméricos únicos.\n\n"
+            "Entrega un único ZIP descargable con AIDT_Video.json y todas las imágenes en la misma carpeta. "
+            "El JSON debe ser válido, con version igual a 1, title y blocks en orden. Cada bloque requiere "
+            "id, script e image. Los nombres de archivo deben coincidir exactamente con image. "
+            "duration_seconds es opcional y debe ser positivo. No incluyas comentarios en el JSON. "
+            "Si no puedes generar imágenes o un ZIP, indícalo y entrega el JSON y los prompts de imagen "
+            "para que pueda preparar el paquete.\n\n"
+            "Ejemplo del formato esperado\n" + example_json() +
+            "\n\nTema e instrucciones del vídeo\n[Escribe aquí tu tema o responde a las preguntas]")
 
 
 def export_content(project):
@@ -39,6 +46,8 @@ def export_content(project):
         image = Path(scene.image).name if scene.image else scene.pending_image or f"{scene.id}.png"
         block = {"id": scene.id, "script": scene.script, "image": image,
                  "image_prompt": scene.image_prompt or f"Imagen horizontal 16:9 sin texto para {scene.script}"}
+        if scene.visual_only:
+            block["visual_only"] = True
         clips = [clip for clip in project.clips or [] if clip.scene_id == scene.id and clip.kind == "image"]
         if clips:
             block["duration_seconds"] = (clips[0].end - clips[0].start) / 30
@@ -61,9 +70,12 @@ def import_content(data, source_directory, target_directory):
         if not isinstance(block, dict):
             raise ValueError("Bloque inválido")
         key, script, image = (block.get(field) for field in ("id", "script", "image"))
+        visual_only = block.get("visual_only", False)
+        if type(visual_only) is not bool:
+            raise ValueError(f"Tipo visual_only inválido en {key}")
         if not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9]+", key) or key in ids:
             raise ValueError("Identificador de bloque inválido o repetido")
-        if not isinstance(script, str) or not script.strip():
+        if not isinstance(script, str) or (not visual_only and not script.strip()):
             raise ValueError(f"Falta script en {key}")
         if (not isinstance(image, str) or not image or Path(image).name != image or "\\" in image
                 or Path(image).suffix.lower() not in IMAGE_EXTENSIONS):
@@ -77,11 +89,12 @@ def import_content(data, source_directory, target_directory):
         image_prompt = block.get("image_prompt", "")
         if not isinstance(image_prompt, str):
             raise ValueError(f"image_prompt inválido en {key}")
-        prepared.append((key, script, image, path, frames(seconds) if seconds is not None else DEFAULT_FRAMES, image_prompt))
+        prepared.append((key, script, image, path, frames(seconds) if seconds is not None else DEFAULT_FRAMES, image_prompt, visual_only))
         ids.add(key)
     project = Project(data["title"].strip(), clips=[])
-    for key, script, image, path, duration, image_prompt in prepared:
-        scene = Scene(id=key, script=script, pending_image=image, image_prompt=image_prompt)
+    for key, script, image, path, duration, image_prompt, visual_only in prepared:
+        scene = Scene(id=key, script=script, pending_image=image, image_prompt=image_prompt,
+                      visual_only=visual_only, linked=not visual_only)
         project.scenes.append(scene)
         if path is not None and path.is_file():
             store_asset(target_directory, scene, "image", image, path.read_bytes())

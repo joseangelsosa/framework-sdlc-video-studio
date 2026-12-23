@@ -20,7 +20,7 @@ MAX_JSON = 2 * MIB
 MAX_ENTRIES = 500
 
 
-def _image_matches(name, data):
+def image_matches(name, data):
     suffix = Path(name).suffix.lower()
     if suffix == ".png":
         return data.startswith(b"\x89PNG\r\n\x1a\n")
@@ -84,7 +84,7 @@ def read_package(data):
                 if member not in cache:
                     cache[member] = archive.read(entry)
                 image = cache[member]
-                if not _image_matches(name, image):
+                if not image_matches(name, image):
                     raise ValueError(f"El archivo {name} no coincide con su formato de imagen")
                 images[scene.id] = (name, image)
             return project, images

@@ -1,0 +1,50 @@
+{
+  "refinement": "414b34830db108abb5e48abfb668b5106cfb35ef758e7c54673d4a3845507826",
+  "scenarios": {
+    "guided-creation::Posición de miniaturas::Clip ancho": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_guided_creation.GuidedCreationTests.test_dialog_offers_copy_and_upload_without_json_view"
+        }
+      ]
+    },
+    "guided-creation::Creación guiada::Abrir creación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_guided_creation.GuidedCreationTests.test_dialog_offers_copy_and_upload_without_json_view"
+        }
+      ]
+    },
+    "guided-creation::Creación guiada::Copiar sin visualizar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_guided_creation.GuidedCreationTests.test_dialog_offers_copy_and_upload_without_json_view"
+        }
+      ]
+    },
+    "guided-creation::Preparación con IA externa::Preparar contenido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_guided_creation.GuidedCreationTests.test_prompt_guides_questions_and_uses_copyable_contract"
+        }
+      ]
+    },
+    "guided-creation::Preparación con IA externa::Cargar paquete": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_create_and_preserve_existing"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "refinement": "c2cec2b8543b4a26f3e817603876e622a290b6b462fa786df6a2943b5920c817",
+  "scenarios": {
+    "content-exchange::Importación de bloques::Contrato válido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline.TimelineTests.test_contract"
+        }
+      ]
+    },
+    "content-exchange::Importación de bloques::Contrato inválido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline.TimelineTests.test_contract"
+        }
+      ]
+    },
+    "content-exchange::Prompt reutilizable::Preparar contenido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline.TimelineTests.test_contract"
+        }
+      ]
+    },
+    "video-rendering::Vista previa bajo demanda::Recargar cambios": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_preview_and_export_use_auto_bounds"
+        }
+      ]
+    },
+    "project-management::Proyectos anteriores::Proyecto de escenas": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline.TimelineTests.test_migration_and_automatic_resize"
+        }
+      ]
+    },
+    "local-narration::Narración por bloque::Generación múltiple": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_narration.NarrationTests.test_generation_associates_valid_audio"
+        }
+      ]
+    },
+    "project-management::Persistencia temporal::Reapertura de edición": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline.TimelineTests.test_edit_and_persist"
+        }
+      ]
+    },
+    "local-narration::Guion desactualizado::Guion editado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project.ProjectTests.test_changed_script_rejects_generated_narration"
+        }
+      ]
+    },
+    "video-rendering::Vista previa bajo demanda::Cambios durante el montaje": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_preview_and_export_use_auto_bounds"
+        }
+      ]
+    },
+    "timeline-editor::Ajuste con el ratón::Ajuste de borde": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline.TimelineTests.test_edit_and_persist"
+        }
+      ]
+    },
+    "video-rendering::Exportación determinista::Dos bloques editados": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline.TimelineTests.test_preview_with_gaps"
+        }
+      ]
+    },
+    "timeline-editor::Pistas visuales::Proyecto organizado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline.TimelineTests.test_edit_and_persist"
+        }
+      ]
+    },
+    "timeline-editor::Guion del corte::Selección de imagen": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project.ProjectTests.test_asset_import_and_contract"
+        }
+      ]
+    },
+    "video-rendering::Exportación determinista::Dos escenas completas": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_render_integration.RenderIntegrationTests.test_two_scenes"
+        }
+      ]
+    },
+    "local-narration::Narración por bloque::Fallo parcial": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_narration.NarrationTests.test_failure_preserves_previous_audio"
+        }
+      ]
+    },
+    "timeline-editor::Ajuste con el ratón::Tiempo inválido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline.TimelineTests.test_edit_and_persist"
+        }
+      ]
+    },
+    "video-rendering::Exportación determinista::Fallo de montaje": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_render.RenderTests.test_render_order_and_failure_cleanup"
+        }
+      ]
+    },
+    "timeline-editor::Independencia de pistas::Imagen desplazada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ripple.RippleTests.test_unlinked_image_and_voice_move_independently"
+        }
+      ]
+    },
+    "content-exchange::Importación de bloques::Imagen pendiente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project.ProjectTests.test_missing_and_invalid_assets"
+        }
+      ]
+    }
+  }
+}

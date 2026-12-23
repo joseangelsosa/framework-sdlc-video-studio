@@ -1,0 +1,7 @@
+{
+  "change": "visual-thumbnails-end-fades",
+  "number": 2,
+  "reason": "La prueba de arranque simula NiceGUI sin app. Diferir la importación de app hasta registrar una miniatura para conservar el arranque.",
+  "candidate": "de9cba9a451002e27b9f289e37a9f86b63b4ac6d1478588d882fc86487fe2e99",
+  "date": "2026-12-23T12:12:21.357470+00:00"
+}

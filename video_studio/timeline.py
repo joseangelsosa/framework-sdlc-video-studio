@@ -28,11 +28,13 @@ def validate_clips(project):
     if project.clips is None:
         return
     scenes = {scene.id for scene in project.scenes}
+    visual_only = {scene.id for scene in project.scenes if scene.visual_only}
     ids = set()
     tracks = {"image": [], "audio": [], "music": []}
     for clip in project.clips:
         valid_owner = (clip.scene_id == "" and bool(project.music.get("file") or project.music.get("pending") is True)) if clip.kind == "music" else clip.scene_id in scenes
         if (not clip.id or clip.id in ids or not valid_owner or clip.kind not in tracks
+                or (clip.scene_id in visual_only and clip.kind != "image")
                 or any(type(value) is not int for value in (clip.start, clip.end, clip.offset))
                 or clip.start < 0 or clip.end <= clip.start or clip.offset < 0):
             raise ValueError("Elemento temporal inválido")
@@ -51,6 +53,10 @@ def append_scene(project, scene, duration=DEFAULT_FRAMES):
     if project.clips is None:
         project.clips = []
     start = max((clip.end for clip in project.clips if clip.kind != "music"), default=0)
+    if scene.visual_only:
+        project.clips.append(Clip(uuid4().hex, scene.id, "image", start, start + duration))
+        sync_music_extent(project)
+        return
     for kind in ("image", "audio"):
         project.clips.append(Clip(uuid4().hex, scene.id, kind, start, start + duration))
     for left, right in neighboring_blocks(project):

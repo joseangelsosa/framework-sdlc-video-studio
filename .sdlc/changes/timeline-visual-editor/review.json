@@ -1,4 +1,6 @@
 {
-  "candidate": "df18239f5eb54a72cfb88f97d451eb9d27c7a9458cee4c764b33538c1c0f4943",
-  "findings": []
+  "candidate": "2df2ba2ab94c9c97e4d4871c7c790173b6a25693e9eeef111cf4a845c53f4cec",
+  "findings": [],
+  "qa_notes": "Revisión de cierre de la candidata estable. Se contrastaron los escenarios con las pruebas actuales y los registros históricos. Las referencias de pruebas cubren la lógica y los flujos disponibles; la evidencia interactiva histórica consta en el resumen.",
+  "qa_coverage": "6d1e340699a183de592fd06e98617d57350daeb120595f8d815f0b5da1cdba32"
 }

@@ -16,6 +16,7 @@ class Description:
 
 OPERATIONS = {
     "add_block": Operation("add_circle", "Añadir · {target}"),
+    "add_image": Operation("add_photo_alternate", "Añadir cortinilla · {target}"),
     "delete_block": Operation("delete", "Eliminar · {target}"),
     "move": Operation("open_with", "Mover · {target}"),
     "trim": Operation("content_cut", "Recortar · {target}"),
@@ -37,6 +38,7 @@ OPERATIONS = {
     "video_start": Operation("movie", "Inicio del vídeo"),
     "video_end": Operation("movie", "Fin del vídeo"),
     "video_auto": Operation("movie", "Intervalo del vídeo"),
+    "video_colors": Operation("gradient", "Colores de fundido del vídeo"),
 }
 
 CLIP_NAMES = {"image": "Imagen", "audio": "Voz", "music": "Música"}

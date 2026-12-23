@@ -4,8 +4,10 @@ from dataclasses import asdict
 import hashlib
 from html import escape
 import json
+from functools import lru_cache
 import os
 from pathlib import Path
+import re
 from uuid import uuid4
 
 from nicegui import run as background, ui
@@ -13,6 +15,7 @@ from nicegui import run as background, ui
 from video_studio import content, music, narration
 from video_studio.edit_history import EditHistory
 from video_studio.editor_controls import set_track_volume, zoom_scale
+from video_studio.image_track import MAX_IMAGE, add_curtain
 from video_studio.operation_catalog import Description, describe
 from video_studio.ripple import toggle_link, validate_links
 from video_studio.package_import import MAX_ZIP, create_from_package
@@ -22,6 +25,12 @@ from video_studio.timeline import (FPS, append_scene, delete_clips, edit_clip, f
                                    resize_automatic, sync_music_extent)
 from video_studio.timeline_view import STYLE_AND_SCRIPT, timeline_html
 from video_studio.video_range import set_automatic, set_boundary
+
+
+@lru_cache(maxsize=1024)
+def image_route(path):
+    from nicegui import app
+    return app.add_static_file(local_file=path)
 
 
 def fingerprint(project):
@@ -38,7 +47,7 @@ def build_editor():
             ui.notify(message, **kwargs)
 
     state = {"project": None, "root": None, "selected": None, "selected_ids": [], "busy": False, "preview_hash": None,
-             "preview": None, "scale": 70, "generating": None}
+             "preview": None, "scale": 70, "generating": None, "track_token": ""}
     history = EditHistory()
     ui.add_body_html(STYLE_AND_SCRIPT)
     dark = ui.dark_mode(True)
@@ -66,14 +75,27 @@ def build_editor():
         finally:
             state["busy"] = False
 
-    with ui.dialog() as zip_dialog, ui.card().classes("w-full max-w-xl"):
-        ui.label("Abrir proyecto desde ZIP").classes("text-xl font-bold")
-        ui.label("Selecciona el paquete con el JSON y las imágenes.")
-        ui.upload(label="Seleccionar paquete ZIP", on_upload=upload_package, auto_upload=True,
-                  max_file_size=MAX_ZIP,
-                  on_rejected=lambda: notify("El ZIP supera el límite de 100 MiB", type="negative")).props("accept=.zip")
+    with ui.dialog() as zip_dialog, ui.card().classes("w-full max-w-4xl"):
+        ui.label("Crear vídeo desde imágenes y guion").classes("text-xl font-bold")
+        with ui.element("div").classes("grid grid-cols-1 md:grid-cols-2 gap-6 w-full"):
+            with ui.column().classes("w-full gap-3"):
+                ui.label("1. Prepara el contenido con tu IA").classes("text-lg font-semibold")
+                ui.label("Copia el prompt y pégalo en tu IA. Responde sus preguntas sobre el vídeo, "
+                         "las imágenes y el guion que ya tienes.")
+                ui.button("Copiar prompt", icon="content_copy",
+                          on_click=lambda: ui.clipboard.write(content.prompt()))
+                ui.label("El prompt incluye el formato JSON. También puedes copiarlo por separado.")
+                ui.button("Copiar JSON", icon="content_copy",
+                          on_click=lambda: ui.clipboard.write(content.example_json())).props("outline")
+                ui.label("Cuando tu IA prepare el ZIP con el JSON y las imágenes, descárgalo.")
+            with ui.column().classes("w-full gap-3"):
+                ui.label("2. Carga el ZIP").classes("text-lg font-semibold")
+                ui.label("Selecciona aquí el ZIP descargado para crear el proyecto.")
+                ui.upload(label="Seleccionar paquete ZIP", on_upload=upload_package, auto_upload=True,
+                          max_file_size=MAX_ZIP,
+                          on_rejected=lambda: notify("El ZIP supera el límite de 100 MiB", type="negative")
+                          ).props("accept=.zip").classes("w-full")
         with ui.row():
-            ui.button("Ver prompt para mi IA", on_click=lambda: show_prompt()).props("flat")
             ui.button("Cerrar", on_click=zip_dialog.close).props("flat")
     with ui.dialog() as project_dialog, ui.card().classes("w-full max-w-xl") as project_panel:
         ui.label("Proyecto y ajustes").classes("text-xl font-bold")
@@ -119,7 +141,7 @@ def build_editor():
                 notify(f"No se pudo preparar la música local. Importa otro audio desde el selector. {exc}",
                        type="warning", timeout=10000)
         state.update(project=project, root=root, selected=project.scenes[0].id if project.scenes else None, selected_ids=[],
-                     preview_hash=None, preview=None)
+                     preview_hash=None, preview=None, track_token=uuid4().hex)
         history.reset(project)
         ui.run_javascript("window.videoStudioTimelineReset?.()")
         editor.refresh()
@@ -165,7 +187,7 @@ def build_editor():
         with ui.row():
             ui.button("Crear proyecto", on_click=lambda: open_project(True))
             ui.button("Abrir proyecto", on_click=lambda: open_project(False))
-            ui.button("Nuevo desde ZIP", on_click=lambda: (project_dialog.close(), zip_dialog.open()))
+            ui.button("Crear vídeo desde imágenes y guion", on_click=lambda: (project_dialog.close(), zip_dialog.open()))
             ui.button("Cerrar", on_click=project_dialog.close).props("flat")
 
     def show_prompt():
@@ -483,8 +505,38 @@ def build_editor():
                 error(exc)
         return receive
 
+    async def upload_track_image(event):
+        project, root = state["project"], state["root"]
+        match = re.fullmatch(r"vsdrop-([0-9a-f]{32})-(\d+)\.(png|jpe?g|webp)", event.file.name, re.IGNORECASE)
+        if not project or state["busy"] or not match or match[1] != state["track_token"]:
+            notify("El proyecto cambió o la carga no es válida", type="warning")
+            return
+        token, frame, extension = match.groups()
+        state["busy"] = True
+        try:
+            data = await event.file.read()
+            if state["project"] is not project or state["track_token"] != token:
+                return
+            scene, clip = add_curtain(project, root, int(frame), "image." + extension.lower(), data)
+            state["selected"], state["selected_ids"] = scene.id, [clip.id]
+            save("add_image", scene_ids=[scene.id])
+            tracks.refresh()
+            player.refresh()
+            details.refresh()
+        except (OSError, ValueError, RuntimeError) as exc:
+            error(exc)
+        finally:
+            state["busy"] = False
+
+    ui.upload(on_upload=upload_track_image, auto_upload=True, multiple=True, max_file_size=MAX_IMAGE,
+              on_rejected=lambda: notify("Imagen incompatible o superior a 25 MiB", type="negative")
+              ).props("accept=.png,.jpg,.jpeg,.webp").classes("vs-track-upload").style("display:none")
+
     async def make_video(preview=False, resolution="720p"):
-        if state["busy"] or not state["project"]:
+        if not state["project"]:
+            return
+        if state["busy"]:
+            notify("Espera a que termine la operación en curso", type="warning")
             return
         project, root = deepcopy(state["project"]), state["root"]
         stamp = fingerprint(project)
@@ -537,7 +589,8 @@ def build_editor():
     def tracks():
         if state["project"]:
             ui.html(timeline_html(state["project"], state["selected"], state["scale"], state["generating"],
-                                  state["selected_ids"], state["root"], ffmpeg.value),
+                                  state["selected_ids"], state["root"], ffmpeg.value, image_url=image_route,
+                                  upload_token=state["track_token"]),
                     sanitize=False).classes("w-full")
 
     @ui.refreshable
@@ -549,6 +602,12 @@ def build_editor():
         project = state["project"]
         index = project.scenes.index(scene) + 1
         with ui.card().classes("w-full"):
+            if scene.visual_only:
+                ui.label("Cortinilla").classes("text-xl font-bold")
+                ui.upload(label="Reemplazar imagen", on_upload=upload(scene, "image"),
+                          auto_upload=True, max_file_size=MAX_IMAGE).props("accept=.png,.jpg,.jpeg,.webp")
+                ui.button("Eliminar cortinilla", on_click=lambda: remove_block(scene)).props("flat color=negative")
+                return
             ui.label(f"Detalles del bloque {index}").classes("text-xl font-bold")
             status_label = ui.label("Generando" if state["generating"] == scene.id else
                                     narration.narration_status(scene, project.narration_defaults)).classes("font-medium")
@@ -695,6 +754,26 @@ def build_editor():
                 ui.button("Cancelar", on_click=dialog.close).props("flat")
         dialog.open()
 
+    def fade_dialog():
+        project = state["project"]
+        if not project or state["busy"]:
+            return
+        with ui.dialog() as dialog, ui.card().classes("w-full max-w-sm"):
+            ui.label("Fundidos del vídeo").classes("text-xl font-bold")
+            colors = {"black": "Negro", "white": "Blanco"}
+            start = ui.select(colors, value=project.start_color, label="Color de inicio")
+            end = ui.select(colors, value=project.end_color, label="Color de final")
+            def apply_colors():
+                if state["project"] is project and not state["busy"]:
+                    if (project.start_color, project.end_color) != (start.value, end.value):
+                        project.start_color, project.end_color = start.value, end.value
+                        save("video_colors")
+                dialog.close()
+            with ui.row():
+                ui.button("Guardar", on_click=apply_colors)
+                ui.button("Cancelar", on_click=dialog.close).props("flat")
+        dialog.open()
+
     def track_action(event):
         action = event.args.get("action")
         if action == "voice_volume":
@@ -764,7 +843,8 @@ def build_editor():
         with ui.element("div").classes("vs-top"):
             with ui.element("div").classes("vs-section vs-project-panel"):
                 ui.label("Nuevo proyecto").classes("vs-section-title")
-                described(ui.button("Abrir ZIP", icon="folder_zip", on_click=zip_dialog.open).props("outline"), "Abrir proyecto desde ZIP")
+                described(ui.button("Crear vídeo desde imágenes y guion", icon="folder_zip", on_click=zip_dialog.open).props("outline"),
+                          "Crear vídeo desde imágenes y guion")
                 described(ui.button("Editar vídeo", icon="movie_edit").props("outline disable"), "Editar vídeo estará disponible próximamente")
                 described(ui.button("Abrir proyecto", icon="folder_open", on_click=project_dialog.open).props("flat"),
                           "Abrir un proyecto guardado o crear uno")
@@ -780,6 +860,8 @@ def build_editor():
                               "Proyecto y ajustes").set_enabled(bool(project))
                     described(ui.button("Voz del proyecto", on_click=voice_dialog).props("flat"),
                               "Configurar voz del proyecto").set_enabled(bool(project))
+                    described(ui.button("Fundidos", on_click=fade_dialog).props("flat"),
+                              "Configurar colores de inicio y final").set_enabled(bool(project))
             with ui.element("div").classes("vs-section vs-player-panel"):
                 ui.label("Vista previa").classes("vs-section-title")
                 player()

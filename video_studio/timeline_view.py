@@ -57,6 +57,7 @@ body.body--light {background:#dbe3ee}
  display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0}
 .vs-track-action:hover {background:#64748b44}
 .vs-track-action .material-icons {font-size:17px}
+.vs-track.drop-target {outline:2px solid #60a5fa; outline-offset:-2px; background-color:#2563eb33}
 .vs-tip {position:fixed; z-index:10000; pointer-events:none; background:#334155; color:white; padding:4px 8px;
  border-radius:4px; font:12px sans-serif; max-width:280px; box-shadow:0 2px 6px #0005}
 .vs-clip {position:absolute; top:5px; height:46px; border:1px solid #60a5fa; border-radius:5px;
@@ -64,6 +65,13 @@ body.body--light {background:#dbe3ee}
  overflow:hidden; box-sizing:border-box; touch-action:none}
 .vs-clip.audio {background:#166534; border-color:#4ade80}
 .vs-clip.music {background:#6b21a8; border-color:#c084fc}
+.vs-thumbnail {position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+ object-position:left center; pointer-events:none}
+.vs-clip.has-thumbnail .vs-label {position:absolute; bottom:0; left:0; right:0; background:#0f172aaa;
+ font-size:11px; text-shadow:0 1px 2px #000}
+.vs-clip.has-thumbnail .vs-handle {position:absolute; top:0}
+.vs-clip.has-thumbnail .vs-handle[data-edge="left"] {left:0}
+.vs-clip.has-thumbnail .vs-handle[data-edge="right"] {right:0}
 .vs-wave {position:absolute; inset:3px 0; width:100%; height:calc(100% - 6px);
  color:#dcfce7; opacity:.72; pointer-events:none}
 .music .vs-wave {color:#f3e8ff}
@@ -188,6 +196,29 @@ body.body--light {background:#dbe3ee}
  };
  const frameAt = (canvas, x) => Math.max(0, Math.min(Math.floor((canvas.clientWidth-126)*30 / +canvas.dataset.scale),
    Math.round((x-126) * 30 / +canvas.dataset.scale)));
+ const sendImage = (canvas, file, frame) => {
+   const uploader = document.querySelector('.vs-track-upload');
+   const queue = uploader && getElement(uploader)?.$refs?.qRef;
+   if (!queue || !canvas.dataset.uploadToken || !file) return;
+   const ext = file.name.split('.').at(-1).toLowerCase();
+   queue.addFiles([new File([file], 'vsdrop-'+canvas.dataset.uploadToken+'-'+frame+'.'+ext, {type:file.type})]);
+ };
+ document.addEventListener('dragover', e => {
+   const track = e.target.closest('.vs-track[data-kind="image"]');
+   if (!track || !e.dataTransfer?.types.includes('Files')) return;
+   e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; track.classList.add('drop-target');
+ });
+ document.addEventListener('dragleave', e => {
+   const track = e.target.closest('.vs-track[data-kind="image"]');
+   if (track && !track.contains(e.relatedTarget)) track.classList.remove('drop-target');
+ });
+ document.addEventListener('drop', e => {
+   const track = e.target.closest('.vs-track[data-kind="image"]');
+   if (!track || !e.dataTransfer?.files.length) return;
+   e.preventDefault(); track.classList.remove('drop-target');
+   const canvas = track.closest('.vs-canvas');
+   sendImage(canvas, e.dataTransfer.files[0], frameAt(canvas, position(canvas, e).x));
+ });
  const marker = (canvas, frame) => {
    canvas.querySelector('.vs-playhead').style.left = (126 + frame * +canvas.dataset.scale / 30)+'px';
    emitEvent('vs_mark', {frame});
@@ -315,6 +346,15 @@ body.body--light {background:#dbe3ee}
    const action=e.target.closest('.vs-track-action');
    if (action) {
      e.preventDefault();
+     if (action.dataset.action === 'image_upload') {
+       const canvas = action.closest('.vs-canvas');
+       const frame = frameAt(canvas, parseFloat(canvas.querySelector('.vs-playhead').style.left) || 126);
+       const input = canvas.querySelector('.vs-image-picker');
+       input.value = '';
+       input.onchange = () => sendImage(canvas, input.files[0], frame);
+       input.click();
+       return;
+     }
      emitEvent('vs_track_action', {action:action.dataset.action});
      return;
    }
@@ -363,7 +403,8 @@ body.body--light {background:#dbe3ee}
 """.replace("__RIPPLE_SCRIPT__", Path(__file__).with_name("timeline_ripple.js").read_text(encoding="utf-8"))
 
 
-def timeline_html(project, selected, scale=70, generating=None, selected_ids=(), root=None, ffmpeg="ffmpeg", controls=True):
+def timeline_html(project, selected, scale=70, generating=None, selected_ids=(), root=None, ffmpeg="ffmpeg",
+                  controls=True, image_url=None, upload_token=""):
     from video_studio.narration import narration_status
     from video_studio.ripple import block_spans, neighboring_blocks
     from video_studio.project import asset_path
@@ -386,15 +427,19 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
     }
     layout_json = escape(json.dumps(layout, separators=(",", ":")), quote=True)
     out = [f'<div class="vs-scroll"><div class="vs-canvas" tabindex="0" data-scale="{scale}" '
+           f'data-upload-token="{escape(upload_token, quote=True)}" '
            f'data-width="{width}" data-max-frame="{seconds * FPS}" data-layout="{layout_json}" '
            f'style="width:{width + 126}px;--vs-scale:{scale}px">',
+           f'<input type="file" class="vs-image-picker" accept=".png,.jpg,.jpeg,.webp" hidden>'
            f'<div class="vs-ruler" style="width:{width}px">']
     tick = max(1, ceil(55 / scale))
     out.extend(f'<span class="vs-tick" style="left:{s * scale}px">{s}s</span>' for s in range(0, seconds, tick))
     out.append('</div>')
     for kind, name in (("image", "Imagen"), ("audio", "Voz"), ("music", "Música")):
         actions = []
-        if kind == "audio":
+        if kind == "image":
+            actions = [("image_upload", "add_photo_alternate", "Añadir imagen en el cursor")]
+        elif kind == "audio":
             actions = [("voice_volume", "volume_up", "Volumen de voz")]
         elif kind == "music":
             actions = [("music_volume", "volume_up", "Volumen de música"),
@@ -406,7 +451,7 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
             f'data-tip="{label}" aria-label="{label}"><i class="material-icons" aria-hidden="true">{icon}</i></button>'
             for action, icon, label in actions)
         out.append(f'<div class="vs-track-row"><div class="vs-name"><span>{name}</span>{buttons}</div>'
-                   f'<div class="vs-track" style="width:{width}px">')
+                   f'<div class="vs-track" data-kind="{kind}" style="width:{width}px">')
         for clip in clips:
             if clip.kind != kind or (kind == "audio" and clip.scene_id not in audio_ids):
                 continue
@@ -414,9 +459,20 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
             if kind == "music":
                 label = escape(project.music.get("title", "Música de fondo"), quote=True)
             else:
-                label = escape(f"Bloque {numbers[clip.scene_id]} · {statuses[clip.scene_id]} · {labels.get(clip.scene_id, '')}", quote=True)
+                label = (escape(f"Cortinilla · Bloque {numbers[clip.scene_id]}", quote=True)
+                         if scenes[clip.scene_id].visual_only else
+                         escape(f"Bloque {numbers[clip.scene_id]} · {statuses[clip.scene_id]} · {labels.get(clip.scene_id, '')}", quote=True))
             link = clip.scene_id if kind != "music" and scenes[clip.scene_id].linked else ""
             wave = ""
+            thumbnail = ""
+            if root and image_url and kind == "image" and scenes[clip.scene_id].image:
+                try:
+                    path = asset_path(root, scenes[clip.scene_id].image)
+                    if path.is_file():
+                        url = escape(image_url(path), quote=True)
+                        thumbnail = f'<img class="vs-thumbnail" src="{url}" alt="" loading="lazy">'
+                except (OSError, ValueError):
+                    pass
             data = None
             if root and kind in ("audio", "music"):
                 ref = project.music.get("file") if kind == "music" else scenes[clip.scene_id].audio
@@ -427,12 +483,14 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
                         pass
                 wave = svg_wave(data, hashlib.sha256(clip.id.encode()).hexdigest(),
                                 clip.offset, clip.end - clip.start, repeat=kind == "music")
+            if thumbnail:
+                css += " has-thumbnail"
             out.append(f'<div class="vs-clip {kind}{css}" data-id="{escape(clip.id, quote=True)}" '
                        f'data-link="{escape(link, quote=True)}" '
                        f'data-start="{clip.start}" data-end="{clip.end}" data-offset="{clip.offset}" '
                        f'title="{label}" style="left:{clip.start * scale / FPS}px;'
                        f'width:{(clip.end - clip.start) * scale / FPS}px">'
-                       f'{wave}<span class="vs-handle" data-edge="left"></span><span class="vs-label">{label}</span>'
+                       f'{wave}{thumbnail}<span class="vs-handle" data-edge="left"></span><span class="vs-label">{label}</span>'
                        '<span class="vs-handle" data-edge="right"></span></div>')
             if data:
                 limit = clip.start + max(0, data[0] - clip.offset)

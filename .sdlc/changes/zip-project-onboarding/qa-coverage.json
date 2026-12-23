@@ -1,0 +1,68 @@
+{
+  "refinement": "6e8e6631bfd9ebb44c87730fb247b4acf2702b71c4da288a94743e76c4c850b8",
+  "scenarios": {
+    "content-exchange::Prompt para paquete ZIP::Preparar la IA": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline.TimelineTests.test_contract"
+        }
+      ]
+    },
+    "project-management::Crear proyecto desde la pantalla inicial::Nombre repetido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_create_and_preserve_existing"
+        }
+      ]
+    },
+    "content-exchange::Paquete de contenido ZIP::Paquete inseguro": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_unsafe_entries"
+        }
+      ]
+    },
+    "content-exchange::Paquete de contenido ZIP::Paquete de la IA": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_create_and_preserve_existing"
+        }
+      ]
+    },
+    "project-management::Crear proyecto desde la pantalla inicial::Primera carga": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_create_and_preserve_existing"
+        }
+      ]
+    },
+    "content-exchange::Paquete de contenido ZIP::Paquete incompleto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_missing_image_and_multiple_contracts"
+        }
+      ]
+    },
+    "project-management::Crear proyecto desde la pantalla inicial::Error de carga": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_package_import.PackageTests.test_invalid_contract_and_image"
+        }
+      ]
+    }
+  }
+}

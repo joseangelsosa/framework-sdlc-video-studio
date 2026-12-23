@@ -16,6 +16,17 @@ RESOLUTIONS = {"720p": (1280, 720), "1024": (1024, 576), "480p": (854, 480), "36
 FADE_SECONDS = 0.5
 
 
+def edge_fades(project, total):
+    """Fundidos dentro del intervalo, expresados en fotogramas de salida."""
+    if total < 1 or project.start_color not in ("black", "white") or project.end_color not in ("black", "white"):
+        raise ValueError("Configuración de fundidos inválida")
+    length = min(round(FADE_SECONDS * FPS), max(1, (total - 1) // 2))
+    filters = [f"fade=t=in:s=0:n={length}:color={project.start_color}"]
+    if total > 1:
+        filters.append(f"fade=t=out:s={total - length - 1}:n={length}:color={project.end_color}")
+    return ",".join(filters)
+
+
 def image_filters(width, height):
     return (f"scale={width}:{height}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
             f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p")
@@ -105,10 +116,12 @@ def render(project, directory, destination, ffmpeg="ffmpeg", ffprobe="ffprobe"):
     with tempfile.TemporaryDirectory(prefix=".render-", dir=target.parent) as temp:
         work = Path(temp)
         videos, audio_files = [], []
+        total_frames = 0
         for index, scene in enumerate(project.scenes):
             image = asset_path(directory, scene.image)
             audio = asset_path(directory, scene.audio)
             frames = max(1, math.ceil(audio_duration(audio, ffprobe) * FPS))
+            total_frames += frames
             duration = frames / FPS
             video_name, audio_name = f"scene-{index}.mp4", f"scene-{index}.wav"
             previous = asset_path(directory, project.scenes[index - 1].image) if index else None
@@ -131,7 +144,8 @@ def render(project, directory, destination, ffmpeg="ffmpeg", ffprobe="ffprobe"):
                         output.writeframesraw(data)
         run([ffmpeg, "-v", "error", "-y", "-f", "concat", "-safe", "1",
              "-i", "videos.txt", "-i", "audio.wav", "-map", "0:v:0", "-map", "1:a:0",
-             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
+             "-vf", edge_fades(project, total_frames), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+             "-c:a", "aac", "-b:a", "192k", "-shortest",
              "-movflags", "+faststart", "result.mp4"], work)
         (work / "result.mp4").replace(target)
     return target
@@ -203,7 +217,9 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
                 audio = asset_path(directory, scenes[clip.scene_id].audio)
                 duration = (clip.end - clip.start) / FPS
                 if clip.offset / FPS >= audio_duration(audio, ffprobe):
-                    raise ValueError("El recorte de audio comienza fuera del archivo")
+                    silence(clip.end - clip.start)
+                    cursor = clip.end
+                    continue
                 run([ffmpeg, "-v", "error", "-y", "-ss", f"{clip.offset / FPS:.9f}", "-i", str(audio),
                      "-af", f"apad,atrim=duration={duration:.9f},asetpts=PTS-STARTPTS", "-ar", "48000",
                      "-ac", "2", "-c:a", "pcm_s16le", "part.wav"], work)
@@ -228,7 +244,11 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
                       "alimiter=limit=0.98:level=0:latency=1[mix]")
         else:
             graph += ";[voice]anull[mix]"
-        run([*args, "-filter_complex", graph, "-map", "0:v:0", "-map", "[mix]", "-c:v", "copy", "-c:a", "aac",
-             "-b:a", "96k" if preview else "192k", "-shortest", "-movflags", "+faststart", "result.mp4"], work)
+        graph += f";[mix]apad,atrim=end_sample={total * (48000 // FPS)}[output]"
+        run([*args, "-filter_complex", graph, "-map", "0:v:0", "-map", "[output]",
+             "-vf", edge_fades(project, total), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+             "-preset", "ultrafast" if preview else "medium", "-crf", "32" if preview else "20", "-c:a", "aac",
+             "-b:a", "96k" if preview else "192k", "-t", f"{total / FPS:.9f}",
+             "-movflags", "+faststart", "result.mp4"], work)
         (work / "result.mp4").replace(target)
     return target

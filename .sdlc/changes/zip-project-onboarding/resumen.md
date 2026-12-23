@@ -22,3 +22,10 @@ Importación directa de ZIP al crear un proyecto, validación segura, prompt que
 - `checks/b75587d5-f1e4-4ed4-a370-8c7ea34c64ac.json` registra OpenSpec válido en modo estricto.
 - Se cargó el ZIP adjunto en una instancia local temporal. La interfaz creó el proyecto y mostró sus cuatro bloques con imágenes, guiones y tiempos iniciales. La instancia de prueba se detuvo.
 - La revisión semántica cubrió la validación de rutas, límites, referencias, creación sin sobrescritura y flujo de entrada.
+
+## Cierre de la versión estable
+Decisión del responsable: vale, tenemos versión estable. Guarda todas las specs abiertas, y hagamos commit y push.
+
+Candidata aceptada: `4711bb9f590bbd2be8109995d14212db0fb6cb14d221ccfcb2f0ae467cf747fb`
+
+Archivo OpenSpec: `openspec/changes/archive/2026-12-23-zip-project-onboarding`. Comprobaciones actualizadas y control de aceptación correcto.

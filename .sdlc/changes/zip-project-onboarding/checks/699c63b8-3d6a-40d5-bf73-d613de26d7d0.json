@@ -1,0 +1,19 @@
+{
+  "change": "zip-project-onboarding",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T13:16:27.017698+00:00",
+  "duration_seconds": 0.148,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "4711bb9f590bbd2be8109995d14212db0fb6cb14d221ccfcb2f0ae467cf747fb",
+  "candidate_after": "4711bb9f590bbd2be8109995d14212db0fb6cb14d221ccfcb2f0ae467cf747fb",
+  "local_log": ".sdlc/local/699c63b8-3d6a-40d5-bf73-d613de26d7d0.log",
+  "type": "generic"
+}

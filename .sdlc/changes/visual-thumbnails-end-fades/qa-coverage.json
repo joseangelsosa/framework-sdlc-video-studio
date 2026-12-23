@@ -1,0 +1,65 @@
+{
+  "refinement": "8cf474ccda8d3be8454a1e5856e65fc40024e9d32ca2dd008f12fe8d94026c7a",
+  "scenarios": {
+    "visual-editing::Miniaturas de imagen::Imagen disponible": {
+      "decisions": [
+        "video"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_fades.VisualFadesTests.test_thumbnail_keeps_handles_and_missing_file_falls_back"
+        }
+      ]
+    },
+    "visual-editing::Miniaturas de imagen::Imagen ausente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_fades.VisualFadesTests.test_thumbnail_keeps_handles_and_missing_file_falls_back"
+        }
+      ]
+    },
+    "visual-editing::Colores de entrada y salida::Guardar colores": {
+      "decisions": [
+        "colores"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_fades.VisualFadesTests.test_colors_persist_and_old_projects_default_to_black"
+        }
+      ]
+    },
+    "visual-editing::Colores de entrada y salida::Proyecto anterior": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_fades.VisualFadesTests.test_colors_persist_and_old_projects_default_to_black"
+        }
+      ]
+    },
+    "visual-editing::Disolución en los extremos::Salida normal": {
+      "decisions": [
+        "colores"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_fades.VisualFadesTests.test_render_edges_and_duration"
+        }
+      ]
+    },
+    "visual-editing::Disolución en los extremos::Intervalo corto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_fades.VisualFadesTests.test_fade_length_and_single_frame"
+        }
+      ]
+    }
+  }
+}

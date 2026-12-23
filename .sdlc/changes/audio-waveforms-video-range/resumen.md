@@ -18,3 +18,10 @@ La matriz QA vincula los ocho escenarios con pruebas ejecutadas. El control de r
 
 ## Aceptación
 Pendiente de aceptación de esta candidata. No se realizaron commits ni publicación.
+
+## Cierre de la versión estable
+Decisión del responsable: vale, tenemos versión estable. Guarda todas las specs abiertas, y hagamos commit y push.
+
+Candidata aceptada: `ba33b2e86dda0edcd5d678369e10917cf9f87596e4956b4a3598d9fad74356f9`
+
+Archivo OpenSpec: `openspec/changes/archive/2026-12-23-audio-waveforms-video-range`. Comprobaciones actualizadas y control de aceptación correcto.

@@ -1,0 +1,7 @@
+{
+  "change": "visual-thumbnails-end-fades",
+  "number": 1,
+  "reason": "La prueba de píxeles promedia las bandas negras de la imagen cuadrada. Medir el centro del fotograma para verificar el color.",
+  "candidate": "b86f5cc682cf2c3d296cff39784c632c0031682594d049aa9c6ef1a916419a7f",
+  "date": "2026-12-23T12:11:56.732530+00:00"
+}

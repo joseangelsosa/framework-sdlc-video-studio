@@ -1,0 +1,19 @@
+{
+  "change": "image-track-curtains",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T13:16:57.548771+00:00",
+  "duration_seconds": 0.143,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "4501ca5e7e5bcec070e50b933f61bf2f6425ed68ba854d283b7d49e2c002383a",
+  "candidate_after": "4501ca5e7e5bcec070e50b933f61bf2f6425ed68ba854d283b7d49e2c002383a",
+  "local_log": ".sdlc/local/2f4f80b4-1ca4-43a5-b029-99c58b2f2b02.log",
+  "type": "generic"
+}

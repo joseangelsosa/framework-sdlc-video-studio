@@ -1,0 +1,113 @@
+{
+  "refinement": "ccf433727f5508d96ce0cd79ae101ef2b14dd3f8bc76f49b211c0c118ee1ff77",
+  "scenarios": {
+    "audio-timeline::Fade musical::Vídeo corto": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.RangeTests.test_fade"
+        },
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.AudioRenderTests.test_export_range_and_fade"
+        }
+      ]
+    },
+    "audio-timeline::Intervalo de vídeo::Intervalo inválido": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.RangeTests.test_marks_and_persistence"
+        }
+      ]
+    },
+    "audio-timeline::Intervalo de vídeo::Marcar intervalo": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.RangeTests.test_marks_and_persistence"
+        },
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.AudioRenderTests.test_export_range_and_fade"
+        }
+      ]
+    },
+    "audio-timeline::Intervalo de vídeo::Sin marcas": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.RangeTests.test_marks_and_persistence"
+        }
+      ]
+    },
+    "audio-timeline::Música de Pixabay::Elegir pista": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.PixabayTests.test_catalog_and_urls"
+        },
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.PixabayTests.test_resolve_json_ld"
+        }
+      ]
+    },
+    "audio-timeline::Música de Pixabay::URL inválida o descarga fallida": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.PixabayTests.test_catalog_and_urls"
+        },
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.PixabayTests.test_untrusted_audio_rejected"
+        }
+      ]
+    },
+    "audio-timeline::Ondas y límite del audio::Ampliar audio": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.RangeTests.test_timeline_marks_and_wave_guide"
+        },
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.WaveformTests.test_real_peaks_and_view"
+        }
+      ]
+    },
+    "audio-timeline::Ondas y límite del audio::Audio no disponible": {
+      "decisions": [
+        "validacion-1"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.WaveformTests.test_real_peaks_and_view"
+        }
+      ]
+    }
+  }
+}

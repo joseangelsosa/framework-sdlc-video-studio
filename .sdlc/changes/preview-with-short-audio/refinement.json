@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Permitir vista previa y exportación cuando la voz termina antes de la cortinilla.",
+    "alcance": "Relleno de silencio, duración de salida y aviso de operación en curso.",
+    "actores": "Persona que edita el vídeo.",
+    "reglas": "La duración de imagen se conserva. La voz termina donde corresponda y el resto es silencio.",
+    "datos": "Intervalo de vídeo, clips de audio y desplazamientos de origen.",
+    "excepciones": "Un recorte fuera del audio disponible produce silencio. Una operación en curso muestra un aviso.",
+    "escenarios": "Cortinilla posterior a la voz, recorte sin audio y aplicación ocupada.",
+    "fuentes": "Petición del usuario, captura y proyecto local coincidente."
+  },
+  "preguntas": []
+}

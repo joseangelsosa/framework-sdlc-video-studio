@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Guiar la creación de vídeo con la IA del usuario y alinear miniaturas.",
+    "alcance": "Miniaturas a la izquierda, modal de creación con instrucciones, copia de prompt y JSON, y carga ZIP.",
+    "actores": "Persona que crea el proyecto y su IA externa.",
+    "reglas": "La IA debe aclarar dudas funcionales sobre el vídeo y los materiales. El ZIP conserva el contrato versión 1.",
+    "datos": "Prompt, JSON de ejemplo, guion, nombres de imágenes y ZIP.",
+    "excepciones": "La validación existente rechaza ZIP inválidos. La IA debe advertir si no puede producir imágenes o ZIP.",
+    "escenarios": "Alineación, apertura del modal, copia sin visualizar JSON, preparación y carga del ZIP.",
+    "fuentes": "Petición del usuario y contrato existente en video_studio/content.py y package_import.py."
+  },
+  "preguntas": []
+}

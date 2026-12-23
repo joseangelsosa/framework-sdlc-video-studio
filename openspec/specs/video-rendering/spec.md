@@ -6,11 +6,16 @@ Produce vídeos locales reproducibles a partir de las imágenes y narraciones or
 ## Requirements
 
 ### Requirement: Exportación determinista
-La aplicación SHALL montar escenas en orden con la duración de sus narraciones y exportar MP4 de 1920 × 1080 a 30 fps con H.264 y AAC, ajustando imágenes sin deformarlas mediante bandas cuando sea necesario.
+
+La aplicación SHALL montar la línea de tiempo guardada y exportar MP4 con H.264 y AAC a 30 fps. La resolución final predeterminada será 720p, con opciones inferiores y 1024 píxeles de ancho. Las imágenes conservarán sus proporciones mediante bandas cuando sea necesario.
 
 #### Scenario: Dos escenas completas
-- **WHEN** se exportan dos escenas válidas
+- **WHEN** se exportan dos escenas completas en su orden inicial
 - **THEN** el vídeo contiene sus imágenes y narraciones en el orden indicado con la duración correspondiente
+
+#### Scenario: Dos bloques editados
+- **WHEN** se exportan dos bloques con tiempos ajustados
+- **THEN** el vídeo contiene las imágenes y narraciones en sus posiciones temporales
 
 #### Scenario: Fallo de montaje
 - **WHEN** FFmpeg falla o no está disponible
@@ -37,3 +42,15 @@ La aplicación SHALL aplicar los niveles de voz y música a la vista previa y a 
 #### Scenario: Niveles iniciales
 - **WHEN** se monta un proyecto con los niveles predeterminados
 - **THEN** la ganancia de voz es 1 y la de música es 0.2
+
+### Requirement: Vista previa bajo demanda
+
+La aplicación SHALL ofrecer una acción Reload para generar y reproducir una vista previa MP4 de baja resolución y compresión rápida. Indicará cuándo los cambios aún no están incluidos en el visor.
+
+#### Scenario: Recargar cambios
+- **WHEN** se ajusta un tiempo y se pulsa Reload
+- **THEN** el visor muestra la nueva versión comprimida al terminar el montaje
+
+#### Scenario: Cambios durante el montaje
+- **WHEN** se edita la línea de tiempo mientras se genera una vista previa
+- **THEN** la aplicación indica que quedan cambios pendientes de recargar

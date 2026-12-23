@@ -1,0 +1,19 @@
+{
+  "change": "guided-video-creation",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-23T13:16:49.891570+00:00",
+  "duration_seconds": 0.147,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "07a482443ab813f0b174c504b4496977c36bfdd5274fc7e9283efbfa05d4464d",
+  "candidate_after": "07a482443ab813f0b174c504b4496977c36bfdd5274fc7e9283efbfa05d4464d",
+  "local_log": ".sdlc/local/b2dbf4b2-e14e-4cb4-879e-40db3d64715e.log",
+  "type": "generic"
+}

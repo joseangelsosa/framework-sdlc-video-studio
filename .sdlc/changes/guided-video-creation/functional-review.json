@@ -1,0 +1,13 @@
+{
+  "huella": "414b34830db108abb5e48abfb668b5106cfb35ef758e7c54673d4a3845507826",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Se modifica el flujo de creación existente y la posición de la miniatura.",
+    "reglas": "La copia usa el ejemplo del contrato v1 y el paquete conserva sus referencias.",
+    "escenarios": "Los escenarios cubren alineación, apertura, copia y carga.",
+    "excepciones": "Se conserva la validación del ZIP y se indica la limitación si la IA no genera archivos.",
+    "coherencia": "El prompt incluye el mismo JSON que se copia y solicita aclarar los materiales antes de generar."
+  }
+}

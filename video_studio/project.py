@@ -24,6 +24,7 @@ class Scene:
     image_prompt: str = ""
     voice_settings: dict = field(default_factory=dict)
     linked: bool = True
+    visual_only: bool = False
 
 
 @dataclass
@@ -41,6 +42,8 @@ class Project:
     video_start: int = 0
     video_end: int | None = None
     video_auto: bool | None = None
+    start_color: str = "black"
+    end_color: str = "black"
 
     def add_scene(self):
         scene = Scene()
@@ -80,6 +83,8 @@ class Project:
         if version not in (1, 2):
             raise ValueError("Versión de proyecto incompatible")
         scenes = [Scene(**item) for item in data["scenes"]]
+        if any(type(scene.visual_only) is not bool for scene in scenes):
+            raise ValueError("Tipo de bloque visual inválido")
         ids = [scene.id for scene in scenes]
         if len(set(ids)) != len(ids) or any(not value or not value.isalnum() for value in ids):
             raise ValueError("Identificadores de escena inválidos")
@@ -89,7 +94,10 @@ class Project:
                       playhead_frame=data.get("playhead_frame", 0), music=data.get("music", {}),
                       voice_volume=data.get("voice_volume", 1.0), music_volume=data.get("music_volume", 0.2),
                       block_links=data.get("block_links", []), video_start=data.get("video_start", 0),
-                      video_end=data.get("video_end"), video_auto=data.get("video_auto"))
+                      video_end=data.get("video_end"), video_auto=data.get("video_auto"),
+                      start_color=data.get("start_color", "black"), end_color=data.get("end_color", "black"))
+        if project.start_color not in ("black", "white") or project.end_color not in ("black", "white"):
+            raise ValueError("Color de fundido inválido")
         if (not isinstance(project.music, dict) or any(type(v) not in (int, float) or not 0 <= v <= 1
                 for v in (project.voice_volume, project.music_volume))):
             raise ValueError("Configuración de música o volumen inválida")
@@ -154,7 +162,7 @@ def validate(project, directory):
                  {c.kind for c in project.clips if c.scene_id == scene.id})
         if not kinds:
             continue
-        if not scene.script.strip():
+        if not scene.visual_only and not scene.script.strip():
             errors.append(f"Escena {index}: falta el guion")
         expected = scene.narration.get("text_sha256")
         if expected and expected != hashlib.sha256(scene.script.encode()).hexdigest():

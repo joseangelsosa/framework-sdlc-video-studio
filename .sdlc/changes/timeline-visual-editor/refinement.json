@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Edición visual de la línea de tiempo",
+    "alcance": "Pistas independientes, edición temporal, guion, narración, intercambio y renderizado.",
+    "actores": "Persona que edita el proyecto.",
+    "reglas": "Se conservan las reglas y escenarios del delta OpenSpec y los tiempos del montaje.",
+    "datos": "Proyecto, bloques, archivos y tiempos de las pistas.",
+    "excepciones": "Los datos inválidos se rechazan o conservan en su estado previo según el escenario.",
+    "escenarios": "Consultar los escenarios de los requisitos del cambio.",
+    "fuentes": "Propuesta y especificaciones históricas, resumen del cambio y aceptación actual de la versión estable."
+  },
+  "preguntas": []
+}

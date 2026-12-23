@@ -1,0 +1,13 @@
+{
+  "huella": "dc47801772fbe4cba0cac4048a29ae389c0d43d4bab47147d547d16eb72d0021",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La corrección se limita al audio independiente y al aviso de operación en curso.",
+    "reglas": "La duración de salida sigue el intervalo visual y el audio faltante es silencio.",
+    "escenarios": "Se cubren cortinilla posterior, recorte sin audio y aplicación ocupada.",
+    "excepciones": "Los desplazamientos posteriores al audio se convierten en silencio.",
+    "coherencia": "Vista previa y exportación comparten la misma función de montaje."
+  }
+}

@@ -1,6 +1,6 @@
 {
-  "candidate": "12e902ac7a10f4e792deb179cd25b1f9b6dd50aa2a018133a1527e671d3dd745",
+  "candidate": "ba33b2e86dda0edcd5d678369e10917cf9f87596e4956b4a3598d9fad74356f9",
   "findings": [],
-  "qa_coverage": "98ed2591bc94b6a3575f394ac3d9fc5f70397e605f828aff30597550a12f427b",
-  "qa_notes": "Revisión de la ficha y los ocho escenarios. Se contrastaron límites, persistencia, ondas, guía HTML, validación de dominios y exportación con audio real. Los gestos del navegador y las descargas reales de Pixabay quedan sin verificación interactiva por falta de conexión directa."
+  "qa_coverage": "0ac1d30ad37dc5f092b7ee78fe01cfb0e52777508c235d16327453d0beb7d986",
+  "qa_notes": "Revisión de cierre de la candidata estable. Se contrastaron los escenarios con las pruebas actuales y los registros históricos. Las referencias de pruebas cubren la lógica y los flujos disponibles; la evidencia interactiva histórica consta en el resumen."
 }

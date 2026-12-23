@@ -29,7 +29,7 @@ class EditorControlsTests(unittest.TestCase):
         parser = Buttons()
         parser.feed(html)
         self.assertEqual([a["data-action"] for a in parser.actions],
-                         ["voice_volume", "music_volume", "music"])
+                         ["image_upload", "voice_volume", "music_volume", "music"])
         for action in parser.actions:
             self.assertEqual(action["aria-label"], action["data-tip"])
         self.assertNotIn('type="range"', html)
@@ -78,7 +78,7 @@ class EditorControlsTests(unittest.TestCase):
     def test_header_and_actions_are_wired(self):
         source = (Path(__file__).resolve().parents[1] / "video_studio/ui.py").read_text()
         for text in ('ui.label("Nuevo proyecto")', 'ui.label("Proyecto")', 'ui.label("Vista previa")',
-                     'ui.button("Abrir ZIP"', 'ui.button("Editar vídeo"', 'props("outline disable")',
+                     'ui.button("Crear vídeo desde imágenes y guion"', 'ui.button("Editar vídeo"', 'props("outline disable")',
                      '.set_enabled(bool(project))', 'ui.button("Añadir bloque"', 'ui.button("Reintentar pendientes"',
                      'icon="zoom_in"', 'icon="zoom_out"', 'ui.on("vs_track_action", track_action)'):
             self.assertIn(text, source)

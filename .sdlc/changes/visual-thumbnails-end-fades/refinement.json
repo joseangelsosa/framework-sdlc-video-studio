@@ -1,0 +1,17 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Identificar imágenes en el montaje y elegir los colores de entrada y salida.",
+    "alcance": "Miniaturas en clips de imagen, dos controles del proyecto y fundidos en vista previa y exportación. Vídeo importado pospuesto.",
+    "actores": "Persona que edita el proyecto.",
+    "reglas": "Colores blanco o negro, ambos negros por defecto. Fundidos de hasta 0,5 s limitados a la mitad del intervalo sin cambiar la duración. Un fotograma usa el color inicial.",
+    "datos": "Referencias de imagen, colores de entrada y salida y marcas de salida en fotogramas.",
+    "excepciones": "Una imagen ausente conserva la etiqueta. Los proyectos anteriores usan negro.",
+    "escenarios": "Miniatura visible, referencia ausente, persistencia y fundidos normales y cortos.",
+    "fuentes": "Petición del usuario y respuestas explícitas sobre vídeo y controles del proyecto."
+  },
+  "preguntas": [
+    {"id":"video","tipo":"negocio","ronda":1,"critica":true,"pregunta":"¿Se incluyen clips de vídeo?","motivo":"La línea de tiempo actual carece de ellos.","opciones":[],"recomendacion":null,"justificacion":"Determina el alcance.","respuesta":"ignora la parte de vídeo, luego lo abordamos."},
+    {"id":"colores","tipo":"negocio","ronda":1,"critica":true,"pregunta":"¿Dónde se eligen los colores?","motivo":"La ubicación cambia el modelo de datos.","opciones":[],"recomendacion":null,"justificacion":"Determina la configuración.","respuesta":"Solo en dos controles del proyecto, inicio y final"}
+  ]
+}

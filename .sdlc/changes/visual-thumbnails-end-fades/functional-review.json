@@ -1,0 +1,13 @@
+{
+  "huella": "8cf474ccda8d3be8454a1e5856e65fc40024e9d32ca2dd008f12fe8d94026c7a",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La propuesta excluye vídeo importado según la respuesta del usuario.",
+    "reglas": "Dos colores del proyecto, negro por defecto, con duración acotada al intervalo.",
+    "escenarios": "Los requisitos cubren imagen disponible y ausente, persistencia, salida normal y corta.",
+    "excepciones": "Se conserva la etiqueta sin imagen y se recupera negro en proyectos anteriores.",
+    "coherencia": "El diseño y las tareas mantienen duración, controles independientes y aplicación en ambas salidas."
+  }
+}

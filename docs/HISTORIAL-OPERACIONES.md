@@ -5,6 +5,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | Operación | Icono | Texto |
 |---|---|---|
 | add_block | add_circle | Añadir · {target} |
+| add_image | add_photo_alternate | Añadir cortinilla · {target} |
 | delete_block | delete | Eliminar · {target} |
 | move | open_with | Mover · {target} |
 | trim | content_cut | Recortar · {target} |
@@ -26,3 +27,4 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | video_start | movie | Inicio del vídeo |
 | video_end | movie | Fin del vídeo |
 | video_auto | movie | Intervalo del vídeo |
+| video_colors | gradient | Colores de fundido del vídeo |
