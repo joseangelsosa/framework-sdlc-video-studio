@@ -1,0 +1,195 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Permitir importar y editar vídeos y dividir clips preservando el montaje.",
+    "alcance": "Pista visual compartida, pista de audio de vídeo, inserción magnética, cortes, disoluciones y persistencia; sin capas visuales simultáneas.",
+    "actores": "Persona que edita un proyecto local.",
+    "reglas": "Las decisiones de ambas rondas constan en resumen.md y se reflejan en los artefactos OpenSpec.",
+    "datos": "Recursos originales, clips e intervalos de fuente, posiciones, enlaces, controles, transiciones, guion y subtítulos.",
+    "excepciones": "Archivo ilegible, audio ausente, clips enlazados fuera de marca, colisiones y duración incompatible al regenerar voz.",
+    "escenarios": "Importar, insertar y desplazar, dividir, borrar, mover, guardar, reabrir, generar vista previa y exportar.",
+    "fuentes": "Petición y respuestas de la persona; docs/ALCANCE-FUNCIONAL-MVP.md; especificaciones OpenSpec existentes; resumen.md."
+  },
+  "preguntas": [
+    {
+      "id": "transicion-frontera",
+      "tipo": "refinamiento",
+      "ronda": 3,
+      "critica": true,
+      "pregunta": "Al separar y volver a juntar clips, ¿se conserva la preferencia de disolución?",
+      "motivo": "Determina identidad y persistencia de la transición.",
+      "opciones": [
+        "Recordar la preferencia de esa pareja de fragmentos al volver a juntarlos (recomendado)",
+        "Olvidar la preferencia al separarlos y volver a activar la disolución",
+        "Conservar la preferencia asociada al borde del clip izquierdo, aunque cambie el vecino"
+      ],
+      "recomendacion": "Recordar la preferencia de esa pareja de fragmentos al volver a juntarlos (recomendado)",
+      "justificacion": "Determina identidad y persistencia de la transición.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Recordar la preferencia de esa pareja de fragmentos al volver a juntarlos (recomendado)",
+      "estado": "respondida"
+    },
+    {
+      "id": "voz-corta",
+      "tipo": "refinamiento",
+      "ronda": 3,
+      "critica": true,
+      "pregunta": "Si una voz regenerada es más corta que un tramo fuente usado, ¿qué ocurre?",
+      "motivo": "Determina qué audio se guarda y reproduce.",
+      "opciones": [
+        "Conservar la grabación anterior y avisar; permitir reintentar sin alterar el montaje (recomendado)",
+        "Aceptar la grabación nueva y rellenar con silencio la parte que falte",
+        "Cancelar toda regeneración de voces divididas"
+      ],
+      "recomendacion": "Conservar la grabación anterior y avisar; permitir reintentar sin alterar el montaje (recomendado)",
+      "justificacion": "Determina qué audio se guarda y reproduce.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Conservar la grabación anterior y avisar, permitir reintentar sin alterar el montaje y rellenar con silencio la parte que falte",
+      "estado": "respondida"
+    },
+    {
+      "id": "insercion-conflicto",
+      "tipo": "refinamiento",
+      "ronda": 3,
+      "critica": true,
+      "pregunta": "Si una inserción desencadena desplazamientos incompatibles, ¿qué ocurre?",
+      "motivo": "Determina la atomicidad y el tratamiento de enlaces.",
+      "opciones": [
+        "Cancelar toda la inserción e informar, sin modificar el montaje (recomendado)",
+        "Insertar el vídeo y romper automáticamente los enlaces que causen el conflicto",
+        "Preguntar en cada conflicto qué clips deben desenlazarse"
+      ],
+      "recomendacion": "Cancelar toda la inserción e informar, sin modificar el montaje (recomendado)",
+      "justificacion": "Determina la atomicidad y el tratamiento de enlaces.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Cancelar toda la inserción e informar, sin modificar el montaje (recomendado)",
+      "estado": "respondida"
+    },
+    {
+      "id": "voz-corta-silencio",
+      "tipo": "refinamiento",
+      "ronda": 4,
+      "critica": true,
+      "pregunta": "Si la voz regenerada es demasiado corta para un fragmento, ¿qué audio debe utilizarse después del aviso?",
+      "motivo": "La respuesta anterior combina conservar la grabación anterior y rellenar con silencio; falta determinar qué grabación se utiliza.",
+      "opciones": [
+        "Conservar la grabación anterior; si a esta también le falta audio en algún tramo, rellenarlo con silencio (recomendado)",
+        "Usar la grabación nueva y rellenar con silencio el tramo que le falte; conservar la anterior para poder recuperarla",
+        "Mantener la anterior hasta que el usuario elija entre ella y la nueva con silencio"
+      ],
+      "recomendacion": "Conservar la grabación anterior; si a esta también le falta audio en algún tramo, rellenarlo con silencio (recomendado)",
+      "justificacion": "Conserva el audio anterior y respeta el comportamiento actual de silencio fuera de fuente.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Conservar la grabación anterior; si a esta también le falta audio en algún tramo, rellenarlo con silencio (recomendado)",
+      "estado": "respondida"
+    },
+    {
+      "id": "corte-subtitulos",
+      "tipo": "refinamiento",
+      "ronda": 4,
+      "critica": true,
+      "pregunta": "Si se divide voz o subtítulos independientemente, ¿cómo se relacionan los recortes?",
+      "motivo": "Precisar el comportamiento observable del montaje.",
+      "opciones": [
+        "Dividir también el otro en el instante equivalente de su fuente, conservando su desplazamiento (recomendado)",
+        "Permitir dividirlos por separado y dejar de sincronizar sus recortes",
+        "Impedir la división independiente mientras voz y subtítulos tengan recortes sincronizados"
+      ],
+      "recomendacion": "Dividir también el otro en el instante equivalente de su fuente, conservando su desplazamiento (recomendado)",
+      "justificacion": "Conserva las reglas existentes o el comportamiento expresado para este cambio.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Dividir también el otro en el instante equivalente de su fuente, conservando su desplazamiento (recomendado)",
+      "estado": "respondida"
+    },
+    {
+      "id": "volumen-combinacion",
+      "tipo": "refinamiento",
+      "ronda": 4,
+      "critica": true,
+      "pregunta": "¿Cómo se combinan los controles de volumen de clip y pista?",
+      "motivo": "Precisar el comportamiento observable del montaje.",
+      "opciones": [
+        "Multiplicar ambos niveles; si se desactiva el clip o la pista, ese clip no suena (recomendado)",
+        "El volumen individual sustituye al general cuando se modifica",
+        "El volumen general cambia el volumen guardado de todos los clips"
+      ],
+      "recomendacion": "Multiplicar ambos niveles; si se desactiva el clip o la pista, ese clip no suena (recomendado)",
+      "justificacion": "Conserva las reglas existentes o el comportamiento expresado para este cambio.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Multiplicar ambos niveles; si se desactiva el clip o la pista, ese clip no suena (recomendado)",
+      "estado": "respondida"
+    },
+    {
+      "id": "frase-editada",
+      "tipo": "refinamiento",
+      "ronda": 4,
+      "critica": true,
+      "pregunta": "¿Qué ocurre al editar una frase de subtítulo dividida?",
+      "motivo": "Precisar el comportamiento observable del montaje.",
+      "opciones": [
+        "Cada fragmento conserva su propia copia y se puede editar de forma independiente (recomendado)",
+        "Editar cualquiera de las copias actualiza automáticamente ambas",
+        "Impedir editar la frase hasta volver a unir los fragmentos"
+      ],
+      "recomendacion": "Cada fragmento conserva su propia copia y se puede editar de forma independiente (recomendado)",
+      "justificacion": "Conserva las reglas existentes o el comportamiento expresado para este cambio.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Cada fragmento conserva su propia copia y se puede editar de forma independiente (recomendado)",
+      "estado": "respondida"
+    },
+    {
+      "id": "salida-solo-audio",
+      "tipo": "refinamiento",
+      "ronda": 4,
+      "critica": true,
+      "pregunta": "¿Se puede generar salida con solo audio?",
+      "motivo": "Precisar el comportamiento observable del montaje.",
+      "opciones": [
+        "Sí, mostrando negro durante el intervalo de los audios activos (recomendado)",
+        "No; exigir al menos un clip visual para generar vista previa o exportación",
+        "Permitir vista previa con negro, pero exigir un visual para exportar"
+      ],
+      "recomendacion": "Sí, mostrando negro durante el intervalo de los audios activos (recomendado)",
+      "justificacion": "Conserva las reglas existentes o el comportamiento expresado para este cambio.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Sí, mostrando negro durante el intervalo de los audios activos (recomendado)",
+      "estado": "respondida"
+    },
+    {
+      "id": "insercion-hueco",
+      "tipo": "refinamiento",
+      "ronda": 4,
+      "critica": true,
+      "pregunta": "Si un vídeo cabe en un hueco, ¿se desplazan los clips posteriores?",
+      "motivo": "Precisar el comportamiento observable del montaje.",
+      "opciones": [
+        "No; desplazar solo si es necesario para evitar una colisión, conservando el resto del hueco (recomendado)",
+        "Sí; desplazar todos los clips posteriores por la duración completa del vídeo",
+        "Cerrar el hueco automáticamente y pegar todos los clips posteriores"
+      ],
+      "recomendacion": "No; desplazar solo si es necesario para evitar una colisión, conservando el resto del hueco (recomendado)",
+      "justificacion": "Conserva las reglas existentes o el comportamiento expresado para este cambio.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "No; desplazar solo si es necesario para evitar una colisión, conservando el resto del hueco (recomendado)",
+      "estado": "respondida"
+    },
+    {
+      "id": "guion-regenerado-fragmentos",
+      "tipo": "refinamiento",
+      "ronda": 5,
+      "critica": true,
+      "pregunta": "Tras dividir un bloque de voz y guion, si editas el guion de un fragmento y regeneras la voz, ¿qué debe ocurrir?",
+      "motivo": "Las copias de guion conservan el texto original y los fragmentos usan intervalos de fuente; falta decidir el alcance de una edición posterior.",
+      "opciones": [
+        "Tratar el fragmento como independiente y regenerar solo su voz, conservando su intervalo y posición (recomendado)",
+        "Propagar el guion y la voz nuevos a todos los fragmentos del bloque original, conservando sus cortes",
+        "Mantener los fragmentos enlazados hasta que el usuario los separe explícitamente"
+      ],
+      "recomendacion": "Tratar el fragmento como independiente y regenerar solo su voz, conservando su intervalo y posición (recomendado)",
+      "justificacion": "Permite editar el fragmento sin cambiar otros cortes.",
+      "presentacion": "Selector interactivo de la conversación",
+      "respuesta": "Tratar el fragmento como independiente y regenerar solo su voz, conservando su intervalo y posición (recomendado)",
+      "estado": "respondida"
+    }
+  ]
+}

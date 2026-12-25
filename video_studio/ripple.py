@@ -1,5 +1,6 @@
 """Enlaces entre bloques y desplazamientos de la línea de tiempo."""
 from dataclasses import replace
+from copy import deepcopy
 
 from video_studio.timeline import editor_clips, subtitle_clips, sync_music_extent, validate_clips
 
@@ -57,7 +58,7 @@ def groups_for(project, omit_scene=None, include_block_links=True):
     vertical = {s.id for s in project.scenes if s.linked}
     by_scene = {}
     for c in clips:
-        if c.kind in ("image", "audio") and c.scene_id in vertical:
+        if c.kind in ("image", "audio", "video", "video_audio") and c.scene_id in vertical:
             if c.scene_id in by_scene:
                 union(by_scene[c.scene_id], c.id)
             else:
@@ -78,8 +79,8 @@ def solve(original, edited, groups, seeds, direction):
     fixed = set(seeds)
     changed = {c.id: c for c in edited}
     pairs = []
-    for kind in ("image", "audio", "subtitle", "music"):
-        track = sorted((c for c in original if c.kind == kind), key=lambda c: (c.start, c.end, c.id))
+    for kind in ("visual", "audio", "video_audio", "subtitle", "music"):
+        track = sorted((c for c in original if ("visual" if c.kind in ("image", "video") else c.kind) == kind), key=lambda c: (c.start, c.end, c.id))
         pairs.extend(zip(track, track[1:]))
     for _ in range(len(displacement) + 1):
         updated = False
@@ -157,6 +158,43 @@ def limited(requested, calculate):
         return best
 
 
+def place_visual(clips, groups, selected, delta):
+    """Reordena desde el destino y propaga colisiones solo hacia la derecha."""
+    visual = lambda c: c.kind in ("image", "video")
+    moving = [c for c in clips if visual(c) and groups[c.id] in selected]
+    anchor = min(moving, key=lambda c: c.start)
+    target = anchor.start + delta
+    for other in clips:
+        if visual(other) and groups[other.id] not in selected and other.start < target < other.end:
+            boundary = other.start if target - other.start <= other.end - target else other.end
+            delta += boundary - target
+            break
+    proposed = [replace(c, start=c.start + delta, end=c.end + delta)
+                if groups[c.id] in selected else c for c in clips]
+    if any(c.start < 0 for c in proposed):
+        raise ValueError("El movimiento supera el inicio de la línea de tiempo")
+    pairs = []
+    for kind in ("visual", "audio", "video_audio", "subtitle", "music"):
+        track = sorted((c for c in proposed if ("visual" if visual(c) else c.kind) == kind),
+                       key=lambda c: (c.start, groups[c.id] not in selected, c.end, c.id))
+        pairs.extend(zip(track, track[1:]))
+    shifts = dict.fromkeys(groups.values(), 0)
+    for _ in range(len(shifts) + 1):
+        changed = False
+        for left, right in pairs:
+            a, b = groups[left.id], groups[right.id]
+            required = shifts[a] + left.end - right.start
+            if required > shifts[b]:
+                if b in selected or a == b:
+                    raise ValueError("Los enlaces impiden colocar el clip")
+                shifts[b] = required
+                changed = True
+        if not changed:
+            return [replace(c, start=c.start + shifts[groups[c.id]], end=c.end + shifts[groups[c.id]])
+                    for c in proposed]
+    raise ValueError("Los enlaces impiden colocar el clip")
+
+
 def move(project, clip_ids, delta):
     if type(delta) is not int or not isinstance(clip_ids, list) or not clip_ids or any(
             not isinstance(key, str) for key in clip_ids):
@@ -167,11 +205,33 @@ def move(project, clip_ids, delta):
         raise ValueError("Elemento temporal desconocido")
     selected = {groups[key] for key in clip_ids}
 
+    visual_move = any(c.kind in ("image", "video") and groups[c.id] in selected for c in clips)
+
     def calculate(amount):
-        result = solve(clips, clips, groups, dict.fromkeys(selected, amount), amount)
-        return result
+        if visual_move:
+            return place_visual(clips, groups, selected, amount)
+        return solve(clips, clips, groups, dict.fromkeys(selected, amount), amount)
 
     apply_result(project, limited(delta, calculate))
+
+
+def move_with_feedback(project, clip_ids, delta):
+    """Explica cuando los enlaces de bloque impiden desplazar un visual."""
+    groups = groups_for(project)
+    selected_groups = {groups[key] for key in clip_ids if key in groups}
+    visuals = [c for c in project.clips if c.id in clip_ids and c.kind in ("image", "video")]
+    before = {c.id: c.start for c in visuals}
+    linked_scenes = {c.scene_id for c in editor_clips(project) if groups.get(c.id) in selected_groups}
+    linked = any(a in linked_scenes and b in linked_scenes for a, b in project.block_links)
+    move(project, clip_ids, delta)
+    after = {c.id: c.start for c in project.clips}
+    if delta and before and linked and all(after[key] == start for key, start in before.items()):
+        # Comprueba que soltar la cadena permitiría realmente el movimiento.
+        independent = deepcopy(project)
+        independent.block_links = []
+        move(independent, clip_ids, delta)
+        if any(c.id in before and c.start != before[c.id] for c in independent.clips):
+            raise ValueError("Movimiento bloqueado por un enlace magnético. Desactiva la cadena entre bloques para moverlos por separado.")
 
 
 def resize(project, clip_id, start, end, offset):
@@ -216,7 +276,7 @@ def resize(project, clip_id, start, end, offset):
                 continue
             if edge == "left":
                 new_start = c.start + amount
-                new_offset = max(0, c.offset + amount) if c.kind in ("audio", "subtitle", "music") else c.offset
+                new_offset = max(0, c.offset + amount) if c.kind in ("audio", "video", "video_audio", "subtitle", "music") else c.offset
                 edited.append(replace(c, start=new_start, offset=new_offset))
             else:
                 edited.append(replace(c, end=c.end + amount))

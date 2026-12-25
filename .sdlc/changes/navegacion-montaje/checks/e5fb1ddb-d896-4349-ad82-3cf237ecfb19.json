@@ -1,0 +1,19 @@
+{
+  "change": "navegacion-montaje",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T09:24:27.454225+00:00",
+  "duration_seconds": 0.166,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "8c9bc4cb073aee20787e6eece829a2de92422627d6c9d0359627c312eaec82ba",
+  "candidate_after": "8c9bc4cb073aee20787e6eece829a2de92422627d6c9d0359627c312eaec82ba",
+  "local_log": ".sdlc/local/e5fb1ddb-d896-4349-ad82-3cf237ecfb19.log",
+  "type": "generic"
+}

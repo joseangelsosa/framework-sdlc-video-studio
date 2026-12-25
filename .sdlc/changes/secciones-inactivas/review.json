@@ -1,0 +1,6 @@
+{
+  "candidate": "ae5d353f8b19ddc35ae04462af2911faea7d49edbc84d06b79e5d8448fa5e505",
+  "findings": [],
+  "qa_coverage": "3a6e8e921d711fd69c9d929fb1818d89d254085c6183fcd641962111d01fee93",
+  "qa_notes": "Se contrastaron las secciones visibles y la activación con las pruebas. Chrome confirmó cinco pistas, controles desactivados, Montaje inerte y activación al crear un proyecto. Se contrastó la evidencia con la suite integrada vigente de 197 pruebas y la validación estricta de OpenSpec. La preparación de la versión solo añade metadatos de publicación y retira el requisito de ocultación ya sustituido. Se contrastó la evidencia vigente de la suite integrada de 197 pruebas y OpenSpec. La regla de Montaje oculto quedó sustituida por la presentación atenuada."
+}

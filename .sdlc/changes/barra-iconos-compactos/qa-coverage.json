@@ -1,0 +1,23 @@
+{
+  "refinement": "71d299aebbfd7a5e0355473903841b2d7ccc9471b2472b06cba5a628ecc826d8",
+  "scenarios": {
+    "editor-workspace::Barra de montaje con iconos compactos::Identificar y usar acciones": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_dissolve_controls.DissolveControlsTests.test_toolbar_uses_icons_and_accessible_names"
+        }
+      ]
+    },
+    "editor-workspace::Barra de montaje con iconos compactos::Presentación compacta": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_dissolve_controls.DissolveControlsTests.test_toolbar_matches_track_button_dimensions"
+        }
+      ]
+    }
+  }
+}

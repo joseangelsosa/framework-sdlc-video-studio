@@ -6,7 +6,7 @@ from pathlib import Path
 
 from video_studio.timeline import FPS, editor_clips
 
-STYLE_AND_SCRIPT = """
+STYLE_AND_SCRIPT = r"""
 <style>
 html, body, #q-app {min-height:100%; overflow:auto}
 body {background:#0b101a}
@@ -21,7 +21,7 @@ body.body--light {background:#dbe3ee}
  align-items:start; width:100%; gap:16px; flex:none}
 .vs-section {border:1px solid #64748b55; border-radius:8px; padding:8px; min-width:0}
 .vs-section-title {font-weight:600; font-size:15px}
-.vs-inactive {opacity:.55}
+.vs-inactive {opacity:.6; pointer-events:none}
 .vs-project-panel {display:flex; flex-direction:column; gap:8px; min-width:0}
 .vs-player-panel {display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0}
 .vs-preview {width:100%; max-width:clamp(280px, calc(var(--vs-frame-width) * .275), 440px); aspect-ratio:16/9; background:#111827; overflow:hidden;
@@ -29,6 +29,11 @@ body.body--light {background:#dbe3ee}
 .vs-preview img, .vs-preview video {width:100%; height:100%; object-fit:contain}
 .vs-output-actions {display:flex; justify-content:center; gap:8px; width:100%}
 .vs-toolbar {display:flex; align-items:center; flex-wrap:wrap; gap:8px; width:100%; flex:none}
+.vs-toolbar .q-btn {width:25px; height:25px; min-width:25px !important; min-height:25px !important;
+ padding:0 !important; border-radius:50%}
+.vs-toolbar .q-btn .q-icon {font-size:17px !important}
+.vs-toolbar .q-btn__content {gap:0}
+
 .vs-timeline-area {flex:1; min-height:0; min-width:0; width:100%; display:flex; gap:8px; overflow:hidden}
 .vs-track-panel {flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:3px}
 .vs-history {flex:0 0 210px; min-height:0; display:flex; flex-direction:column; gap:4px;
@@ -100,6 +105,12 @@ body.body--light {background:#dbe3ee}
 .vs-block-link {position:absolute; top:77px; width:20px; height:20px; padding:2px; z-index:6;
  border:1px solid #94a3b8; border-radius:50%; background:#334155; color:white; cursor:pointer}
 .vs-block-link.off {background:#475569}
+.vs-dissolve-boundary {position:absolute; top:28px; width:17px; height:17px; z-index:6;
+ border:1px solid #94a3b8; border-radius:50%; padding:0; line-height:14px; cursor:pointer;
+ background:#155e75; color:#ecfeff; font-size:12px}
+.vs-dissolve-boundary.off {background:#475569; color:#cbd5e1}
+.vs-dissolve-boundary:focus-visible {outline:2px solid #fbbf24}
+
 .vs-block-link svg {width:14px; height:14px}
 .vs-boundary {position:absolute; top:28px; height:116px; width:2px; background:#fbbf24;
  pointer-events:none; z-index:3}
@@ -185,6 +196,11 @@ body.body--light {background:#dbe3ee}
      const c=byId.get(el.dataset.clip);
      if (c) el.style.left=c.start*scale+3+'px';
    }
+   for (const el of canvas.querySelectorAll('.vs-dissolve-boundary')) {
+     const a=byId.get(el.dataset.left), b=byId.get(el.dataset.right);
+     el.style.display=a && b && a.end===b.start ? '' : 'none';
+     if (b) el.style.left=126+b.start*scale-8+'px';
+   }
    for (const el of canvas.querySelectorAll('.vs-block-link, .vs-boundary')) {
      const starts=positions.filter(c=>c.scene===el.dataset.right && ['image','audio'].includes(c.kind)).map(c=>c.start);
      if (starts.length) el.style.left=126+Math.min(...starts)*scale-(el.matches('.vs-block-link') ? 10 : 1)+'px';
@@ -207,12 +223,20 @@ body.body--light {background:#dbe3ee}
  };
  const frameAt = (canvas, x) => Math.max(0, Math.min(Math.floor((canvas.clientWidth-126)*30 / +canvas.dataset.scale),
    Math.round((x-126) * 30 / +canvas.dataset.scale)));
- const sendImage = (canvas, file, frame) => {
-   const uploader = document.querySelector('.vs-track-upload');
-   const queue = uploader && getElement(uploader)?.$refs?.qRef;
-   if (!queue || !canvas.dataset.uploadToken || !file) return;
+ const sendImage = async (canvas, file, frame, video=false) => {
+   if (!file || !canvas.dataset.uploadUrl || !canvas.dataset.uploadToken) {
+     emitEvent('vs_drop_error', {message:'No está disponible la carga de esta sesión'}); return;
+   }
    const ext = file.name.split('.').at(-1).toLowerCase();
-   queue.addFiles([new File([file], 'vsdrop-'+canvas.dataset.uploadToken+'-'+frame+'.'+ext, {type:file.type})]);
+   const form = new FormData();
+   form.append('file', new File([file], (video ? 'vsvideo-' : 'vsdrop-')+
+     canvas.dataset.uploadToken+'-'+frame+'.'+ext, {type:file.type}));
+   try {
+     const response = await fetch((window.path_prefix || '') + canvas.dataset.uploadUrl, {method:'POST', body:form});
+     if (!response.ok) throw Error('HTTP '+response.status);
+   } catch (error) {
+     emitEvent('vs_drop_error', {message:'No se pudo enviar el archivo: '+error.message});
+   }
  };
  document.addEventListener('dragover', e => {
    const track = e.target.closest('.vs-track[data-kind="image"]');
@@ -228,7 +252,10 @@ body.body--light {background:#dbe3ee}
    if (!track || !e.dataTransfer?.files.length) return;
    e.preventDefault(); track.classList.remove('drop-target');
    const canvas = track.closest('.vs-canvas');
-   sendImage(canvas, e.dataTransfer.files[0], frameAt(canvas, position(canvas, e).x));
+   if (e.dataTransfer.files.length !== 1) { emitEvent('vs_drop_error', {message:'Arrastra un solo archivo por operación'}); return; }
+   const file = e.dataTransfer.files[0];
+   const image = /\.(png|jpe?g|webp)$/i.test(file.name);
+   sendImage(canvas, file, frameAt(canvas, position(canvas, e).x), !image);
  });
  const marker = (canvas, frame) => {
    canvas.querySelector('.vs-playhead').style.left = (126 + frame * +canvas.dataset.scale / 30)+'px';
@@ -259,7 +286,7 @@ body.body--light {background:#dbe3ee}
    const canvas = e.target.closest('.vs-canvas');
    if (canvas && !canvas.contains(e.relatedTarget)) canvas.querySelector('.vs-hover').style.display = 'none';
  });
- document.addEventListener('pointermove', e => {
+ function updatePointer(e) {
    const canvas = gesture?.canvas || e.target.closest('.vs-canvas');
    if (!canvas) return;
    const p = position(canvas, e);
@@ -287,6 +314,7 @@ body.body--light {background:#dbe3ee}
    }
    if (g.mode === 'empty') return;
    const requested = Math.round((p.x-g.x)*30 / +canvas.dataset.scale);
+   g.requested = requested;
    const plan=window.videoStudioRipple.magneticPlan(layout(canvas),g.mode,g.items.map(i=>i.el.dataset.id),
      g.items[0].el.dataset.id,requested,+canvas.dataset.scale);
    g.delta=plan.delta;
@@ -294,6 +322,34 @@ body.body--light {background:#dbe3ee}
    const guide=canvas.querySelector('.vs-snap-guide');
    guide.style.display=plan.snap===null ? 'none' : 'block';
    if (plan.snap!==null) guide.style.left=(126+plan.snap * +canvas.dataset.scale/30)+'px';
+ }
+ let scrollFrame = 0, lastPointer = null, lastScrollTime = 0;
+ function scrollDuringDrag(time) {
+   scrollFrame = 0;
+   if (!gesture || gesture.mode !== 'move' || !gesture.moved || !lastPointer) return;
+   const scroller = gesture.canvas.closest('.vs-scroll');
+   if (!scroller) return;
+   const bounds = scroller.getBoundingClientRect();
+   const left = Math.max(0, bounds.left + 126), right = Math.min(window.innerWidth, bounds.right);
+   const margin = Math.min(64, (right-left)/3);
+   if (margin <= 0) return;
+   const x = lastPointer.clientX;
+   const strength = x < left+margin ? -Math.min(1,(left+margin-x)/margin) :
+                    x > right-margin ? Math.min(1,(x-right+margin)/margin) : 0;
+   const elapsed = lastScrollTime ? Math.min(40,time-lastScrollTime) : 16;
+   lastScrollTime = time;
+   if (strength) {
+     const before = scroller.scrollLeft;
+     scroller.scrollLeft += strength * 0.4 * elapsed;
+     if (scroller.scrollLeft !== before) updatePointer(lastPointer);
+   }
+   scrollFrame = requestAnimationFrame(scrollDuringDrag);
+ }
+ document.addEventListener('pointermove', e => {
+   lastPointer = {clientX:e.clientX, clientY:e.clientY, pointerId:e.pointerId};
+   updatePointer(e);
+   if (gesture?.mode === 'move' && gesture.moved && !scrollFrame)
+     scrollFrame = requestAnimationFrame(scrollDuringDrag);
  });
  document.addEventListener('pointerdown', e => {
    const canvas = e.target.closest('.vs-canvas');
@@ -315,7 +371,7 @@ body.body--light {background:#dbe3ee}
      }
      items = (mode === 'move' ? withLinks(canvas, selected(canvas)) : [el]).map(item => ({
        el:item, start:+item.dataset.start, end:+item.dataset.end, offset:+item.dataset.offset,
-       audio:['audio','subtitle','music'].some(kind=>item.classList.contains(kind))
+       audio:['audio','video','video_audio','subtitle','music'].some(kind=>item.classList.contains(kind))
      }));
    } else {
      mode = e.shiftKey && !e.target.closest('.vs-ruler') ? 'box' : 'empty';
@@ -328,6 +384,8 @@ body.body--light {background:#dbe3ee}
  function finish(e, cancel) {
    if (!gesture || gesture.pointer !== e.pointerId) return;
    const g = gesture; gesture = null;
+   if (scrollFrame) cancelAnimationFrame(scrollFrame);
+   scrollFrame = 0; lastScrollTime = 0; lastPointer = null;
    g.canvas.querySelector('.vs-marquee').style.display = 'none';
    g.canvas.querySelector('.vs-snap-guide').style.display = 'none';
    for (const guide of g.canvas.querySelectorAll('.vs-audio-limit')) guide.style.display='none';
@@ -338,8 +396,8 @@ body.body--light {background:#dbe3ee}
    }
    if (g.mode === 'box') {
      select(g.canvas, selected(g.canvas), selected(g.canvas).at(-1));
-   } else if (g.delta && g.mode === 'move') {
-     emitEvent('vs_move', {ids:g.items.map(i => i.el.dataset.id), delta:g.delta});
+   } else if (g.mode === 'move' && (g.delta || g.requested)) {
+     emitEvent('vs_move', {ids:g.items.map(i => i.el.dataset.id), delta:g.delta || g.requested});
    } else if (g.delta && (g.mode === 'left' || g.mode === 'right')) {
      const i = g.items[0];
      emitEvent('vs_edit', {id:i.el.dataset.id, start:i.start+(g.mode === 'left' ? g.delta : 0),
@@ -373,6 +431,12 @@ body.body--light {background:#dbe3ee}
      emitEvent('vs_track_action', {action:action.dataset.action});
      return;
    }
+   const dissolve=e.target.closest('.vs-dissolve-boundary');
+   if (dissolve) {
+     e.preventDefault();
+     emitEvent('vs_dissolve_boundary',{left:dissolve.dataset.left,right:dissolve.dataset.right});
+     return;
+   }
    const boundary=e.target.closest('.vs-block-link');
    if (boundary) {
      e.preventDefault();
@@ -398,6 +462,11 @@ body.body--light {background:#dbe3ee}
      }
    }
    const canvas = e.target.closest('.vs-canvas');
+   if (canvas && !gesture && e.key.toLowerCase() === 's' && !e.ctrlKey && !e.metaKey) {
+     e.preventDefault();
+     emitEvent('vs_split', {ids:selected(canvas).map(el=>el.dataset.id)});
+     return;
+   }
    if (canvas && !gesture && ['Delete','Backspace'].includes(e.key)) {
      const items = selected(canvas);
      if (items.length) {
@@ -420,7 +489,7 @@ body.body--light {background:#dbe3ee}
 
 
 def timeline_html(project, selected, scale=70, generating=None, selected_ids=(), root=None, ffmpeg="ffmpeg",
-                  controls=True, image_url=None, upload_token=""):
+                  controls=True, image_url=None, upload_token="", upload_url=""):
     from video_studio.narration import narration_status
     from video_studio.ripple import block_spans, neighboring_blocks
     from video_studio.project import asset_path
@@ -442,7 +511,7 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
         "clips": [{"id": c.id, "scene": c.scene_id, "kind": c.kind, "start": c.start, "end": c.end,
                    "offset": c.offset, "visible": ((c.kind != "audio" or c.scene_id in audio_ids) and
                                                     (c.kind != "subtitle" or c.scene_id in subtitle_ids)),
-                   "vertical": c.kind in ("image", "audio") and scenes[c.scene_id].linked,
+                   "vertical": c.kind in ("image", "audio", "video", "video_audio") and scenes[c.scene_id].linked,
                    "voice": c.id.removeprefix("subtitle:") if c.kind == "subtitle" else None,
                    "subtitleLinked": c.subtitle_linked} for c in clips],
         "links": project.block_links,
@@ -450,6 +519,7 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
     layout_json = escape(json.dumps(layout, separators=(",", ":")), quote=True)
     out = [f'<div class="vs-scroll"><div class="vs-canvas" tabindex="0" data-scale="{scale}" '
            f'data-upload-token="{escape(upload_token, quote=True)}" '
+           f'data-upload-url="{escape(upload_url, quote=True)}" '
            f'data-width="{width}" data-max-frame="{seconds * FPS}" data-layout="{layout_json}" '
            f'style="width:{width + 126}px;--vs-scale:{scale}px">',
            f'<input type="file" class="vs-image-picker" accept=".png,.jpg,.jpeg,.webp" hidden>'
@@ -457,10 +527,13 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
     tick = max(1, ceil(55 / scale))
     out.extend(f'<span class="vs-tick" style="left:{s * scale}px">{s}s</span>' for s in range(0, seconds, tick))
     out.append('</div>')
-    for kind, name in (("image", "Imagen"), ("audio", "Voz"), ("subtitle", "Subtítulos"), ("music", "Música")):
+    for kind, name in (("image", "Visual"), ("video_audio", "Audio vídeo"), ("audio", "Voz"), ("subtitle", "Subtítulos"), ("music", "Música")):
         actions = []
         if kind == "image":
             actions = [("image_upload", "add_photo_alternate", "Añadir imagen en el cursor")]
+        elif kind == "video_audio":
+            actions = [("video_audio_toggle", "visibility" if project.video_enabled else "visibility_off", "Activar o desactivar audio de vídeo"),
+                       ("video_audio_volume", "volume_up", "Volumen de audio de vídeo")]
         elif kind == "audio":
             actions = [("voice_volume", "volume_up", "Volumen de voz")]
         elif kind == "subtitle":
@@ -481,13 +554,19 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
         out.append(f'<div class="vs-track-row"><div class="vs-name"><span>{name}</span>{buttons}</div>'
                    f'<div class="vs-track" data-kind="{kind}" style="width:{width}px">')
         for clip in clips:
-            if (clip.kind != kind or (kind == "audio" and clip.scene_id not in audio_ids)
+            if (not (clip.kind == kind or kind == "image" and clip.kind == "video") or (kind == "audio" and clip.scene_id not in audio_ids)
                     or (kind == "subtitle" and clip.scene_id not in subtitle_ids)):
                 continue
             css = " selected" if clip.id in selected_ids else ""
             if kind == "music":
                 label = escape(project.music.get("title", "Música de fondo"), quote=True)
                 if not project.music_enabled:
+                    css += " off"
+            elif clip.kind == "video":
+                label = escape(f"Vídeo · {numbers[clip.scene_id]}", quote=True)
+            elif kind == "video_audio":
+                label = escape(f"Audio vídeo · {numbers[clip.scene_id]}", quote=True)
+                if not project.video_enabled or not project.video_audio_controls.get(clip.id, {}).get("enabled", True):
                     css += " off"
             elif kind == "subtitle":
                 label = escape(f"Subtítulos · Bloque {numbers[clip.scene_id]}", quote=True)
@@ -517,9 +596,18 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
                         thumbnail = f'<img class="vs-thumbnail" src="{url}" alt="" loading="lazy">'
                 except (OSError, ValueError):
                     pass
+            if root and image_url and clip.kind == "video" and scenes[clip.scene_id].video:
+                from video_studio.video_thumbnails import video_thumbnail
+                try:
+                    path = video_thumbnail(root, scenes[clip.scene_id].video, clip.offset, ffmpeg)
+                    if path:
+                        url = escape(image_url(path), quote=True)
+                        thumbnail = f'<img class="vs-thumbnail" src="{url}" alt="" loading="lazy">'
+                except (OSError, ValueError):
+                    pass
             data = None
-            if root and kind in ("audio", "music"):
-                ref = project.music.get("file") if kind == "music" else scenes[clip.scene_id].audio
+            if root and kind in ("audio", "music", "video_audio"):
+                ref = (project.music.get("file") if kind == "music" else scenes[clip.scene_id].video if kind == "video_audio" and scenes[clip.scene_id].video_has_audio else scenes[clip.scene_id].audio if kind == "audio" else None)
                 if ref:
                     try:
                         data = waveform(asset_path(root, ref), ffmpeg)
@@ -529,7 +617,7 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
                                 clip.offset, clip.end - clip.start, repeat=kind == "music")
             if thumbnail:
                 css += " has-thumbnail"
-            out.append(f'<div class="vs-clip {kind}{css}" data-id="{escape(clip.id, quote=True)}" '
+            out.append(f'<div class="vs-clip {clip.kind}{css}" data-id="{escape(clip.id, quote=True)}" '
                        f'data-start="{clip.start}" data-end="{clip.end}" data-offset="{clip.offset}" '
                        f'title="{label}" style="left:{clip.start * scale / FPS}px;'
                        f'width:{(clip.end - clip.start) * scale / FPS}px">'
@@ -542,7 +630,7 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
                 out.append(f'<div class="vs-audio-limit" data-id="{escape(clip.id, quote=True)}" '
                            f'style="left:{limit * scale / FPS}px"><span>{text}</span></div>')
             pair = None
-            if kind == "image" and any(c.scene_id == clip.scene_id and c.kind == "audio" for c in clips):
+            if (kind == "image" and any(c.scene_id == clip.scene_id and c.kind in ("audio", "video_audio") for c in clips)):
                 pair = "image"
                 linked = scenes[clip.scene_id].linked
                 title = "Romper enlace con la voz" if linked else "Enlazar imagen y voz"
@@ -560,6 +648,16 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
                            f'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" '
                            f'stroke-linecap="round">{icon}</svg></button>')
         out.append('</div></div>')
+    if controls:
+        from video_studio.video_clips import visual_boundaries, dissolve_enabled
+        for left, right in visual_boundaries(project):
+            enabled = dissolve_enabled(project, left, right)
+            label = "Desactivar disolución" if enabled else "Activar disolución"
+            x = 126 + right.start * scale / FPS
+            out.append(f'<button type="button" class="vs-dissolve-boundary{"" if enabled else " off"}" '
+                       f'data-left="{escape(left.id, quote=True)}" data-right="{escape(right.id, quote=True)}" '
+                       f'data-tip="{label}" aria-label="{label}" aria-pressed="{str(enabled).lower()}" '
+                       f'style="left:{x - 8}px">◆</button>')
     spans = block_spans(project)
     for left, right in neighboring_blocks(project):
         linked = [left, right] in (project.block_links or [])

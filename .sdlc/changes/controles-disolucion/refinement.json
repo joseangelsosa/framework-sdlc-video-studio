@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Facilitar los controles de montaje y el uso de disolución.",
+    "alcance": "Iconos, indicaciones, frontera visual y ayuda.",
+    "actores": "Usuario del editor.",
+    "reglas": "Iconos con nombre al pasar el puntero. Alternar disolución en frontera contigua mediante barra o indicador con estado.",
+    "datos": "Pareja de clips, selección, cursor y preferencia de disolución existente.",
+    "excepciones": "Sin frontera válida se informa sin modificar el montaje. Sin proyecto los controles siguen desactivados.",
+    "escenarios": "Controles, alternancia y selección inválida.",
+    "fuentes": "Petición actual y reglas existentes de disolución."
+  },
+  "preguntas": []
+}

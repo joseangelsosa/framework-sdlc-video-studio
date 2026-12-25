@@ -46,3 +46,9 @@ El editor SHALL ofrecer un botón Cancelar en la barra de operaciones mientras s
 #### Scenario: Finalización concurrente y reintento
 - **WHEN** el render se cancela mientras se completa o se intenta cancelar varias veces
 - **THEN** si la salida ya se publicó se conserva como éxito; si se canceló antes se descarta, y al terminar la limpieza se permite iniciar otro render
+
+### Requirement: Mensaje de montaje visual
+El progreso SHALL usar un mensaje genérico al montar imágenes o vídeos.
+#### Scenario: Montaje mixto
+- **WHEN** se genera un montaje con visuales
+- **THEN** el mensaje describe el montaje sin limitarlo a imágenes

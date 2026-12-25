@@ -1,0 +1,23 @@
+{
+  "refinement": "345ba5806f060641785d3ce12dbfad7c089fc23ce2b7ab84790f1a3384912a2b",
+  "scenarios": {
+    "image-track-import::Carga externa fiable::Archivo soltado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_external_drop.ExternalDropTests.test_drop_sends_image_and_video_and_reports_transport_errors"
+        }
+      ]
+    },
+    "image-track-import::Carga externa fiable::Error de carga": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_external_drop.ExternalDropTests.test_drop_sends_image_and_video_and_reports_transport_errors"
+        }
+      ]
+    }
+  }
+}

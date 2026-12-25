@@ -4,10 +4,16 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 
 | Operación | Icono | Texto |
 |---|---|---|
+| add_video | movie | Añadir vídeo · {target} |
+| split | content_cut | Dividir · {target} |
+| dissolve | blur_on | Disolución de frontera · {target} |
+| video_audio | volume_up | Audio de vídeo · {target} |
+| video_audio_toggle | visibility | Activación de audio de vídeo · {target} |
+| video_volume | volume_up | Volumen de audio de vídeo · {target} |
 | add_block | add_circle | Añadir bloque · {target} |
 | add_image | add_photo_alternate | Añadir imagen al track · {target} |
 | delete_block | delete | Eliminar · {target} |
-| move | open_with | Mover · {target} |
+| move | open_with | Desplazar · {target} |
 | trim | content_cut | Recortar · {target} |
 | delete | delete | Eliminar · {target} |
 | link_pair | link | Enlace de voz · {target} |

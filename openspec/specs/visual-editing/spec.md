@@ -37,3 +37,12 @@ La vista previa y la exportación SHALL disolver desde el color inicial y hacia 
 #### Scenario: Intervalo corto
 - **WHEN** el intervalo dura menos de un segundo
 - **THEN** los fundidos se limitan a la mitad del intervalo y un único fotograma usa el color inicial
+
+### Requirement: Miniatura de vídeo
+El editor SHALL mostrar el primer fotograma visible de cada fragmento de vídeo.
+#### Scenario: Vídeo dividido
+- **WHEN** se divide un vídeo
+- **THEN** cada fragmento muestra el fotograma correspondiente a su inicio fuente
+#### Scenario: Fuente ausente
+- **WHEN** no se puede obtener el fotograma
+- **THEN** se conserva la etiqueta del clip

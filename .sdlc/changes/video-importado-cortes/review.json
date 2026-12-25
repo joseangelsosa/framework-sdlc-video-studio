@@ -1,0 +1,6 @@
+{
+  "candidate": "ae5d353f8b19ddc35ae04462af2911faea7d49edbc84d06b79e5d8448fa5e505",
+  "findings": [],
+  "qa_coverage": "66e44fe0a0677ee722fe927c05d3965c1b450b95d7dc3d8f9045e2a7243c412a",
+  "qa_notes": "Revisión de escenarios y decisiones frente a pruebas de inserción, división, persistencia, mezcla, disolución y regresión de subtítulos. Se ejecutó la suite completa con el entorno virtual y FFmpeg. La interacción visual se cubre mediante pruebas automatizadas existentes, sin sesión manual de arrastre. Se contrastó la evidencia con la suite integrada vigente de 197 pruebas y la validación estricta de OpenSpec. La preparación de la versión solo añade metadatos de publicación y retira el requisito de ocultación ya sustituido. Se contrastó la evidencia vigente de la suite integrada de 197 pruebas y OpenSpec. La regla de Montaje oculto quedó sustituida por la presentación atenuada."
+}

@@ -1,0 +1,104 @@
+{
+  "refinement": "0673dd19ff290ad4ca70e53d4e3a85e43d29450739f20b5dc1016a1884e4590d",
+  "scenarios": {
+    "image-track-import::Colocación automática::Antes del primer clip": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_positions"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Frontera entre vídeo e imagen": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_placement.VisualPlacementTests.test_curtain_inserts_at_video_image_boundary"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Hueco intermedio": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_gap_and_final_snap_to_previous_visual"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Sin clip a la derecha": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_gap_and_final_snap_to_previous_visual"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Sobre un clip": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_positions"
+        }
+      ]
+    },
+    "image-track-import::Colocación automática::Track vacío": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_image_track.ImageTrackTests.test_manual_start_and_empty_track"
+        }
+      ]
+    },
+    "operation-progress::Mensaje de montaje visual::Montaje mixto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoRenderTests.test_dissolve_setting_survives_reopen"
+        }
+      ]
+    },
+    "timeline-editor::Recolocación de visuales::Colisión en el destino": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_placement.VisualPlacementTests.test_collision_pushes_right_with_linked_audio"
+        }
+      ]
+    },
+    "timeline-editor::Recolocación de visuales::Mover a un hueco": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_placement.VisualPlacementTests.test_move_into_gap_does_not_move_earlier_visuals"
+        }
+      ]
+    },
+    "visual-editing::Miniatura de vídeo::Fuente ausente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_placement.VideoThumbnailTests.test_each_fragment_uses_its_source_frame"
+        }
+      ]
+    },
+    "visual-editing::Miniatura de vídeo::Vídeo dividido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_placement.VideoThumbnailTests.test_each_fragment_uses_its_source_frame"
+        }
+      ]
+    }
+  }
+}

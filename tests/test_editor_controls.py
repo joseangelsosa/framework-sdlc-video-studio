@@ -31,7 +31,7 @@ class EditorControlsTests(unittest.TestCase):
         parser = Buttons()
         parser.feed(html)
         self.assertEqual([a["data-action"] for a in parser.actions],
-                         ["image_upload", "voice_volume", "subtitles_toggle", "subtitles", "music_toggle", "music_volume", "music"])
+                         ["image_upload", "video_audio_toggle", "video_audio_volume", "voice_volume", "subtitles_toggle", "subtitles", "music_toggle", "music_volume", "music"])
         for action in parser.actions:
             self.assertEqual(action["aria-label"], action["data-tip"])
         self.assertNotIn('type="range"', html)
@@ -109,7 +109,8 @@ class EditorControlsTests(unittest.TestCase):
         self.assertEqual((project.voice_volume, project.music_volume), (1, .2))
 
     def test_zoom_limits(self):
-        self.assertEqual(zoom_scale(15, "out"), 15)
+        self.assertEqual(zoom_scale(1, "out"), 1)
+        self.assertEqual(zoom_scale(2, "out"), 1)
         self.assertEqual(zoom_scale(160, "in"), 160)
         self.assertEqual(zoom_scale(70, "in"), 140)
         self.assertEqual(zoom_scale(70, "out"), 35)
@@ -119,8 +120,8 @@ class EditorControlsTests(unittest.TestCase):
     def test_header_and_actions_are_wired(self):
         source = (Path(__file__).resolve().parents[1] / "video_studio/ui.py").read_text()
         for text in ('ui.label("Nuevo proyecto")', 'ui.label("Proyecto")', 'ui.label("Vista previa")',
-                     'ui.button("Crear vídeo desde imágenes y guion"', 'ui.button("Editar vídeo"', 'props("outline disable")',
-                     '.set_enabled(bool(project))', 'ui.button("Añadir bloque"', 'ui.button("Reintentar pendientes"',
+                     'ui.button("Crear vídeo desde imágenes y guion"', 'ui.button("Editar vídeo"', 'choose_project(lambda: ui.timer(0.01, create_video_project, once=True))',
+                     '.set_enabled(bool(project))', '"Añadir bloque").set_enabled(bool(project))', '"Reintentar narraciones pendientes"',
                      'icon="zoom_in"', 'icon="zoom_out"', 'ui.on("vs_track_action", track_action)'):
             self.assertIn(text, source)
         self.assertNotIn("ui.slider(min=15", source)

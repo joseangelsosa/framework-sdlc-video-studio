@@ -28,6 +28,14 @@ La aplicación SHALL derivar frases editables del guion y estimar sus tiempos so
 - **WHEN** se guarda y reabre un proyecto con los subtítulos desplazados
 - **THEN** el enlace, desplazamiento y frases se conservan y la vista previa y la exportación usan el nuevo tiempo dentro del intervalo de salida
 
+#### Scenario: División con desplazamiento independiente
+- **WHEN** se divide una voz o grupo de subtítulos con desplazamiento independiente
+- **THEN** se divide el otro en el instante equivalente de su fuente y se conserva la diferencia de posición
+
+#### Scenario: Frase dividida
+- **WHEN** un corte atraviesa una frase
+- **THEN** se conserva una copia en cada fragmento visible y se editan independientemente
+
 ### Requirement: Presentación integrada
 La aplicación SHALL mostrar subtítulos sobre la zona inferior de la imagen con fondo semitransparente y tamaño configurable.
 
@@ -40,7 +48,7 @@ La aplicación SHALL mostrar subtítulos sobre la zona inferior de la imagen con
 - **THEN** la vista de muestra refleja la configuración y el vídeo la respeta
 
 ### Requirement: Actualización de frases por síntesis
-Al regenerar una narración de Kokoro, la aplicación SHALL actualizar los subtítulos necesarios con la nueva duración del audio. Las frases automáticas se estimarán de nuevo. Si las frases son editadas manualmente se conservarán su texto, orden y posición proporcional, reajustando sus tiempos dentro de la nueva duración cuando cambie. La nueva narración y los subtítulos se asociarán juntos; el enlace, desplazamiento y estilo se conservarán.
+Al regenerar una narración de Kokoro que no está dividida, la aplicación SHALL actualizar los subtítulos necesarios con la nueva duración del audio. Las frases automáticas se estimarán de nuevo. Si las frases son editadas manualmente se conservarán su texto, orden y posición proporcional, reajustando sus tiempos dentro de la nueva duración cuando cambie. La nueva narración y los subtítulos se asociarán juntos; el enlace, desplazamiento y estilo se conservarán.
 
 #### Scenario: Duración diferente
 - **WHEN** la regeneración altera la duración de un audio con subtítulos editados
@@ -53,3 +61,7 @@ Al regenerar una narración de Kokoro, la aplicación SHALL actualizar los subt�
 #### Scenario: No se puede conservar el ajuste
 - **WHEN** la nueva duración no permite conservar todas las frases en tiempos válidos
 - **THEN** se informa del problema y se conserva la narración anterior y sus frases
+
+#### Scenario: Voz dividida con duración insuficiente
+- **WHEN** una voz dividida regenerada no cubre un tramo fuente usado
+- **THEN** se conserva la grabación anterior y el montaje, se informa y se puede reintentar; si la anterior tampoco cubre algún tramo, este se reproduce en silencio

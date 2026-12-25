@@ -1,0 +1,13 @@
+{
+  "huella": "cf6c6a092cc103bb1db6b14a3fdccf61eb1dc331537ba042787db9383c8f6531",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Los deltas cubren los tres problemas descritos.",
+    "reglas": "La escala mínima y el comportamiento en bordes están definidos.",
+    "escenarios": "Se incluyen inicio, zoom, arrastre y bloqueo.",
+    "excepciones": "Se conserva el montaje y se informa de enlaces; se detiene el desplazamiento al terminar.",
+    "coherencia": "La presentación inicial se resuelve en secciones-inactivas. Se conserva el comportamiento final aprobado."
+  }
+}

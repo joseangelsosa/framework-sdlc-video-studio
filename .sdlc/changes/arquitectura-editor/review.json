@@ -1,0 +1,6 @@
+{
+  "candidate": "ae5d353f8b19ddc35ae04462af2911faea7d49edbc84d06b79e5d8448fa5e505",
+  "findings": [],
+  "qa_coverage": "cb4b06e37f5a283a9ff51bc81d9662dead6a3764c64d320a19cdba7ece2a413b",
+  "qa_notes": "Revisión de los cuatro escenarios frente a las pruebas ejecutadas y al flujo de estado; suite completa con 168 pruebas sin omisiones en el entorno virtual. Se contrastó la evidencia con la suite integrada vigente de 197 pruebas y la validación estricta de OpenSpec. La preparación de la versión solo añade metadatos de publicación y retira el requisito de ocultación ya sustituido. Se contrastó la evidencia vigente de la suite integrada de 197 pruebas y OpenSpec. La regla de Montaje oculto quedó sustituida por la presentación atenuada."
+}

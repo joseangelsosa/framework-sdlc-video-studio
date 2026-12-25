@@ -1,0 +1,7 @@
+{
+  "change": "reparar-importacion-externa",
+  "number": 1,
+  "reason": "Actualizar prueba antigua que exigía la cola de Quasar eliminada",
+  "candidate": "be473d6c38265ff808718e6ba61c1ba547f77724230f0663a3720eca5583571f",
+  "date": "2026-12-25T09:09:11.317244+00:00"
+}

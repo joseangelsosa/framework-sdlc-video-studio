@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Conservar la estructura del editor sin proyecto.",
+    "alcance": "Estado inicial de Proyecto, Vista previa y Montaje.",
+    "actores": "Usuario del editor local.",
+    "reglas": "Secciones visibles y atenuadas sin proyecto, controles inactivos; Nuevo proyecto disponible. Al activar se recupera la edición.",
+    "datos": "Estado de sesión project.",
+    "excepciones": "No aceptar acciones ni importaciones sin proyecto.",
+    "escenarios": "Inicio sin proyecto y activación al crear o abrir.",
+    "fuentes": "Petición actual y estado existente del editor."
+  },
+  "preguntas": []
+}

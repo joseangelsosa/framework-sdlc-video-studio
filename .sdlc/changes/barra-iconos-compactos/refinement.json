@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Mostrar una barra de montaje compacta.",
+    "alcance": "Tamaño, texto visible y nombres emergentes de la barra.",
+    "actores": "Usuario del editor.",
+    "reglas": "Iconos de 25 píxeles como los controles de pista, con nombre accesible y emergente.",
+    "datos": "Acciones existentes de Montaje.",
+    "excepciones": "Conservar acciones deshabilitadas sin proyecto.",
+    "escenarios": "Barra visible y ayuda al identificar acciones.",
+    "fuentes": "Petición actual y controles de pista existentes."
+  },
+  "preguntas": []
+}

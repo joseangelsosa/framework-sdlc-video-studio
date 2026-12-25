@@ -1,0 +1,13 @@
+{
+  "huella": "3be40523632c7e53ab37b4dca1151bdcee70fb409b15047d25c2c76215b59be2",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Se conservan las tres secciones y Nuevo proyecto sigue disponible.",
+    "reglas": "Los controles y las pistas quedan inactivos hasta activar un proyecto.",
+    "escenarios": "Se cubren inicio y activación.",
+    "excepciones": "No se admiten acciones ni archivos sin proyecto.",
+    "coherencia": "La presentación inicial se resuelve en secciones-inactivas. Se conserva el comportamiento final aprobado."
+  }
+}

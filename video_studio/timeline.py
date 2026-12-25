@@ -54,19 +54,17 @@ def validate_clips(project):
     scenes = {scene.id for scene in project.scenes}
     visual_only = {scene.id for scene in project.scenes if scene.visual_only}
     ids = set()
-    tracks = {"image": [], "audio": [], "music": []}
+    tracks = {"visual": [], "audio": [], "music": [], "video_audio": []}
     for clip in project.clips:
         valid_owner = (clip.scene_id == "" and bool(project.music.get("file") or project.music.get("pending") is True)) if clip.kind == "music" else clip.scene_id in scenes
-        if (not isinstance(clip.id, str) or not clip.id or clip.id in ids or not valid_owner or clip.kind not in tracks
-                or (clip.scene_id in visual_only and clip.kind != "image")
+        if (not isinstance(clip.id, str) or not clip.id or clip.id in ids or not valid_owner or clip.kind not in ("image", "video", "audio", "video_audio", "music")
+                or (clip.scene_id in visual_only and clip.kind not in ("image", "video", "video_audio"))
                 or any(type(value) is not int for value in (clip.start, clip.end, clip.offset, clip.subtitle_shift))
                 or type(clip.subtitle_linked) is not bool or type(clip.subtitle_removed) is not bool
                 or clip.start < 0 or clip.end <= clip.start or clip.offset < 0):
             raise ValueError("Elemento temporal inválido")
         ids.add(clip.id)
-        tracks[clip.kind].append(clip)
-    if len(tracks["music"]) > 1:
-        raise ValueError("Solo se admite una pista de música de fondo")
+        tracks["visual" if clip.kind in ("image", "video") else clip.kind].append(clip)
     tracks["subtitle"] = subtitle_clips(project)
     for clip in tracks["subtitle"]:
         if clip.start < 0 or clip.id in ids:
@@ -158,7 +156,7 @@ def delete_clips(project, clip_ids):
         return False
     removed_music = any(c.kind == "music" and c.id in ids for c in project.clips)
     project.clips = remaining
-    if removed_music:
+    if removed_music and not any(c.kind == "music" for c in remaining):
         project.music = {}
     spans = block_spans(project)
     neighbors = set(neighboring_blocks(project))

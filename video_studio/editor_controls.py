@@ -6,7 +6,7 @@ def zoom_scale(scale, direction):
     if direction == "in":
         return min(160, scale * 2)
     if direction == "out":
-        return max(15, scale // 2)
+        return max(1, scale // 2)
     raise ValueError("Dirección de zoom inválida")
 
 

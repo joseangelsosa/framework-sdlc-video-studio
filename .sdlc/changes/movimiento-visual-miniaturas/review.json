@@ -1,0 +1,6 @@
+{
+  "candidate": "ae5d353f8b19ddc35ae04462af2911faea7d49edbc84d06b79e5d8448fa5e505",
+  "findings": [],
+  "qa_coverage": "9e3db6f265c1a89175ec969cebb01a398854e6eb16c6db1e356b87f6171122d4",
+  "qa_notes": "Se contrastaron huecos, empuje posterior, enlaces, extracción de fotogramas, cortinillas y progreso con las pruebas. Se verificó la paridad del movimiento entre JavaScript y Python y se ejecutó la suite completa. Se contrastó la evidencia con la suite integrada vigente de 197 pruebas y la validación estricta de OpenSpec. La preparación de la versión solo añade metadatos de publicación y retira el requisito de ocultación ya sustituido. Se contrastó la evidencia vigente de la suite integrada de 197 pruebas y OpenSpec. La regla de Montaje oculto quedó sustituida por la presentación atenuada."
+}

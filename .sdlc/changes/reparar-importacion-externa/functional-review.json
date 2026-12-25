@@ -1,0 +1,13 @@
+{
+  "huella": "345ba5806f060641785d3ce12dbfad7c089fc23ce2b7ab84790f1a3384912a2b",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Carga de imagen y vídeo en la pista visual.",
+    "reglas": "Se conservan token y tiempo en el nombre enviado.",
+    "escenarios": "Se contemplan envío correcto y fallo.",
+    "excepciones": "Se informa del error y se conservan las validaciones del servidor.",
+    "coherencia": "Se reutiliza la ruta de carga de la sesión."
+  }
+}

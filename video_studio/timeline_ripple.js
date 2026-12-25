@@ -28,8 +28,8 @@ window.videoStudioRipple = (() => {
    for (const [g,n] of seeds) d.set(g,n);
    const byId = new Map(edited.map(c=>[c.id,c]));
    const pairs = [];
-   for (const kind of ['image','audio','subtitle','music']) {
-     const track = layout.clips.filter(c=>c.kind===kind).sort(compare);
+   for (const kind of ['visual','audio','video_audio','subtitle','music']) {
+     const track = layout.clips.filter(c=>(['image','video'].includes(c.kind) ? 'visual' : c.kind)===kind).sort(compare);
      for (let i=1;i<track.length;i++) pairs.push([track[i-1],track[i]]);
    }
    for (let pass=0;pass<=d.size;pass++) {
@@ -61,12 +61,44 @@ window.videoStudioRipple = (() => {
    }
    throw Error();
  }
+ function placeVisual(layout, group, selected, delta) {
+   const visual=c=>['image','video'].includes(c.kind);
+   const moving=layout.clips.filter(c=>visual(c) && selected.has(group.get(c.id))).sort((a,b)=>a.start-b.start);
+   const target=moving[0].start+delta;
+   const hit=layout.clips.find(c=>visual(c) && !selected.has(group.get(c.id)) && c.start<target && target<c.end);
+   if (hit) delta+=(target-hit.start<=hit.end-target ? hit.start : hit.end)-target;
+   const proposed=layout.clips.map(c=>selected.has(group.get(c.id)) ? {...c,start:c.start+delta,end:c.end+delta} : c);
+   if (proposed.some(c=>c.start<0)) throw Error();
+   const pairs=[];
+   for (const kind of ['visual','audio','video_audio','subtitle','music']) {
+     const track=proposed.filter(c=>(visual(c) ? 'visual' : c.kind)===kind).sort((a,b)=>
+       a.start-b.start || Number(!selected.has(group.get(a.id)))-Number(!selected.has(group.get(b.id))) ||
+       a.end-b.end || (a.id<b.id ? -1 : a.id>b.id ? 1 : 0));
+     for (let i=1;i<track.length;i++) pairs.push([track[i-1],track[i]]);
+   }
+   const shifts=new Map([...group.values()].map(g=>[g,0]));
+   for (let pass=0;pass<=shifts.size;pass++) {
+     let changed=false;
+     for (const [left,right] of pairs) {
+       const a=group.get(left.id), b=group.get(right.id), required=shifts.get(a)+left.end-right.start;
+       if (required>shifts.get(b)) {
+         if (selected.has(b) || a===b) throw Error();
+         shifts.set(b,required); changed=true;
+       }
+     }
+     if (!changed) return proposed.map(c=>({...c,start:c.start+shifts.get(group.get(c.id)),end:c.end+shifts.get(group.get(c.id))}));
+   }
+   throw Error();
+ }
  function plan(layout, mode, ids, targetId, requested) {
    const selected=layout.clips.find(c=>c.id===targetId);
    const target=selected?.kind==='subtitle' ? layout.clips.find(c=>c.id===selected.voice) : selected;
    function calculate(amount) {
      if (mode==='move') {
        const group=groups(layout,null);
+       const selection=new Set(ids.map(id=>group.get(id)));
+       if (layout.clips.some(c=>['image','video'].includes(c.kind) && selection.has(group.get(c.id))))
+         return placeVisual(layout,group,selection,amount);
        const seeds=new Map(ids.map(id=>[group.get(id),amount]));
        return solve(layout,layout.clips,group,seeds,amount);
      }
@@ -74,7 +106,7 @@ window.videoStudioRipple = (() => {
      const group=groups(layout,target.scene);
      const active=group.get(target.id);
      const side=mode==='left' ? 'start' : 'end';
-     const span=layout.clips.filter(c=>c.scene===target.scene && ['image','audio'].includes(c.kind));
+     const span=layout.clips.filter(c=>c.scene===target.scene && ['image','audio','video','video_audio'].includes(c.kind));
      const outer=mode==='left' ? Math.min(...span.map(c=>c.start)) : Math.max(...span.map(c=>c.end));
      const neighbors=[];
      if (target[side]===outer) {
@@ -85,7 +117,7 @@ window.videoStudioRipple = (() => {
      }
      const seeds=new Map([[active,0]]);
      for (const c of layout.clips) {
-       if (neighbors.includes(c.scene) && ['image','audio'].includes(c.kind)) seeds.set(group.get(c.id),amount);
+       if (neighbors.includes(c.scene) && ['image','audio','video','video_audio'].includes(c.kind)) seeds.set(group.get(c.id),amount);
      }
      const trimmed=new Set(layout.clips.filter(c=>c.kind!=='subtitle' && group.get(c.id)===active &&
        c[side]===target[side]).map(c=>c.id));
@@ -97,7 +129,7 @@ window.videoStudioRipple = (() => {
      }
      const edited=layout.clips.map(c=>{
        if (!trimmed.has(c.id)) return c;
-       const offset=side==='start' && ['audio','subtitle','music'].includes(c.kind)
+       const offset=side==='start' && ['audio','video','video_audio','subtitle','music'].includes(c.kind)
          ? Math.max(0,(c.offset||0)+amount) : (c.offset||0);
        return {...c,[side]:c[side]+amount,offset};
      });

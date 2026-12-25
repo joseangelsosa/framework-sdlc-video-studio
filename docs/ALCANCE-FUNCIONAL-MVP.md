@@ -116,3 +116,11 @@ La barra inferior incluye Cancelar mientras se está generando una vista previa 
 ## Reproducción automática y regeneración general de voz
 
 La vista previa se reproduce al terminar una generación válida. Las reproducciones posteriores conservan los controles del visor. Al confirmar una voz general diferente se inicia un lote para todos los bloques de Kokoro y pendientes respetando las preferencias específicas de cada bloque y conservando los audios importados anteriores. Si cambia la duración de la narración, las frases manuales se reajustan sin modificar el texto; las automáticas se recalculan, conservando el estilo y los enlaces. Los bloques que fallen conservan los recursos anteriores y se pueden reintentar.
+
+## Vídeo importado y cortes
+
+Editar vídeo crea un proyecto vacío. También se puede arrastrar un vídeo por operación a la pista visual de un proyecto existente. Imágenes y vídeos comparten una pista sin superposición. La inserción se pega al visual anterior o al inicio y desplaza los clips que colisionan con sus enlaces. Un conflicto irresoluble cancela la inserción completa.
+
+El audio del vídeo tiene una pista compartida con controles de activación y volumen por pista y clip. Si el vídeo carece de audio se crea silencio enlazado. La música permanece abajo. Los cortes conservan intervalos de origen y enlaces; borrar la selección deja huecos. Cada fragmento conserva su guion independiente y puede regenerar su voz manteniendo el intervalo y la posición. Si la voz nueva es insuficiente se conserva la anterior y se avisa.
+
+Las disoluciones entre visuales contiguos están activas por defecto y se pueden desactivar por pareja de fragmentos. Duran hasta medio segundo sin alterar la duración del montaje. Los cortes de audio son exactos. Vista previa y exportación respetan los mismos intervalos y ajustes.

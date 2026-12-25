@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Facilitar la colocación visual y reconocer cada corte de vídeo.",
+    "alcance": "Miniaturas por fragmento, movimiento visual con empuje posterior, cortinillas y progreso.",
+    "actores": "Editor local.",
+    "reglas": "Respetar huecos y empujar colisiones posteriores con enlaces. Usar borde cercano al soltar dentro de un clip.",
+    "datos": "Intervalos fuente, posiciones y recursos temporales de miniaturas.",
+    "excepciones": "Fuente ausente conserva etiqueta; movimientos incompatibles se limitan.",
+    "escenarios": "Mover a hueco, colisión, cortar vídeo, fuente ausente, cortinilla y progreso.",
+    "fuentes": "Petición actual, código y especificaciones del editor."
+  },
+  "preguntas": []
+}

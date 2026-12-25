@@ -28,7 +28,7 @@ La interfaz SHALL iniciar en modo oscuro y permitir alternar al modo claro duran
 - **THEN** el tema inicial es oscuro
 
 ### Requirement: Marcas automáticas
-El intervalo automático SHALL seguir el primer y último clip de imagen, voz o música hasta una edición manual.
+El intervalo automático SHALL seguir los límites de los clips activos pertinentes de imagen, vídeo, voz y música hasta una edición manual.
 
 #### Scenario: Editar montaje
 - **WHEN** cambian los clips en modo automático
@@ -47,7 +47,7 @@ El editor SHALL distribuir la zona superior en Nuevo proyecto, Proyecto y Vista 
 
 #### Scenario: Sin proyecto
 - **WHEN** se inicia el editor sin un proyecto cargado
-- **THEN** Nuevo proyecto ofrece Abrir ZIP y muestra Editar vídeo deshabilitado, Proyecto está deshabilitado y Vista previa muestra su estado vacío
+- **THEN** Nuevo proyecto permite crear desde imágenes y guion, editar vídeo o abrir un proyecto. Proyecto, Vista previa y Montaje se muestran atenuados
 
 #### Scenario: Cargar ZIP
 - **WHEN** se carga correctamente un ZIP
@@ -57,6 +57,28 @@ El editor SHALL distribuir la zona superior en Nuevo proyecto, Proyecto y Vista 
 - **WHEN** el ZIP no se puede importar
 - **THEN** se informa del error y se conserva el estado del proyecto anterior
 
-#### Scenario: Edición de vídeo futura
-- **WHEN** se consulta Nuevo proyecto en esta versión
-- **THEN** Editar vídeo permanece visible y deshabilitado hasta que se implemente esa función
+#### Scenario: Edición de vídeo
+- **WHEN** se pulsa Editar vídeo
+- **THEN** se crea un proyecto vacío y se habilita el montaje para importar vídeo e imágenes
+
+### Requirement: Secciones visibles sin proyecto
+El editor SHALL conservar visibles Proyecto, Vista previa y Montaje con apariencia atenuada y controles inactivos cuando no haya proyecto. Nuevo proyecto SHALL permanecer disponible.
+
+#### Scenario: Pantalla inicial atenuada
+- **WHEN** se abre el editor sin proyecto
+- **THEN** las tres secciones conservan su estructura atenuada y Montaje muestra pistas vacías sin aceptar acciones ni archivos
+
+#### Scenario: Activar proyecto
+- **WHEN** se crea o abre un proyecto
+- **THEN** las secciones recuperan su aspecto y controles normales
+
+### Requirement: Barra de montaje con iconos compactos
+La barra SHALL mostrar las acciones mediante iconos pequeños sin texto visible, con nombres accesibles y ayuda al pasar el puntero.
+
+#### Scenario: Presentación compacta
+- **WHEN** se muestra Montaje
+- **THEN** los botones de acción tienen el tamaño de los controles de pista y no muestran texto visible
+
+#### Scenario: Identificar y usar acciones
+- **WHEN** se pasa el puntero sobre un icono o se activa
+- **THEN** se identifica su nombre y se conserva la acción y su disponibilidad según el proyecto

@@ -1,0 +1,13 @@
+{
+  "huella": "0673dd19ff290ad4ca70e53d4e3a85e43d29450739f20b5dc1016a1884e4590d",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Los cuatro deltas cubren miniaturas, movimiento, cortinillas y progreso.",
+    "reglas": "Se respetan huecos y enlaces y se empuja hacia la derecha.",
+    "escenarios": "Se contemplan huecos, colisiones y fuente ausente.",
+    "excepciones": "El borde más cercano evita solapar visuales.",
+    "coherencia": "La misma regla se aplicará en navegador y servidor. El delta de colocación conserva los escenarios anteriores y especifica la frontera de vídeo."
+  }
+}

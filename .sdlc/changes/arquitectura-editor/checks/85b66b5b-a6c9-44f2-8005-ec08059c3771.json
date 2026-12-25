@@ -1,0 +1,19 @@
+{
+  "change": "arquitectura-editor",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T08:24:42.673819+00:00",
+  "duration_seconds": 0.154,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "49f9b3d9010f0dd47776bc78231498ee4955d6b010f235d8b7ece8765865ca1d",
+  "candidate_after": "49f9b3d9010f0dd47776bc78231498ee4955d6b010f235d8b7ece8765865ca1d",
+  "local_log": ".sdlc/local/85b66b5b-a6c9-44f2-8005-ec08059c3771.log",
+  "type": "generic"
+}

@@ -64,3 +64,10 @@ class TransitionTests(unittest.TestCase):
             from video_studio.render import probe
             video = next(s for s in probe(output)["streams"] if s["codec_type"] == "video")
             self.assertEqual(int(video["nb_frames"]), 60)
+            from video_studio.video_clips import dissolve_key
+            visuals = sorted((c for c in project.clips if c.kind == "image"), key=lambda c: c.start)
+            project.dissolves[dissolve_key(*visuals)] = False
+            output = render_timeline(project, root, root / "sin-disolucion.mp4", preview=True)
+            blue_without_dissolve = pixel(37)
+            self.assertGreater(blue_without_dissolve[2], blue_without_dissolve[0] + 100)
+            self.assertLess(blue_without_dissolve[0], 40)

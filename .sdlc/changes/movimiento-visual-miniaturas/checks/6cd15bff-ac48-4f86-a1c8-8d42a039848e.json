@@ -1,0 +1,19 @@
+{
+  "change": "movimiento-visual-miniaturas",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T10:03:23.308039+00:00",
+  "duration_seconds": 0.339,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "8b73c8fff4b895b51841453e15a80300dd0a566873df0e2afa9a68d2ef4c184d",
+  "candidate_after": "8b73c8fff4b895b51841453e15a80300dd0a566873df0e2afa9a68d2ef4c184d",
+  "local_log": ".sdlc/local/6cd15bff-ac48-4f86-a1c8-8d42a039848e.log",
+  "type": "generic"
+}

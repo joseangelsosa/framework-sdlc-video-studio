@@ -1,0 +1,32 @@
+{
+  "refinement": "cf612db10609c7473599eb406ff9e4188258949145a821a044438b9540e25ab7",
+  "scenarios": {
+    "timeline-editor::Controles y estado de disolución::Alternar frontera": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_dissolve_controls.DissolveControlsTests.test_markers_reflect_saved_preference_and_can_be_hidden"
+        }
+      ]
+    },
+    "timeline-editor::Controles y estado de disolución::Controles de barra": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_dissolve_controls.DissolveControlsTests.test_toolbar_uses_icons_and_accessible_names"
+        }
+      ]
+    },
+    "timeline-editor::Controles y estado de disolución::Sin frontera": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_dissolve_controls.DissolveControlsTests.test_selected_right_takes_priority_over_cursor"
+        }
+      ]
+    }
+  }
+}

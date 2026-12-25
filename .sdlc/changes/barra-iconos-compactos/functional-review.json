@@ -1,0 +1,13 @@
+{
+  "huella": "71d299aebbfd7a5e0355473903841b2d7ccc9471b2472b06cba5a628ecc826d8",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Se limita a los controles de Montaje.",
+    "reglas": "Se conservan los nombres en ayudas emergentes y accesibles.",
+    "escenarios": "Se comprueban tamaño y acciones.",
+    "excepciones": "Los controles permanecen desactivados sin proyecto.",
+    "coherencia": "Se usa la medida de los controles de pista."
+  }
+}

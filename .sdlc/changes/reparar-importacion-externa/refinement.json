@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Restaurar la importación externa de imágenes y vídeos.",
+    "alcance": "Carga al editor desde la pista visual y aviso de errores.",
+    "actores": "Persona que edita el proyecto.",
+    "reglas": "Conservar tipo, posición y sesión. Validar en servidor.",
+    "datos": "Archivo, posición y token de sesión.",
+    "excepciones": "Error HTTP o transporte, archivo inválido y sesión cambiada.",
+    "escenarios": "Soltar imagen, soltar vídeo y fallo de carga.",
+    "fuentes": "Petición actual y código del editor."
+  },
+  "preguntas": []
+}

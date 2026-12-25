@@ -160,3 +160,14 @@ def preview_pronunciation(text, interpreter, defaults=None):
     with tempfile.TemporaryDirectory(prefix="video-pronunciation-") as directory:
         generate(scene, directory, interpreter, language, voice, speed)
         return asset_path(directory, scene.audio).read_bytes()
+
+
+def validate_fragment_narration(scene, clips, duration_seconds):
+    """Conserva el intervalo fuente de cada fragmento al regenerar su voz."""
+    if not scene.split_fragment:
+        return
+    from .timeline import FPS
+    available = round(duration_seconds * FPS)
+    if any(c.scene_id == scene.id and c.kind == "audio" and
+           c.offset + c.end - c.start > available for c in clips):
+        raise ValueError("La voz nueva no cubre el intervalo del fragmento. Se conserva la anterior.")

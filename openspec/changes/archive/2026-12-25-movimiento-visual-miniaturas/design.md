@@ -1,0 +1,2 @@
+# Design
+Las miniaturas se extraen con FFmpeg en el espacio temporal usando la fuente y el desplazamiento del clip. El movimiento visual permite cambiar el orden, conserva enlaces y propaga colisiones hacia la derecha desde la nueva posición. Los huecos se respetan. Al soltar dentro de otro visual se usa su borde más cercano. La cortinilla reconoce imágenes y vídeos como límites del hueco. La vista anticipada y el servidor aplican las mismas reglas.

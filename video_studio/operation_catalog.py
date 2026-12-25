@@ -17,10 +17,16 @@ class Description:
 
 
 OPERATIONS = {
+    "add_video": Operation("movie", "Añadir vídeo · {target}"),
+    "split": Operation("content_cut", "Dividir · {target}"),
+    "dissolve": Operation("blur_on", "Disolución de frontera · {target}"),
+    "video_audio": Operation("volume_up", "Audio de vídeo · {target}"),
+    "video_audio_toggle": Operation("visibility", "Activación de audio de vídeo · {target}"),
+    "video_volume": Operation("volume_up", "Volumen de audio de vídeo · {target}"),
     "add_block": Operation("add_circle", "Añadir bloque · {target}"),
     "add_image": Operation("add_photo_alternate", "Añadir imagen al track · {target}"),
     "delete_block": Operation("delete", "Eliminar · {target}"),
-    "move": Operation("open_with", "Mover · {target}"),
+    "move": Operation("open_with", "Desplazar · {target}"),
     "trim": Operation("content_cut", "Recortar · {target}"),
     "delete": Operation("delete", "Eliminar · {target}"),
     "link_pair": Operation("link", "Enlace de voz · {target}"),
@@ -60,8 +66,8 @@ RENDER_OPERATIONS = {
     "cancel_render": Operation("stop_circle", "Cancelar generación de vídeo"),
 }
 
-CLIP_NAMES = {"image": "Imagen", "audio": "Voz", "subtitle": "Subtítulos", "music": "Música"}
-CLIP_PLURALS = {"image": "imágenes", "audio": "voces", "subtitle": "grupos de subtítulos", "music": "pistas de música"}
+CLIP_NAMES = {"video": "Vídeo", "video_audio": "Audio de vídeo", "image": "Imagen", "audio": "Voz", "subtitle": "Subtítulos", "music": "Música"}
+CLIP_PLURALS = {"video": "vídeos", "video_audio": "audios de vídeo", "image": "imágenes", "audio": "voces", "subtitle": "grupos de subtítulos", "music": "pistas de música"}
 
 
 def describe(operation, project, scene_ids=(), clip_ids=()):
@@ -80,8 +86,8 @@ def describe(operation, project, scene_ids=(), clip_ids=()):
             target += f" · Bloque {numbers[clip.scene_id]}"
     elif operation == "music":
         target = project.music.get("title") or "Música de fondo"
-    elif operation in ("voice_volume", "music_volume"):
-        volume = project.voice_volume if operation == "voice_volume" else project.music_volume
+    elif operation in ("voice_volume", "music_volume", "video_volume"):
+        volume = getattr(project, operation)
         target = f"{volume * 100:.0f}%"
     elif operation == "subtitles_toggle":
         target = "Activados" if project.subtitles_enabled else "Desactivados"

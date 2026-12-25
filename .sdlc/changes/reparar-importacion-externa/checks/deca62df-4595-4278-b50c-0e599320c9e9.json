@@ -1,0 +1,19 @@
+{
+  "change": "reparar-importacion-externa",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T10:03:59.079026+00:00",
+  "duration_seconds": 0.333,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "8b73c8fff4b895b51841453e15a80300dd0a566873df0e2afa9a68d2ef4c184d",
+  "candidate_after": "8b73c8fff4b895b51841453e15a80300dd0a566873df0e2afa9a68d2ef4c184d",
+  "local_log": ".sdlc/local/deca62df-4595-4278-b50c-0e599320c9e9.log",
+  "type": "generic"
+}

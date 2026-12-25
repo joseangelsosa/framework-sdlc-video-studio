@@ -1,0 +1,23 @@
+{
+  "refinement": "3be40523632c7e53ab37b4dca1151bdcee70fb409b15047d25c2c76215b59be2",
+  "scenarios": {
+    "editor-workspace::Secciones visibles sin proyecto::Activar proyecto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline_navigation.NavigationTests.test_startup_shows_inactive_sections_until_project"
+        }
+      ]
+    },
+    "editor-workspace::Secciones visibles sin proyecto::Pantalla inicial atenuada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline_navigation.NavigationTests.test_startup_shows_inactive_sections_until_project"
+        }
+      ]
+    }
+  }
+}

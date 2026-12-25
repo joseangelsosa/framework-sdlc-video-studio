@@ -1,0 +1,32 @@
+{
+  "refinement": "cf6c6a092cc103bb1db6b14a3fdccf61eb1dc331537ba042787db9383c8f6531",
+  "scenarios": {
+    "timeline-editor::Aviso de enlace bloqueante::Movimiento bloqueado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline_navigation.NavigationTests.test_link_blocks_move_and_explains_how_to_release"
+        }
+      ]
+    },
+    "timeline-editor::Navegación durante edición::Arrastre al borde": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline_navigation.NavigationTests.test_scroll_towards_both_edges_and_stop"
+        }
+      ]
+    },
+    "timeline-editor::Navegación durante edición::Zoom lejano": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline_navigation.NavigationTests.test_minimum_zoom_is_saved"
+        }
+      ]
+    }
+  }
+}

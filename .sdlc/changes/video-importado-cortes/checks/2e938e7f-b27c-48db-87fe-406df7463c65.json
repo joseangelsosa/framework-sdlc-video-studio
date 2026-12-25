@@ -1,0 +1,19 @@
+{
+  "change": "video-importado-cortes",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T08:34:52.239118+00:00",
+  "duration_seconds": 0.148,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "ee4ff28f39bed52ec7a739d075e269f55a6e51419bba2bf3096267dce0fd3c8c",
+  "candidate_after": "ee4ff28f39bed52ec7a739d075e269f55a6e51419bba2bf3096267dce0fd3c8c",
+  "local_log": ".sdlc/local/2e938e7f-b27c-48db-87fe-406df7463c65.log",
+  "type": "generic"
+}

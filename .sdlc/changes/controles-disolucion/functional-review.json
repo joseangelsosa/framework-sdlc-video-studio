@@ -1,0 +1,13 @@
+{
+  "huella": "cf612db10609c7473599eb406ff9e4188258949145a821a044438b9540e25ab7",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Se conservan las acciones y se documentan sus controles.",
+    "reglas": "Solo se alternan fronteras contiguas y se informa del estado.",
+    "escenarios": "Se cubren controles, alternancia y selección inválida.",
+    "excepciones": "Sin frontera válida no se modifica el montaje.",
+    "coherencia": "Se reutilizan las preferencias y el render existentes."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Facilitar la navegación y explicar movimientos bloqueados.",
+    "alcance": "Zoom, arrastre y avisos de enlaces. La presentación sin proyecto se define en secciones-inactivas.",
+    "actores": "Editor local.",
+    "reglas": "Zoom mínimo de un píxel por segundo, desplazamiento gradual en bordes y aviso de enlace bloqueante.",
+    "datos": "Escala, selección, enlaces y posición del puntero.",
+    "excepciones": "Conservar montaje si el movimiento está bloqueado. Detener desplazamiento al terminar el gesto.",
+    "escenarios": "Zoom guardado, arrastre en bordes y enlace activo.",
+    "fuentes": "Petición actual y reglas existentes de la línea temporal."
+  },
+  "preguntas": []
+}

@@ -81,5 +81,5 @@ class ImageTrackTests(unittest.TestCase):
         self.assertIn('data-kind="image"', html)
         self.assertIn('data-upload-token="abc"', html)
         self.assertIn('data-action="image_upload"', html)
-        self.assertIn("queue.addFiles", STYLE_AND_SCRIPT)
+        self.assertIn("data-upload-url", timeline_html(self.project(), None, upload_url="/upload"))
         self.assertIn("addEventListener('drop'", STYLE_AND_SCRIPT)

@@ -133,6 +133,9 @@ def validate_media(project, directory, ffprobe="ffprobe", cancellation=None):
                 if not any(s.get("codec_type") == "video" and s.get("width", 0) > 0
                            and s.get("height", 0) > 0 for s in image.get("streams", [])):
                     raise ValueError("Imagen incompatible")
+            if "video" in kinds or "video_audio" in kinds:
+                from video_studio.video_clips import inspect_video
+                inspect_video(asset_path(directory, scene.video), ffprobe)
             if "audio" in kinds:
                 audio_duration(asset_path(directory, scene.audio), ffprobe, cancellation)
         except (ValueError, RuntimeError, OSError) as exc:
@@ -227,7 +230,7 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
         videos = []
         cursor = 0
         rendered_frames = 0
-        def segment(scene, length, previous=None, fade=0):
+        def segment(scene, length, previous=None, fade=0, clip=None, previous_clip=None):
             nonlocal rendered_frames
             cancellation.check()
             name = f"part-{len(videos)}.mp4"
@@ -235,6 +238,24 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
             if scene is None:
                 args += ["-f", "lavfi", "-i", f"color=c=black:s={width}x{height}:r={FPS}"]
                 args += ["-vf", image_filters(width, height)]
+            elif clip and clip.kind == "video" or previous_clip and previous_clip.kind == "video" and fade:
+                def source_args(item, item_clip, tail=False):
+                    if item_clip.kind == "video":
+                        offset = item_clip.offset
+                        if tail:
+                            offset += max(0, item_clip.end - item_clip.start - fade)
+                        return ["-ss", f"{offset / FPS:.9f}", "-i", str(asset_path(directory, item.video))]
+                    return ["-loop", "1", "-framerate", str(FPS), "-i", str(asset_path(directory, item.image))]
+                args += source_args(scene, clip)
+                filters = image_filters(width, height)
+                if previous and fade:
+                    args += source_args(previous, previous_clip, True)
+                    graph = (f"[0:v]fps={FPS},{filters},tpad=stop_mode=clone:stop_duration={length / FPS:.9f}[cur];"
+                             f"[1:v]fps={FPS},{filters},tpad=stop_mode=clone:stop_duration={length / FPS:.9f}[prev];"
+                             f"[prev][cur]blend=all_expr='A*(1-min(1,T/{fade / FPS:.9f}))+B*min(1,T/{fade / FPS:.9f})'")
+                    args += ["-filter_complex_threads", "1", "-filter_complex", graph]
+                else:
+                    args += ["-vf", f"fps={FPS},{filters},tpad=stop_mode=clone:stop_duration={length / FPS:.9f}"]
             else:
                 args += image_inputs(asset_path(directory, scene.image),
                                      asset_path(directory, previous.image) if previous else None, fade, width, height)
@@ -245,20 +266,23 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
                 start = rendered_frames
                 run_encoding(args, work, length / FPS,
                              lambda fraction: progress(0.05 + 0.60 * (start + length * fraction) / total,
-                                                       "Montando imágenes"), cancellation)
+                                                       "Montando elementos visuales"), cancellation)
             else:
                 run(args, work, cancellation)
             videos.append(name)
             rendered_frames += length
         previous_clip = None
-        for clip in sorted((c for c in project.clips if c.kind == "image"), key=lambda c: c.start):
+        for clip in sorted((c for c in project.clips if c.kind in ("image", "video")), key=lambda c: c.start):
             if clip.start > cursor:
                 segment(None, clip.start - cursor)
             adjacent = previous_clip is not None and previous_clip.end == clip.start
             fade = min(round(FADE_SECONDS * FPS), (clip.end - clip.start) // 2,
                        (previous_clip.end - previous_clip.start) // 2) if adjacent else 0
+            from video_studio.video_clips import dissolve_enabled
+            if adjacent and not dissolve_enabled(project, previous_clip, clip):
+                fade = 0
             segment(scenes[clip.scene_id], clip.end - clip.start,
-                    scenes[previous_clip.scene_id] if adjacent else None, fade)
+                    scenes[previous_clip.scene_id] if adjacent else None, fade, clip, previous_clip if adjacent else None)
             cursor = clip.end
             previous_clip = clip
         if cursor < total:
@@ -296,18 +320,29 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
             silence(total - cursor)
         args = [ffmpeg, "-v", "error", "-y", "-f", "concat", "-safe", "1", "-i", "videos.txt",
                 "-i", "audio.wav"]
-        music = (next((c for c in project.clips if c.kind == "music" and c.start < total), None)
-                 if project.music_enabled else None)
+        music = [c for c in project.clips if c.kind == "music"] if project.music_enabled else []
+        video_audio = [c for c in project.clips if c.kind == "video_audio"
+                       and scenes[c.scene_id].video_has_audio and project.video_enabled
+                       and project.video_audio_controls.get(c.id, {}).get("enabled", True)]
         graph = f"[1:a]volume={project.voice_volume:.6f}[voice]"
-        if music:
-            args += ["-stream_loop", "-1", "-i", str(asset_path(directory, project.music["file"]))]
-            duration = (min(music.end, total) - music.start) / FPS
-            delay_samples = music.start * (48000 // FPS)
-            graph += (f";[2:a]aresample=48000,atrim=start={music.offset / FPS:.9f}:duration={duration:.9f},"
-                      f"asetpts=PTS-STARTPTS,volume={project.music_volume:.6f}"
-                      f"{music_fade(duration, music.start / FPS, total / FPS)},"
-                      f"adelay={delay_samples}S:all=1[bg];"
-                      "[voice][bg]amix=inputs=2:duration=first:normalize=0,"
+        channels = ["[voice]"]
+        for index, clip in enumerate(music + video_audio, 2):
+            is_music = clip.kind == "music"
+            if is_music:
+                args += ["-stream_loop", "-1", "-i", str(asset_path(directory, project.music["file"]))]
+                volume = project.music_volume
+            else:
+                args += ["-i", str(asset_path(directory, scenes[clip.scene_id].video))]
+                volume = project.video_volume * project.video_audio_controls.get(clip.id, {}).get("volume", 1.0)
+            duration = (clip.end - clip.start) / FPS
+            fade = music_fade(duration, clip.start / FPS, total / FPS) if is_music else ""
+            label = f"extra{index}"
+            graph += (f";[{index}:a:0]aresample=48000,atrim=start={clip.offset / FPS:.9f}:duration={duration:.9f},"
+                      f"asetpts=PTS-STARTPTS,volume={volume:.6f}{fade},"
+                      f"adelay={clip.start * (48000 // FPS)}S:all=1[{label}]")
+            channels.append(f"[{label}]")
+        if len(channels) > 1:
+            graph += (";" + "".join(channels) + f"amix=inputs={len(channels)}:duration=first:normalize=0,"
                       "alimiter=limit=0.98:level=0:latency=1[mix]")
         else:
             graph += ";[voice]anull[mix]"
@@ -319,7 +354,7 @@ def render_timeline(project, directory, destination, ffmpeg="ffmpeg", ffprobe="f
                 progress(0.73, "Preparando subtítulos")
             write_sequence(captions, total, width, height, project.subtitle_size, work,
                            project.subtitle_color, project.subtitle_opacity, cancellation)
-            index = 3 if music else 2
+            index = 2 + len(music) + len(video_audio)
             args += ["-f", "concat", "-safe", "0", "-i", "subtitles.txt"]
             graph += (f";[0:v]{edge_fades(project, total)}[base];"
                       f"[{index}:v]fps={FPS},format=rgba[subs];"

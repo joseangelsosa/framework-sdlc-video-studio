@@ -1,0 +1,6 @@
+{
+  "candidate": "ae5d353f8b19ddc35ae04462af2911faea7d49edbc84d06b79e5d8448fa5e505",
+  "findings": [],
+  "qa_coverage": "115cf8bbca5164ede5dda5a677c75093c75c41daec28780e769438d912d95c6e",
+  "qa_notes": "Se contrastaron iconos, selección, fronteras inválidas y estado. Chrome verificó el nombre emergente y la alternancia desde la frontera y la barra. FFmpeg verificó los píxeles con y sin disolución y la duración. Se contrastó la evidencia con la suite integrada vigente de 197 pruebas y la validación estricta de OpenSpec. La preparación de la versión solo añade metadatos de publicación y retira el requisito de ocultación ya sustituido. Se contrastó la evidencia vigente de la suite integrada de 197 pruebas y OpenSpec. La regla de Montaje oculto quedó sustituida por la presentación atenuada."
+}

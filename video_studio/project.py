@@ -27,6 +27,9 @@ class Scene:
     visual_only: bool = False
     subtitle_cues: list[dict] | None = None
     role: str = "content"
+    video: str = ""
+    video_has_audio: bool = False
+    split_fragment: bool = False
 
 
 @dataclass
@@ -52,6 +55,10 @@ class Project:
     subtitle_opacity: float = 0.68
     pronunciations: dict[str, str] = field(default_factory=dict)
     music_enabled: bool = True
+    video_volume: float = 1.0
+    video_enabled: bool = True
+    dissolves: dict[str, bool] = field(default_factory=dict)
+    video_audio_controls: dict[str, dict] = field(default_factory=dict)
 
     def add_scene(self):
         scene = Scene()
@@ -124,6 +131,18 @@ class Project:
                       start_color=data.get("start_color", "black"), end_color=data.get("end_color", "black"))
         project.subtitles_enabled = data.get("subtitles_enabled", True)
         project.music_enabled = data.get("music_enabled", True)
+        project.video_volume = data.get("video_volume", 1.0)
+        project.video_enabled = data.get("video_enabled", True)
+        project.dissolves = data.get("dissolves", {})
+        project.video_audio_controls = data.get("video_audio_controls", {})
+        if (type(project.video_enabled) is not bool or type(project.video_volume) not in (int, float)
+                or not 0 <= project.video_volume <= 1 or not isinstance(project.dissolves, dict)
+                or any(not isinstance(k, str) or type(v) is not bool for k, v in project.dissolves.items())
+                or not isinstance(project.video_audio_controls, dict)
+                or any(not isinstance(v, dict) or type(v.get("enabled", True)) is not bool
+                       or type(v.get("volume", 1)) not in (int, float) or not 0 <= v.get("volume", 1) <= 1
+                       for v in project.video_audio_controls.values())):
+            raise ValueError("Configuración de vídeo inválida")
         from video_studio.pronunciation import validate_map
         project.pronunciations = validate_map(data.get("pronunciations", {}))
         project.subtitle_size = data.get("subtitle_size", 4.5)
@@ -203,7 +222,7 @@ def validate(project, directory):
     errors = []
     if not project.title.strip():
         errors.append("Falta el título")
-    if not project.scenes:
+    if not project.scenes and not project.clips:
         errors.append("El proyecto no tiene escenas")
     for index, scene in enumerate(project.scenes, 1):
         kinds = ({"image", "audio"} if project.clips is None else
@@ -222,6 +241,13 @@ def validate(project, directory):
                 and text_is_current(scene, project.pronunciations)
                 and narration_status(scene, project.narration_defaults, project.pronunciations) == "Desactualizada"):
             errors.append(f"Escena {index}: la voz de la narración está desactualizada")
+        if "video" in kinds or "video_audio" in kinds:
+            try:
+                path = asset_path(directory, scene.video)
+                if not scene.video or not path.is_file() or not path.stat().st_size:
+                    errors.append(f"Escena {index}: vídeo ausente")
+            except (OSError, ValueError):
+                errors.append(f"Escena {index}: referencia de vídeo inválida")
         for kind, extensions in (("image", {".png", ".jpg", ".jpeg", ".webp"}),
                                  ("audio", {".wav", ".mp3", ".m4a", ".flac", ".ogg"})):
             if kind not in kinds:

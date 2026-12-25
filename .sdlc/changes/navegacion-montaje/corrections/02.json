@@ -1,0 +1,7 @@
+{
+  "change": "navegacion-montaje",
+  "number": 2,
+  "reason": "La suite detectó que el historial generado no se había escrito en el documento tras actualizar el catálogo; regenerarlo y repetir las comprobaciones.",
+  "candidate": "539c9fda88e7b50c311c2bef01f731c3eaad95774e60e1cd0cbf4c6c94e6a99a",
+  "date": "2026-12-25T09:24:02.250751+00:00"
+}

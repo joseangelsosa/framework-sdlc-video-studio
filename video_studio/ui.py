@@ -3,9 +3,7 @@ import asyncio
 from copy import deepcopy
 import base64
 from dataclasses import asdict
-import hashlib
 from html import escape
-import json
 from functools import lru_cache
 import os
 from pathlib import Path
@@ -20,6 +18,7 @@ from video_studio import content, music, narration
 from video_studio.help_center import create_help_center
 from video_studio.edit_history import EditHistory
 from video_studio.editor_controls import set_track_volume, zoom_scale
+from video_studio.editor_session import current_editor as session_editor, current_hash as session_hash, fingerprint, is_dirty as session_dirty, new_session
 from video_studio.image_track import MAX_IMAGE, add_curtain
 from video_studio.operation_catalog import Description, FILE_OPERATIONS, RENDER_OPERATIONS, describe
 from video_studio.operation_progress import RenderCancellation, RenderCancelled, reserve_export
@@ -28,7 +27,7 @@ from video_studio.ripple import toggle_link, toggle_subtitle_link, validate_link
 from video_studio.package_import import MAX_ZIP, create_from_package
 from video_studio.project import Project, asset_path, store_asset
 from video_studio.project_files import (SessionWorkspace, copy_legacy, default_project_directory, editor_state, project_filename,
-                                        read_archive, snapshot, write_archive)
+                                        read_archive, write_archive, new_root)
 from video_studio.render import RESOLUTIONS, audio_duration, render_timeline, validate_media
 from video_studio.subtitles import Cue, scene_cues, source_duration, estimate_cues, retime_cues, validate_cues
 from video_studio.subtitle_image import render_subtitle
@@ -36,18 +35,15 @@ from video_studio.timeline import (FPS, append_scene, delete_clips, edit_clip, e
                                    resize_automatic, sync_music_extent)
 from video_studio.timeline_view import STYLE_AND_SCRIPT, timeline_html
 from video_studio.video_range import set_automatic, set_boundary
+from video_studio.clip_splitting import split_clips
+from video_studio.video_clips import (insert_video, dissolve_key, dissolve_enabled,
+                                      selected_dissolve_boundary, visual_boundaries)
 
 
 @lru_cache(maxsize=1024)
 def image_route(path):
     from nicegui import app
     return app.add_static_file(local_file=path)
-
-
-def fingerprint(project):
-    content = asdict(project)
-    content.pop("playhead_frame", None)
-    return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
 
 
 def build_editor():
@@ -95,11 +91,9 @@ def build_editor():
                 operation_message.text = str(message)
             ui.notify(message, **kwargs)
 
-    state = {"project": None, "root": None, "selected": None, "selected_ids": [], "busy": False, "preview_hash": None,
-             "preview": None, "scale": 70, "generating": None, "track_token": ""}
+    state = new_session()
     history = EditHistory()
     workspace = SessionWorkspace()
-    state.update(saved_hash=None, save_path=None, closing=False, resolution="720p", autoplay_preview=False)
 
     async def close_session():
         state["closing"] = True
@@ -194,17 +188,13 @@ def build_editor():
         return describe(operation, state["project"], **context)
 
     def current_editor():
-        return editor_state(state["project"], state["selected"], state["selected_ids"], state["scale"],
-                            state["resolution"])
+        return session_editor(state)
 
     def current_hash():
-        if state["project"] is None:
-            return None
-        data = snapshot(state["project"], current_editor())
-        return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+        return session_hash(state)
 
     def is_dirty():
-        return state["project"] is not None and current_hash() != state["saved_hash"]
+        return session_dirty(state)
 
     def update_dirty():
         ui.run_javascript(f"window.videoStudioProjectDirty = {str(is_dirty()).lower()};")
@@ -261,6 +251,12 @@ def build_editor():
                 notify(f"No se pudo limpiar la carpeta anterior: {exc}", type="warning")
         if new:
             schedule_narration(project)
+
+    async def create_video_project():
+        if state["busy"] or state["closing"]:
+            return
+        root = new_root(workspace.path)
+        await activate(Project("Mi vídeo", clips=[]), root)
 
     def schedule_narration(project):
         async def generate_pending():
@@ -406,6 +402,13 @@ def build_editor():
         project = state["project"]
         clip = next((c for c in editor_clips(project) if c.id == event.args.get("id")), None) if project else None
         if clip:
+            if clip.kind == "video_audio":
+                video_audio_dialog(clip.id)
+                return
+            if clip.kind == "video":
+                state["selected"] = clip.scene_id
+                notify("Clip de vídeo seleccionado")
+                return
             if clip.kind == "music":
                 music_dialog()
                 return
@@ -428,8 +431,11 @@ def build_editor():
         if not state["project"]:
             return
         try:
-            move_clips(state["project"], event.args["ids"], event.args["delta"])
-            save("move", clip_ids=event.args["ids"])
+            from video_studio.ripple import move_with_feedback
+            project = state["project"]
+            ids, delta = event.args["ids"], event.args["delta"]
+            move_with_feedback(project, ids, delta)
+            save("move", clip_ids=ids)
         except (ValueError, KeyError, TypeError) as exc:
             error(exc)
         tracks.refresh()
@@ -487,6 +493,66 @@ def build_editor():
         tracks.refresh()
         details.refresh()
 
+    def split_event(event):
+        project = state["project"]
+        if not project or state["busy"]:
+            return
+        ids = event.args.get("ids") or state["selected_ids"]
+        try:
+            skipped = split_clips(project, ids, project.playhead_frame)
+            save("split", clip_ids=ids)
+            state["selected_ids"] = []
+            if skipped:
+                notify("Algunos clips enlazados no atraviesan la marca", type="warning")
+            tracks.refresh()
+            details.refresh()
+        except (ValueError, KeyError, TypeError) as exc:
+            error(exc)
+
+    def toggle_dissolve(boundary=None):
+        project = state["project"]
+        if not project or state["busy"]:
+            return
+        if boundary is None:
+            pair = selected_dissolve_boundary(project, state["selected_ids"], project.playhead_frame)
+        else:
+            pair = next(((a, b) for a, b in visual_boundaries(project)
+                         if (a.id, b.id) == boundary), None)
+        if not pair:
+            notify("Selecciona el visual derecho de una frontera contigua o coloca el cursor en ella", type="warning")
+            return
+        a, b = pair
+        enabled = not dissolve_enabled(project, a, b)
+        project.dissolves[dissolve_key(a, b)] = enabled
+        save("dissolve", clip_ids=[a.id, b.id])
+        tracks.refresh()
+        notify("Disolución activada en la frontera" if enabled else "Disolución desactivada en la frontera")
+
+    def dissolve_boundary_event(event):
+        toggle_dissolve((event.args.get("left"), event.args.get("right")))
+
+    def video_audio_dialog(clip_id):
+        project = state["project"]
+        if not project or state["busy"]:
+            return
+        settings = project.video_audio_controls.get(clip_id, {})
+        with ui.dialog() as dialog, ui.card():
+            ui.label("Audio del clip de vídeo")
+            enabled = ui.checkbox("Activado", value=settings.get("enabled", True))
+            volume = ui.slider(min=0, max=100, step=1, value=round(settings.get("volume", 1) * 100))
+            ui.label().bind_text_from(volume, "value", backward=lambda v: f"Volumen {v:.0f}%")
+            def apply():
+                if state["project"] is project and not state["busy"]:
+                    project.video_audio_controls[clip_id] = {"enabled": enabled.value, "volume": volume.value / 100}
+                    save("video_audio", clip_ids=[clip_id])
+                    tracks.refresh()
+                dialog.close()
+            ui.button("Guardar", on_click=apply)
+            ui.button("Cancelar", on_click=dialog.close).props("flat")
+        dialog.open()
+
+    ui.on("vs_drop_error", lambda event: notify(event.args.get("message", "Error de carga"), type="negative"))
+    ui.on("vs_split", split_event)
     ui.on("vs_selection", select_event)
     ui.on("vs_open", open_event)
     ui.on("vs_mark", mark_event)
@@ -494,6 +560,7 @@ def build_editor():
     ui.on("vs_link", link_event)
     ui.on("vs_subtitle_link", subtitle_link_event)
     ui.on("vs_block_link", block_link_event)
+    ui.on("vs_dissolve_boundary", dissolve_boundary_event)
     ui.on("vs_edit", edit_event)
 
     def delete_event(event):
@@ -644,8 +711,11 @@ def build_editor():
                             or scene.subtitle_cues != snapshot.subtitle_cues):
                         failures.append(f"{scene.id} cambió durante la síntesis")
                         continue
-                    cues = retime_cues(scene.subtitle_cues, source_duration(scene, project.clips or []),
-                                       source_duration(snapshot, project.clips or []))
+                    narration.validate_fragment_narration(scene, project.clips or [],
+                                                         snapshot.narration["duration_seconds"])
+                    cues = (scene.subtitle_cues if scene.split_fragment else
+                            retime_cues(scene.subtitle_cues, source_duration(scene, project.clips or []),
+                                        source_duration(snapshot, project.clips or [])))
                     scene.audio, scene.narration = snapshot.audio, snapshot.narration
                     scene.subtitle_cues = cues
                     applied = True
@@ -714,6 +784,35 @@ def build_editor():
 
     async def upload_track_image(event):
         project, root = state["project"], state["root"]
+        video_match = re.fullmatch(r"vsvideo-([0-9a-f]{32})-(\d+)\.([a-zA-Z0-9]{1,12})", event.file.name)
+        if video_match:
+            if not project or state["busy"] or video_match[1] != state["track_token"]:
+                notify("El proyecto cambió o la carga no es válida", type="warning")
+                return
+            state["busy"] = True
+            begin_operation("Importando vídeo")
+            try:
+                with tempfile.TemporaryDirectory() as temp:
+                    source = Path(temp) / ("video." + video_match[3])
+                    await event.file.save(source)
+                    if state["project"] is not project:
+                        return
+                    scene, clip = await background.io_bound(insert_video, project, root, source,
+                                                            int(video_match[2]), ffprobe.value)
+                state["selected"], state["selected_ids"] = scene.id, [clip.id]
+                save("add_video", scene_ids=[scene.id])
+                tracks.refresh()
+                player.refresh()
+                details.refresh()
+                finish_operation("Vídeo importado")
+            except (OSError, ValueError, RuntimeError) as exc:
+                finish_operation(str(exc))
+                error(exc)
+            finally:
+                state["busy"] = False
+                if operation["active"]:
+                    finish_operation("Importación interrumpida")
+            return
         match = re.fullmatch(r"vsdrop-([0-9a-f]{32})-(\d+)\.(png|jpe?g|webp)", event.file.name, re.IGNORECASE)
         if not project or state["busy"] or not match or match[1] != state["track_token"]:
             notify("El proyecto cambió o la carga no es válida", type="warning")
@@ -740,9 +839,8 @@ def build_editor():
                 finish_operation("Importación interrumpida")
             state["busy"] = False
 
-    ui.upload(on_upload=upload_track_image, auto_upload=True, multiple=True, max_file_size=MAX_IMAGE,
-              on_rejected=lambda: notify("Imagen incompatible o superior a 25 MiB", type="negative")
-              ).props("accept=.png,.jpg,.jpeg,.webp").classes("vs-track-upload").style("display:none")
+    track_upload = ui.upload(on_upload=upload_track_image, auto_upload=True, multiple=True
+                             ).classes("vs-track-upload").style("display:none")
 
     async def make_video(preview=False, resolution="720p"):
         if not state["project"]:
@@ -848,6 +946,8 @@ def build_editor():
                             }
                         });
                     }""")
+            elif scene and scene.video:
+                ui.video(image_route(asset_path(state["root"], scene.video))).classes("w-full h-full")
             elif scene and scene.image:
                 ui.image(asset_path(state["root"], scene.image)).props("fit=contain").classes("w-full h-full")
             else:
@@ -858,7 +958,8 @@ def build_editor():
         if state["project"]:
             ui.html(timeline_html(state["project"], state["selected"], state["scale"], state["generating"],
                                   state["selected_ids"], state["root"], ffmpeg.value, image_url=image_route,
-                                  upload_token=state["track_token"]),
+                                  upload_token=state["track_token"],
+                                  upload_url=f"/_nicegui/client/{client.id}/upload/{track_upload.id}"),
                     sanitize=False).classes("w-full")
 
     @ui.refreshable
@@ -870,6 +971,11 @@ def build_editor():
         project = state["project"]
         index = project.scenes.index(scene) + 1
         with ui.card().classes("w-full"):
+            if scene.video:
+                ui.label("Clip de vídeo").classes("text-xl font-bold")
+                ui.label("Con audio original" if scene.video_has_audio else "Sin audio original")
+                ui.button("Eliminar bloque", on_click=lambda: remove_block(scene)).props("flat color=negative")
+                return
             if scene.visual_only:
                 label = {"opening": "Cortinilla de apertura", "closing": "Cortinilla de cierre"}.get(scene.role, "Cortinilla")
                 ui.label(label).classes("text-xl font-bold")
@@ -1031,7 +1137,7 @@ def build_editor():
             def apply_volume():
                 if state["project"] is project and not state["busy"]:
                     if set_track_volume(project, attribute, int(value.value)):
-                        save("voice_volume" if attribute == "voice_volume" else "music_volume")
+                        save(attribute)
                 dialog.close()
             with ui.row():
                 ui.button("Guardar", on_click=apply_volume)
@@ -1222,7 +1328,16 @@ def build_editor():
 
     def track_action(event):
         action = event.args.get("action")
-        if action == "voice_volume":
+        if action == "video_audio_toggle":
+            project = state["project"]
+            if project and not state["busy"]:
+                project.video_enabled = not project.video_enabled
+                save("video_audio_toggle")
+                tracks.refresh()
+                player.refresh()
+        elif action == "video_audio_volume":
+            volume_dialog("video_volume", "Volumen de audio de vídeo")
+        elif action == "voice_volume":
             volume_dialog("voice_volume", "Volumen de voz")
         elif action == "music_volume":
             volume_dialog("music_volume", "Volumen de música")
@@ -1400,7 +1515,7 @@ def build_editor():
                 ui.label("Nuevo proyecto").classes("vs-section-title")
                 described(ui.button("Crear vídeo desde imágenes y guion", icon="folder_zip", on_click=lambda: choose_project(zip_dialog.open)).props("outline"),
                           "Crear vídeo desde imágenes y guion")
-                described(ui.button("Editar vídeo", icon="movie_edit").props("outline disable"), "Editar vídeo estará disponible próximamente")
+                described(ui.button("Editar vídeo", icon="movie_edit", on_click=lambda: choose_project(lambda: ui.timer(0.01, create_video_project, once=True))).props("outline"), "Crear un proyecto de edición de vídeo")
                 with ui.row().classes("items-center gap-1"):
                     described(ui.button(icon=FILE_OPERATIONS["open_project"].icon,
                                         on_click=lambda: choose_project(open_dialog.open)).props("flat round"),
@@ -1422,7 +1537,7 @@ def build_editor():
                               "Configurar pronunciación del proyecto").set_enabled(bool(project))
                     described(ui.button("Fundidos", on_click=fade_dialog).props("flat"),
                               "Configurar colores de inicio y final").set_enabled(bool(project))
-            with ui.element("div").classes("vs-section vs-player-panel"):
+            with ui.element("div").classes("vs-section vs-player-panel" + ("" if project else " vs-inactive")):
                 ui.label("Vista previa").classes("vs-section-title")
                 player()
                 with ui.element("div").classes("vs-output-actions"):
@@ -1431,36 +1546,51 @@ def build_editor():
                               "Generar vista previa").set_enabled(bool(project))
                     described(ui.button("Exportar", icon="file_download", on_click=export_dialog),
                               "Exportar vídeo").set_enabled(bool(project))
-        with ui.element("div").classes("vs-toolbar").props('role="toolbar" aria-label="Montaje"'):
+        inactive = "" if project else " vs-inactive"
+        inactive_props = 'inert aria-disabled="true"' if not project else ""
+        with ui.element("div").classes("vs-toolbar" + inactive).props('role="toolbar" aria-label="Montaje" ' + inactive_props):
             ui.label("Montaje").classes("text-xl font-bold")
             described(ui.button(icon="zoom_out", on_click=lambda: set_zoom(zoom_scale(state["scale"], "out"))).props("flat round dense"),
-                      "Reducir zoom")
+                      "Reducir zoom").set_enabled(bool(project))
             described(ui.button(icon="zoom_in", on_click=lambda: set_zoom(zoom_scale(state["scale"], "in"))).props("flat round dense"),
-                      "Ampliar zoom")
-            if project:
-                described(ui.button("Añadir bloque", icon="add", on_click=add_block).props("outline"), "Añadir bloque")
-                described(ui.button("Reintentar pendientes", icon="refresh", on_click=lambda: generate_scenes()).props("flat"),
-                          "Reintentar narraciones pendientes")
-        with ui.element("div").classes("vs-timeline-area"):
+                      "Ampliar zoom").set_enabled(bool(project))
+            described(ui.button(icon="content_cut", on_click=lambda: split_event(type("Event", (), {"args": {}})())).props("flat round dense"),
+                      "Dividir selección en el cursor (S)").set_enabled(bool(project))
+            described(ui.button(icon="blur_on", on_click=lambda: toggle_dissolve()).props("flat round dense"),
+                      "Disolución · activar o desactivar en la frontera").set_enabled(bool(project))
+            described(ui.button(icon="add", on_click=add_block).props("flat round dense"),
+                      "Añadir bloque").set_enabled(bool(project))
+            described(ui.button(icon="refresh", on_click=lambda: generate_scenes()).props("flat round dense"),
+                      "Reintentar narraciones pendientes").set_enabled(bool(project))
+        with ui.element("div").classes("vs-timeline-area" + inactive).props(inactive_props):
             with ui.element("div").classes("vs-track-panel"):
-                if project:
-                    with ui.element("div").classes("vs-range-tools").props('role="toolbar" aria-label="Intervalo del vídeo"'):
-                        described(ui.button(icon="first_page", on_click=lambda: mark_boundary("start")).props("flat round dense color=grey"),
-                                  "Marcar inicio en el cursor")
-                        described(ui.button(icon="last_page", on_click=lambda: mark_boundary("end")).props("flat round dense color=grey"),
-                                  "Marcar fin en el cursor")
-                        described(ui.button(icon="fit_screen", on_click=restore_automatic).props("flat round dense color=grey"),
-                                  "Ajustar inicio y fin automáticamente")
+                with ui.element("div").classes("vs-range-tools").props('role="toolbar" aria-label="Intervalo del vídeo"'):
+                    described(ui.button(icon="first_page", on_click=lambda: mark_boundary("start")).props("flat round dense color=grey"),
+                              "Marcar inicio en el cursor").set_enabled(bool(project))
+                    described(ui.button(icon="last_page", on_click=lambda: mark_boundary("end")).props("flat round dense color=grey"),
+                              "Marcar fin en el cursor").set_enabled(bool(project))
+                    described(ui.button(icon="fit_screen", on_click=restore_automatic).props("flat round dense color=grey"),
+                              "Ajustar inicio y fin automáticamente").set_enabled(bool(project))
                 with ui.element("div").classes("vs-timeline"):
                     if project:
                         tracks()
                     else:
                         ui.html(timeline_html(Project("", clips=[]), None, controls=False), sanitize=False).classes("w-full")
-            if project:
-                with ui.element("div").classes("vs-history"):
+            with ui.element("div").classes("vs-history"):
+                if project:
                     history_panel()
-        ui.label("Shift + clic o arrastre desde un hueco para seleccionar. Arrastra o usa ← → para mover. Delete elimina la selección. "
-                 "Clic en la línea para situar el cursor. Usa Marcar inicio o fin para delimitar el vídeo.").classes("text-gray-500 text-sm")
+                else:
+                    with ui.element("div").classes("vs-history-heading"):
+                        ui.label("Historial").classes("font-semibold")
+                        with ui.row().classes("gap-1"):
+                            ui.button(icon="undo").props("flat round dense").set_enabled(False)
+                            ui.button(icon="redo").props("flat round dense").set_enabled(False)
+                    ui.label("Sin movimientos").classes("text-gray-500 text-sm")
+        if project:
+            ui.label("Shift + clic o arrastre desde un hueco para seleccionar. Arrastra o usa ← → para mover. Delete elimina la selección. "
+                     "Clic en la línea para situar el cursor. Usa Marcar inicio o fin para delimitar el vídeo.").classes("text-gray-500 text-sm")
+        else:
+            ui.label("Crea o abre un proyecto para activar el montaje.").classes("text-gray-500 text-sm")
 
     with ui.dialog() as details_dialog, ui.card().classes("vs-modal"):
         details()

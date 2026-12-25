@@ -1,0 +1,6 @@
+{
+  "candidate": "ae5d353f8b19ddc35ae04462af2911faea7d49edbc84d06b79e5d8448fa5e505",
+  "findings": [],
+  "qa_coverage": "6c9a005722185019dfe9468f4356acc51a8ff6c137da68e877350ce486357371",
+  "qa_notes": "Se contrastaron los cuatro escenarios con pruebas de estado inicial, escala y enlaces, y una prueba de desplazamiento en ambos bordes. Se verificó además en Chrome con un vídeo de 30 segundos que el montaje se oculta al inicio y que la vista se desplaza en ambas direcciones durante el arrastre. Se contrastó la evidencia con la suite integrada vigente de 197 pruebas y la validación estricta de OpenSpec. La preparación de la versión solo añade metadatos de publicación y retira el requisito de ocultación ya sustituido. Se contrastó la evidencia vigente de la suite integrada de 197 pruebas y OpenSpec. La regla de Montaje oculto quedó sustituida por la presentación atenuada."
+}

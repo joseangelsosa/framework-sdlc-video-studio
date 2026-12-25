@@ -29,14 +29,14 @@ class RippleTests(unittest.TestCase):
         self.assertEqual(intervals(project, "audio"), expected)
         validate_clips(project)
 
-    def test_push_left_and_limit_at_zero(self):
+    def test_move_left_reorders_and_pushes_right(self):
         project = make_project()
         project.block_links.clear()
         for clip in project.clips:
             clip.start += 20
             clip.end += 20
         move_clips(project, [project.clips[4].id], -50)
-        expected = [(0, 30), (30, 60), (60, 90)]
+        expected = [(50, 80), (80, 110), (20, 50)]
         self.assertEqual(intervals(project), expected)
         self.assertEqual(intervals(project, "audio"), expected)
         validate_clips(project)

@@ -1,0 +1,7 @@
+{
+  "change": "navegacion-montaje",
+  "number": 1,
+  "reason": "La prueba de navegador detectó que el borde del contenedor puede quedar fuera de la ventana al desplazarse la página; ajustar la detección del borde visible y verificar el gesto.",
+  "candidate": "bea92f716d02a4dd09590ff16fc9759436abd2f13ad12cf48983d851f00e9dfe",
+  "date": "2026-12-25T09:22:40.721047+00:00"
+}

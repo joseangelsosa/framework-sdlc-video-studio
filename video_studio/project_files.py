@@ -30,7 +30,7 @@ def default_project_directory():
 
 
 def editor_state(project, selected=None, selected_ids=(), scale=70, resolution="720p"):
-    if type(scale) is not int or not 15 <= scale <= 160:
+    if type(scale) is not int or not 1 <= scale <= 160:
         raise ValueError("Escala del montaje inválida")
     if not isinstance(selected_ids, (list, tuple)) or any(not isinstance(i, str) for i in selected_ids):
         raise ValueError("Selección de clips inválida")
@@ -59,7 +59,7 @@ def safe_reference(name):
 
 
 def references(project):
-    names = [ref for scene in project.scenes for ref in (scene.image, scene.audio) if ref]
+    names = [ref for scene in project.scenes for ref in (scene.image, scene.audio, scene.video) if ref]
     if project.music.get("file"):
         names.append(project.music["file"])
     names = {safe_reference(name) for name in names}

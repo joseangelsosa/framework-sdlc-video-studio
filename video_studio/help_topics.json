@@ -3,7 +3,7 @@
     "id": "getting-started",
     "category": "Primeros pasos",
     "title": "Empezar un vídeo",
-    "body": "Video Studio monta imágenes, narraciones y música en una línea de tiempo local.\n\n1. Pulsa **Crear vídeo desde imágenes y guion** para empezar con el ZIP de tu IA, o el icono de carpeta **Abrir proyecto** para continuar un montaje guardado.\n2. Revisa las imágenes y los guiones. Genera o importa las narraciones y ajusta el montaje.\n3. Pulsa el icono de disco **Guardar proyecto** para conservar el montaje en un ZIP.\n4. Genera una vista previa y, cuando esté listo, pulsa **Exportar** para obtener el MP4.\n\nLa copia de trabajo se elimina al cambiar de proyecto o terminar la sesión. Guarda el ZIP antes de salir. El botón **Editar vídeo** permanece deshabilitado.",
+    "body": "Video Studio monta imágenes, narraciones y música en una línea de tiempo local.\n\n1. Pulsa **Crear vídeo desde imágenes y guion** para empezar con el ZIP de tu IA, o el icono de carpeta **Abrir proyecto** para continuar un montaje guardado.\n2. Revisa las imágenes y los guiones. Genera o importa las narraciones y ajusta el montaje.\n3. Pulsa el icono de disco **Guardar proyecto** para conservar el montaje en un ZIP.\n4. Genera una vista previa y, cuando esté listo, pulsa **Exportar** para obtener el MP4.\n\nLa copia de trabajo se elimina al cambiar de proyecto o terminar la sesión. Guarda el ZIP antes de salir. Sin proyecto, **Proyecto**, **Vista previa** y **Montaje** permanecen visibles y atenuados. También puedes pulsar **Editar vídeo** para crear un proyecto vacío y arrastrar un vídeo a la pista visual.",
     "related": [
       "guided-project",
       "projects",
@@ -26,7 +26,7 @@
     "id": "projects",
     "category": "Proyectos",
     "title": "Abrir y guardar proyectos",
-    "body": "Pulsa el icono de carpeta **Abrir proyecto** y selecciona el ZIP guardado de Video Studio. Para recuperar un proyecto anterior, despliega la opción correspondiente e indica la ruta de su `project.json` o carpeta. Se prepara una copia de trabajo temporal.\n\nPulsa el icono de disco **Guardar proyecto** para guardar en un único ZIP el JSON del montaje y todos los recursos referenciados. El destino propuesto es `~/Documents/Video Studio/<título del vídeo>.zip`. La carpeta Video Studio se crea al primer guardado si aún no existe y puedes cambiar la ruta. Si falta un recurso se indica qué archivo hay que recuperar antes de guardar. Al abrir el ZIP se restauran los clips y sus tiempos, guiones, configuración de voz, música, subtítulos, enlaces, cursor, selección, escala y resolución de salida.\n\nLa copia de trabajo automática se elimina al cambiar de proyecto o cerrar la sesión. Si hay cambios pendientes, se muestra un aviso y puedes cancelar para guardar. Los ZIP guardados, los originales de proyectos anteriores y los MP4 exportados permanecen disponibles.",
+    "body": "Pulsa el icono de carpeta **Abrir proyecto** y selecciona el ZIP guardado de Video Studio. Para recuperar un proyecto anterior, despliega la opción correspondiente e indica la ruta de su `project.json` o carpeta. Se prepara una copia de trabajo temporal.\n\nPulsa el icono de disco **Guardar proyecto** para guardar en un único ZIP el JSON del montaje y todos los recursos referenciados. El destino propuesto es `~/Documents/Video Studio/<título del vídeo>.zip`. La carpeta Video Studio se crea al primer guardado si aún no existe y puedes cambiar la ruta. Si falta un recurso se indica qué archivo hay que recuperar antes de guardar. Al abrir el ZIP se restauran los clips y sus tiempos, guiones, configuración de voz, música, subtítulos, enlaces, cursor, selección, escala y resolución de salida.\n\nLa copia de trabajo automática se elimina al cambiar de proyecto o cerrar la sesión. Si hay cambios pendientes, se muestra un aviso y puedes cancelar para guardar. Los ZIP guardados, los originales de proyectos anteriores y los MP4 exportados permanecen disponibles. Los vídeos importados se guardan una sola vez por recurso en el ZIP, aunque tengan varios fragmentos.",
     "related": [
       "guided-project",
       "local-tools",
@@ -48,7 +48,7 @@
     "id": "blocks",
     "category": "Montaje",
     "title": "Editar bloques, imágenes y guion",
-    "body": "Haz doble clic en un bloque para abrir sus detalles. Edita el guion y carga una imagen o un audio desde el equipo. La sección de imagen muestra la descripción sugerida cuando está disponible.\n\n**Añadir bloque** crea otro espacio editable. En un proyecto con cierre automático al final se inserta antes del cierre. Desde los detalles puedes eliminar el bloque y sus elementos. Si modificas el guion de una narración existente, regenera la voz para que coincidan.\n\nLas imágenes admitidas son PNG, JPEG y WebP. Para la voz puedes importar WAV, MP3, M4A, FLAC u OGG.",
+    "body": "Haz doble clic en un bloque para abrir sus detalles. Edita el guion y carga una imagen o un audio desde el equipo. La sección de imagen muestra la descripción sugerida cuando está disponible.\n\nEl icono **Añadir bloque** (+) de la barra de Montaje crea otro espacio editable. En un proyecto con cierre automático al final se inserta antes del cierre. Desde los detalles puedes eliminar el bloque y sus elementos. Si modificas el guion de una narración existente, regenera la voz para que coincidan.\n\nLas imágenes admitidas son PNG, JPEG y WebP. Para la voz puedes importar WAV, MP3, M4A, FLAC u OGG.",
     "related": [
       "narration",
       "curtains",
@@ -59,12 +59,14 @@
     "id": "timeline",
     "category": "Montaje",
     "title": "Navegar y seleccionar en la línea de tiempo",
-    "body": "Las pistas muestran imágenes, voz, subtítulos y música. Usa las lupas para cambiar la escala y desplázate horizontalmente para recorrer el montaje.\n\nLa línea sigue el cursor. Haz clic en la regla o en un hueco para fijar la marca temporal. Haz doble clic en un bloque para abrir sus detalles. Los clips de una misma pista no pueden solaparse.\n\nPara seleccionar varios elementos, mantén **Shift** y haz clic en cada clip. También puedes mantener Shift y arrastrar desde un hueco para dibujar un rectángulo. Consulta **Selección múltiple y movimiento** para ver un ejemplo.\n\nAl guardar el proyecto se incluyen la escala de zoom, la selección y la marca del cursor.\n\nAl arrastrar un clip o uno de sus límites, una guía vertical turquesa indica una frontera cercana de otro elemento. Suelta el ratón cuando aparezca para ajustar al fotograma exacto. Si te alejas, desaparece la sugerencia. Se respetan los enlaces y los límites sin solapamientos.",
+    "body": "Las pistas muestran visuales (imágenes y vídeos), audio de vídeo, voz, subtítulos y música. Usa las lupas para cambiar la escala hasta un píxel por segundo y desplázate horizontalmente para recorrer el montaje. Sin proyecto, Proyecto, Vista previa y Montaje se muestran atenuados. Crea o abre un proyecto para activar sus controles y las pistas. Durante el arrastre, acerca el puntero a un borde para desplazar la vista gradualmente. Si una cadena magnética bloquea el movimiento, la barra inferior te indicará que la desactives.\n\nLa línea sigue el cursor. Haz clic en la regla o en un hueco para fijar la marca temporal. Haz doble clic en un bloque para abrir sus detalles. Los clips de una misma pista no pueden solaparse.\n\nPara seleccionar varios elementos, mantén **Shift** y haz clic en cada clip. También puedes mantener Shift y arrastrar desde un hueco para dibujar un rectángulo. Consulta **Selección múltiple y movimiento** para ver un ejemplo.\n\nAl guardar el proyecto se incluyen la escala de zoom, la selección y la marca del cursor.\n\nAl arrastrar un clip o uno de sus límites, una guía vertical turquesa indica una frontera cercana de otro elemento. Suelta el ratón cuando aparezca para ajustar al fotograma exacto. Si te alejas, desaparece la sugerencia. Se respetan los enlaces y los límites sin solapamientos.\n\nLa barra de Montaje usa iconos pequeños. Pasa el puntero sobre ellos para ver sus nombres. El icono de actualizar reintenta las narraciones pendientes. Selecciona clips, fija el cursor y pulsa el icono **Dividir** de la barra o S. Consulta **Disolución entre clips** para configurar las transiciones. Se dividen también los clips enlazados que atraviesen la marca. Delete borra solo la selección y deja huecos. Mueve los fragmentos restantes para reorganizar el montaje.\n\nCada fragmento de vídeo muestra su primer fotograma visible. Puedes mover imágenes y vídeos a huecos entre otros visuales. Si el destino coincide con otro clip, se ajusta al borde cercano y se desplazan hacia la derecha los clips que colisionan y sus enlaces.\n\nAl arrastrar un archivo externo a la pista visual se envía al proyecto abierto. Si falla la carga, la barra inferior muestra el error. Reintenta la suelta después de comprobar la sesión.",
     "related": [
       "multi-selection",
       "links",
       "range",
-      "history"
+      "history",
+      "video-clips",
+      "dissolves"
     ]
   },
   {
@@ -83,7 +85,7 @@
     "id": "curtains",
     "category": "Montaje",
     "title": "Cortinillas de apertura, cierre y huecos",
-    "body": "Una cortinilla es una imagen sin guion ni voz. Los proyectos nuevos reservan dos segundos para la apertura y dos para el cierre. En sus detalles puedes reemplazar la imagen o eliminar la cortinilla.\n\nTambién puedes arrastrar una imagen externa a la pista visual o usar el botón de carga del cursor. Si la colocas en un hueco, ocupa el espacio disponible. Si no hay otra imagen a la derecha, dura dos segundos. Si la sueltas sobre una imagen, se coloca al final del último visual.",
+    "body": "Una cortinilla es una imagen sin guion ni voz. Los proyectos nuevos reservan dos segundos para la apertura y dos para el cierre. En sus detalles puedes reemplazar la imagen o eliminar la cortinilla.\n\nTambién puedes arrastrar una imagen externa a la pista visual o usar el botón de carga del cursor. Si la colocas en un hueco, ocupa el espacio disponible. Si no hay otra imagen a la derecha, dura dos segundos. Las imágenes y los vídeos delimitan los huecos. En una frontera contigua con vídeo, suelta la imagen a seis fotogramas o menos del borde para insertarla durante dos segundos y desplazar los clips posteriores necesarios. Fuera de esa frontera, si la sueltas sobre un clip, se coloca al final del último visual.",
     "related": [
       "guided-project",
       "blocks",
@@ -147,11 +149,23 @@
     ]
   },
   {
+    "id": "dissolves",
+    "category": "Montaje",
+    "title": "Disolución entre clips",
+    "body": "La disolución mezcla dos imágenes o vídeos contiguos durante hasta medio segundo al inicio del segundo clip. Está activada por defecto. Se aprecia en Vista previa o al exportar. No cambia la duración del montaje ni aplica transiciones al audio.\n\n1. En Montaje, selecciona el clip visual de la derecha de la frontera. También puedes colocar el cursor exactamente en la frontera sin seleccionar otro visual.\n2. Pulsa el icono **Disolución** (círculo difuminado) de la barra. La barra inferior confirma si queda activada o desactivada.\n3. También puedes pulsar directamente el pequeño rombo de la frontera. El indicador turquesa señala una disolución activa y el gris una desactivada.\n\nSi los clips tienen un hueco entre ellos no hay disolución. La preferencia se recuerda al volver a juntar la misma pareja. Pasa el puntero sobre los iconos de la barra para ver sus nombres.",
+    "related": [
+      "timeline",
+      "fades",
+      "blocks"
+    ]
+  },
+  {
     "id": "fades",
     "category": "Salida",
     "title": "Fundidos de inicio y final",
-    "body": "En **Fundidos** elige blanco o negro para el inicio y el final de forma independiente. La vista previa y la exportación aplican la disolución durante un máximo de medio segundo en cada extremo. El fundido se limita en vídeos muy cortos y conserva la duración del montaje.",
+    "body": "En **Fundidos** elige blanco o negro para el inicio y el final de forma independiente. La vista previa y la exportación aplican la disolución durante un máximo de medio segundo en cada extremo. El fundido se limita en vídeos muy cortos y conserva la duración del montaje.\n\nPara las transiciones entre clips consulta **Disolución entre clips**. Los fundidos de inicio y final son ajustes independientes.",
     "related": [
+      "dissolves",
       "range",
       "export"
     ]
@@ -172,7 +186,7 @@
     "id": "history",
     "category": "Montaje",
     "title": "Historial, deshacer y borrar",
-    "body": "El historial de la sesión conserva hasta diez acciones. Usa las flechas de deshacer y rehacer o selecciona una entrada del historial para volver a ese estado. También puedes usar Ctrl o Command con Z para deshacer y con Y o Shift + Z para rehacer.\n\nSelecciona clips y pulsa Delete o Backspace para eliminarlos. Los demás clips conservan sus posiciones. Para borrar un bloque completo, abre sus detalles y usa la opción de eliminación.\n\nEl historial empieza vacío al abrir otro proyecto. Guarda el ZIP para conservar el estado actual del montaje antes de cerrar la sesión.\n\nEl enlace voz-subtítulos, el desplazamiento de sus grupos y los recortes aparecen en el historial y pueden deshacerse o rehacerse.\n\nActivar o desactivar las pistas de subtítulos y música se registra en el historial y admite deshacer.\n\nEl cambio de voz general y las regeneraciones de audio se guardan en el historial junto con los tiempos de subtítulos correspondientes.",
+    "body": "El historial de la sesión conserva hasta diez acciones. Usa las flechas de deshacer y rehacer o selecciona una entrada del historial para volver a ese estado. También puedes usar Ctrl o Command con Z para deshacer y con Y o Shift + Z para rehacer.\n\nSelecciona clips y pulsa Delete o Backspace para eliminarlos. Los demás clips conservan sus posiciones. Para borrar un bloque completo, abre sus detalles y usa la opción de eliminación.\n\nEl historial empieza vacío al abrir otro proyecto. Guarda el ZIP para conservar el estado actual del montaje antes de cerrar la sesión.\n\nEl enlace voz-subtítulos, el desplazamiento de sus grupos y los recortes aparecen en el historial y pueden deshacerse o rehacerse.\n\nActivar o desactivar las pistas de subtítulos y música se registra en el historial y admite deshacer.\n\nEl cambio de voz general y las regeneraciones de audio se guardan en el historial junto con los tiempos de subtítulos correspondientes. Las importaciones, divisiones y cambios de disolución también se registran en el historial.",
     "related": [
       "timeline",
       "links",
@@ -222,6 +236,18 @@
       "narration",
       "subtitles",
       "local-tools"
+    ]
+  },
+  {
+    "id": "video-clips",
+    "category": "Montaje",
+    "title": "Importar y editar vídeos",
+    "body": "Pulsa **Editar vídeo** para crear un proyecto vacío o abre un proyecto existente. Arrastra un archivo de vídeo cada vez sobre la pista visual. Se inserta al inicio o después del visual anterior. Si lo sueltas sobre un clip, se inserta antes de él. Los clips que colisionan y sus enlaces se desplazan para dejar espacio. Si no cabe sin romper las reglas, se cancela la inserción.\n\nEl vídeo y su audio empiezan enlazados. Si no tiene audio, aparece un clip de silencio. En la pista Audio vídeo puedes activar y ajustar el volumen general. Haz doble clic en un clip de audio para ajustar su activación y volumen individual. Ambos niveles se multiplican. Selecciona el vídeo y su audio para dividirlos o borrarlos juntos. La vista previa y la exportación usan los tramos guardados.\n\nTras dividir un bloque de voz, cada fragmento conserva su guion independiente. Al regenerarlo se mantiene su intervalo y posición. Si la nueva voz no cubre el intervalo, se conserva la anterior y se muestra un aviso. Cada fragmento muestra el primer fotograma de su intervalo fuente. Si no se puede extraer, se conserva su etiqueta.",
+    "related": [
+      "timeline",
+      "fades",
+      "projects",
+      "history"
     ]
   }
 ]

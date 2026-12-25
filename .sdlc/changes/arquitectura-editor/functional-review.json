@@ -1,0 +1,13 @@
+{
+  "huella": "533d44c123788a058a457acc39396ad8028644bae2fe81d975443862f08250d7",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La propuesta limita el primer hito a estado y huellas sin cambiar la experiencia y mantiene la revisión global en diseño.",
+    "reglas": "El diseño conserva el cursor fuera de la huella de vista previa y el estado del editor en la huella guardada.",
+    "escenarios": "La spec cubre sesión inicial, cursor, cambios guardados y proyecto ausente; las tareas incluyen pruebas.",
+    "excepciones": "Sin proyecto no hay cambios pendientes y se conserva compatibilidad de archivo.",
+    "coherencia": "El plan es una extracción gradual compatible con startup y gestión de proyecto existentes; OpenSpec valida en modo estricto."
+  }
+}

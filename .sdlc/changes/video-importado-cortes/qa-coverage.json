@@ -1,0 +1,376 @@
+{
+  "refinement": "1ae153f58c6965477fb0d124f5b1682f248e184728fea1e1b21e149ca71a90b9",
+  "scenarios": {
+    "project-management::Persistencia de vídeos editados::Guardar y reabrir": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoClipTests.test_insert_split_archive_and_render"
+        }
+      ]
+    },
+    "project-management::Persistencia de vídeos editados::Proyecto anterior": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_archive_roundtrip_and_legacy_defaults"
+        }
+      ]
+    },
+    "timeline-splitting::División de clips editables::Cortar y quitar una parte": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoClipTests.test_insert_split_archive_and_render"
+        }
+      ]
+    },
+    "timeline-splitting::División de clips editables::Enlace fuera de la marca": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.SplitExceptionTests.test_link_outside_cut_remains_unchanged"
+        }
+      ]
+    },
+    "timeline-splitting::División de clips editables::Recortes de voz y subtítulos desplazados": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.SubtitleSplitTests.test_shifted_subtitle_splits_voice_at_source_time"
+        }
+      ]
+    },
+    "timeline-splitting::Guion y subtítulos al dividir::Borrar selección": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.MusicFragmentTests.test_deleting_one_fragment_keeps_music_source"
+        }
+      ]
+    },
+    "timeline-splitting::Guion y subtítulos al dividir::Edición de una frase dividida": {
+      "decisions": [
+        "frase-editada"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.SubtitleSplitTests.test_shifted_subtitle_splits_voice_at_source_time"
+        }
+      ]
+    },
+    "timeline-splitting::Guion y subtítulos al dividir::Frase atravesada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.SubtitleSplitTests.test_shifted_subtitle_splits_voice_at_source_time"
+        }
+      ]
+    },
+    "timeline-splitting::Guion y subtítulos al dividir::Voz regenerada demasiado corta": {
+      "decisions": [
+        "voz-corta"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.FragmentNarrationTests.test_fragment_requires_its_original_source_interval"
+        }
+      ]
+    },
+    "timeline-splitting::Regeneración independiente de fragmentos::Regeneración insuficiente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.FragmentNarrationTests.test_fragment_requires_its_original_source_interval"
+        }
+      ]
+    },
+    "timeline-splitting::Regeneración independiente de fragmentos::Regenerar un fragmento editado": {
+      "decisions": [
+        "guion-regenerado-fragmentos"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.FragmentNarrationTests.test_fragment_requires_its_original_source_interval"
+        }
+      ]
+    },
+    "video-clip-editing::Edición de vídeo::Edición y recuperación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoClipTests.test_insert_split_archive_and_render"
+        }
+      ]
+    },
+    "video-clip-editing::Importación e inserción de vídeo::Conflicto irresoluble": {
+      "decisions": [
+        "insercion-conflicto"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.SplitExceptionTests.test_insertion_failure_does_not_change_project"
+        }
+      ]
+    },
+    "video-clip-editing::Importación e inserción de vídeo::Desplazamiento encadenado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.LinkedInsertionTests.test_insertion_preserves_remaining_block_links"
+        }
+      ]
+    },
+    "video-clip-editing::Importación e inserción de vídeo::Inserción en hueco o pista vacía": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoClipTests.test_silent_video_insertion_pushes_only_when_needed"
+        }
+      ]
+    },
+    "video-clip-editing::Importación e inserción de vídeo::Inserción que cabe en un hueco": {
+      "decisions": [
+        "insercion-hueco"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoClipTests.test_silent_video_insertion_pushes_only_when_needed"
+        }
+      ]
+    },
+    "video-clip-editing::Importación e inserción de vídeo::Inserción sobre un visual": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.LinkedInsertionTests.test_insertion_preserves_remaining_block_links"
+        }
+      ]
+    },
+    "video-clip-editing::Pistas y audio de vídeo::Controles de volumen y activación": {
+      "decisions": [
+        "volumen-combinacion"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoAudioTests.test_track_and_clip_volume_multiply_and_mute"
+        }
+      ]
+    },
+    "video-clip-editing::Pistas y audio de vídeo::Mezcla": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoAudioTests.test_track_and_clip_volume_multiply_and_mute"
+        }
+      ]
+    },
+    "video-clip-editing::Pistas y audio de vídeo::Vídeo sin audio": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoClipTests.test_silent_video_insertion_pushes_only_when_needed"
+        }
+      ]
+    },
+    "video-rendering::Disolución entre imágenes::Disolución desactivada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoRenderTests.test_dissolve_setting_survives_reopen"
+        }
+      ]
+    },
+    "video-rendering::Disolución entre imágenes::Hueco temporal": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline.TimelineTests.test_preview_with_gaps"
+        }
+      ]
+    },
+    "video-rendering::Disolución entre imágenes::Imágenes consecutivas": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_transitions.TransitionTests.test_dissolve_preserves_duration"
+        }
+      ]
+    },
+    "video-rendering::Disolución entre imágenes::Separación y reencuentro": {
+      "decisions": [
+        "transicion-frontera"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoRenderTests.test_dissolve_setting_survives_reopen"
+        }
+      ]
+    },
+    "video-rendering::Exportación determinista::Dos bloques editados": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoClipTests.test_insert_split_archive_and_render"
+        }
+      ]
+    },
+    "video-rendering::Exportación determinista::Dos escenas completas": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_render_integration.RenderIntegrationTests.test_two_scenes"
+        }
+      ]
+    },
+    "video-rendering::Exportación determinista::Fallo de montaje": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_render.RenderTests.test_render_order_and_failure_cleanup"
+        }
+      ]
+    },
+    "video-rendering::Exportación determinista::Salida solo con audio": {
+      "decisions": [
+        "salida-solo-audio"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.VideoRenderTests.test_audio_only_renders_black_and_split_music"
+        }
+      ]
+    },
+    "voice-subtitles::Actualización de frases por síntesis::Duración diferente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_voice_move_trim_and_source_offset"
+        }
+      ]
+    },
+    "voice-subtitles::Actualización de frases por síntesis::Duración igual": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_persistence_and_legacy_defaults"
+        }
+      ]
+    },
+    "voice-subtitles::Actualización de frases por síntesis::No se puede conservar el ajuste": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_invalid_times_are_rejected"
+        }
+      ]
+    },
+    "voice-subtitles::Actualización de frases por síntesis::Voz dividida con duración insuficiente": {
+      "decisions": [
+        "voz-corta-silencio"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.FragmentNarrationTests.test_fragment_requires_its_original_source_interval"
+        }
+      ]
+    },
+    "voice-subtitles::Frases vinculadas::División con desplazamiento independiente": {
+      "decisions": [
+        "corte-subtitulos"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.SubtitleSplitTests.test_shifted_subtitle_splits_voice_at_source_time"
+        }
+      ]
+    },
+    "voice-subtitles::Frases vinculadas::Editar frases": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_invalid_times_are_rejected"
+        }
+      ]
+    },
+    "voice-subtitles::Frases vinculadas::Frase dividida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_clips.SubtitleSplitTests.test_shifted_subtitle_splits_voice_at_source_time"
+        }
+      ]
+    },
+    "voice-subtitles::Frases vinculadas::Mover o recortar voz": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_detached_recuts_keep_source_and_relative_position"
+        }
+      ]
+    },
+    "voice-subtitles::Frases vinculadas::Movimiento independiente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_transitive_movement_and_independent_pair_links"
+        }
+      ]
+    },
+    "voice-subtitles::Frases vinculadas::Reapertura y salida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_archive_roundtrip_and_legacy_defaults"
+        }
+      ]
+    },
+    "voice-subtitles::Frases vinculadas::Recortes sincronizados": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_links.SubtitleLinkTests.test_detached_recuts_keep_source_and_relative_position"
+        }
+      ]
+    }
+  }
+}

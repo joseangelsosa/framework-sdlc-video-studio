@@ -71,3 +71,14 @@ La aplicación SHALL validar el ZIP de proyecto y todas sus referencias antes de
 #### Scenario: Finalizar montaje
 - **WHEN** el usuario cambia de proyecto o la sesión termina
 - **THEN** se elimina la raíz temporal correspondiente y permanecen los ZIP guardados y las exportaciones
+
+### Requirement: Persistencia de vídeos editados
+La aplicación SHALL guardar en el ZIP una sola copia de cada vídeo importado y el estado necesario para reconstruir sus fragmentos, intervalos fuente, posiciones, enlaces, controles de audio y disoluciones. SHALL abrir proyectos anteriores conservando su contenido y comportamiento existente.
+
+#### Scenario: Guardar y reabrir
+- **WHEN** se guarda y reabre un proyecto con vídeo dividido y una disolución desactivada
+- **THEN** se recuperan los fragmentos y ajustes y se reutiliza el recurso original guardado
+
+#### Scenario: Proyecto anterior
+- **WHEN** se abre un proyecto creado antes de esta funcionalidad
+- **THEN** se conservan sus imágenes, audios, tiempos y ajustes existentes

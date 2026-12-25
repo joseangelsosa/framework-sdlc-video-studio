@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "video-studio"
-version = "1.0.0"
+version = "2.0.0"
 description = "Montaje local de vídeo por escenas"
 requires-python = ">=3.11"
 dependencies = ["nicegui>=3,<4"]

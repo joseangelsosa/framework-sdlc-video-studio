@@ -59,3 +59,42 @@ La aplicación SHALL sugerir una frontera vertical al mover clips o arrastrar cu
 #### Scenario: Frontera incompatible
 - **WHEN** el ajuste crearía un solapamiento irresoluble o modificaría su propia frontera de destino
 - **THEN** no se sugiere ese ajuste y se mantienen las restricciones existentes
+
+### Requirement: Recolocación de visuales
+El editor SHALL permitir mover un visual entre otros, conservando su posición de destino cuando hay espacio y desplazando hacia la derecha los clips que colisionan y sus enlaces.
+#### Scenario: Mover a un hueco
+- **WHEN** se mueve una imagen a un hueco suficiente entre vídeo e imagen
+- **THEN** se coloca en el destino sin desplazar los clips anteriores
+#### Scenario: Colisión en el destino
+- **WHEN** el destino alcanza otro visual
+- **THEN** se ajusta al borde cercano y se empujan los clips posteriores necesarios con sus enlaces
+
+### Requirement: Navegación durante edición
+El editor SHALL permitir reducir la escala hasta un píxel por segundo y desplazar gradualmente la vista al arrastrar un clip cerca de los bordes horizontales.
+#### Scenario: Zoom lejano
+- **WHEN** se reduce repetidamente el zoom
+- **THEN** se alcanza la escala mínima y se conserva al guardar y abrir
+#### Scenario: Arrastre al borde
+- **WHEN** se mantiene un clip arrastrado cerca del borde izquierdo o derecho
+- **THEN** la vista se desplaza hacia ese lado y el destino del clip se actualiza
+
+### Requirement: Aviso de enlace bloqueante
+El editor SHALL explicar en la barra de operaciones cuando un enlace magnético impida mover un visual e indicar que se puede desactivar.
+#### Scenario: Movimiento bloqueado
+- **WHEN** se intenta mover una imagen o vídeo y los enlaces impiden el movimiento
+- **THEN** se conserva el montaje y la barra indica cómo desactivar el enlace
+
+### Requirement: Controles y estado de disolución
+La barra SHALL ofrecer Dividir, Disolución y Añadir bloque mediante iconos con nombres accesibles y ayuda al pasar el puntero. Cada frontera visual contigua SHALL indicar su estado de disolución y permitir alternarlo.
+
+#### Scenario: Controles de barra
+- **WHEN** se pasa el puntero sobre uno de los tres iconos
+- **THEN** se muestra el nombre de la acción y se conserva su disponibilidad según el proyecto
+
+#### Scenario: Alternar frontera
+- **WHEN** se pulsa el indicador de una frontera contigua o Disolución con el visual derecho seleccionado
+- **THEN** cambia la preferencia de esa pareja y se informa del estado
+
+#### Scenario: Sin frontera
+- **WHEN** se pulsa Disolución sin un visual derecho válido ni el cursor en una frontera
+- **THEN** se explica cómo seleccionar una frontera y no se modifica el montaje

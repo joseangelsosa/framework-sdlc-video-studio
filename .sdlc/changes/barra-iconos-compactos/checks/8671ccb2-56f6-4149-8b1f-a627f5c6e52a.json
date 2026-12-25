@@ -1,0 +1,19 @@
+{
+  "change": "barra-iconos-compactos",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T09:55:21.305385+00:00",
+  "duration_seconds": 0.328,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "01b341e3c835baaa5cf8df0a8c7fce17a43cf00bbe85761dbc24ff15e0819867",
+  "candidate_after": "01b341e3c835baaa5cf8df0a8c7fce17a43cf00bbe85761dbc24ff15e0819867",
+  "local_log": ".sdlc/local/8671ccb2-56f6-4149-8b1f-a627f5c6e52a.log",
+  "type": "generic"
+}

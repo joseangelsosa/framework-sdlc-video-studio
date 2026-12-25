@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Definir una arquitectura mantenible y realizar una primera extracción acotada antes de vídeo.",
+    "alcance": "Diagnóstico general, arquitectura objetivo y extracción del estado y huellas de sesión; preservar comportamiento y archivos.",
+    "actores": "Persona que edita vídeos y mantenedor del proyecto.",
+    "reglas": "Separar dominio, aplicación, presentación e infraestructura gradualmente; preservar selección, cambios pendientes, cursor y huellas.",
+    "datos": "Proyecto, estado de editor, huellas de proyecto y sesión, vista previa y estado inicial.",
+    "excepciones": "Sin proyecto no hay cambios pendientes; un cursor distinto no invalida vista previa.",
+    "escenarios": "Iniciar sesión, guardar, cambiar selección o proyecto, restaurar, mover cursor y abrir proyectos.",
+    "fuentes": "Petición y aceptación de la secuencia; código actual y especificaciones existentes."
+  },
+  "preguntas": []
+}

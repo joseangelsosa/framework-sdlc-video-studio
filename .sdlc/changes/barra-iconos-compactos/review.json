@@ -1,0 +1,6 @@
+{
+  "candidate": "ae5d353f8b19ddc35ae04462af2911faea7d49edbc84d06b79e5d8448fa5e505",
+  "findings": [],
+  "qa_coverage": "b90bd26a9e37775f983a505c627187ca6ebbb2d32b73f371e15fc7fc02c7c3bf",
+  "qa_notes": "Chrome verificó en la instancia activa seis botones de 25 × 25 píxeles, iconos de 17 píxeles y el nombre emergente. Las pruebas conservan nombres accesibles y controles desactivados sin proyecto. Se contrastó la evidencia con la suite integrada vigente de 197 pruebas y la validación estricta de OpenSpec. La preparación de la versión solo añade metadatos de publicación y retira el requisito de ocultación ya sustituido. Se contrastó la evidencia vigente de la suite integrada de 197 pruebas y OpenSpec. La regla de Montaje oculto quedó sustituida por la presentación atenuada."
+}

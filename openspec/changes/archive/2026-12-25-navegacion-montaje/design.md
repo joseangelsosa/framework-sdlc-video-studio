@@ -1,0 +1,2 @@
+# Design
+La presentación inicial de Montaje se define en el cambio secciones-inactivas. El zoom conserva la escala en el proyecto y admite niveles hasta un píxel por segundo. Durante un arrastre de clip, la vista se desplaza gradualmente cerca de los bordes horizontales; la posición se recalcula mientras el puntero permanece allí. Los movimientos bloqueados por enlaces muestran un mensaje en la barra inferior.

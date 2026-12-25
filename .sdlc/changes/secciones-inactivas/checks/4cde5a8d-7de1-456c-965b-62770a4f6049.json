@@ -1,0 +1,19 @@
+{
+  "change": "secciones-inactivas",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T09:37:05.262460+00:00",
+  "duration_seconds": 0.156,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "2f63c227328417dfc279f913353589352992d4e878163e47e78f22ff4b6a3885",
+  "candidate_after": "2f63c227328417dfc279f913353589352992d4e878163e47e78f22ff4b6a3885",
+  "local_log": ".sdlc/local/4cde5a8d-7de1-456c-965b-62770a4f6049.log",
+  "type": "generic"
+}
