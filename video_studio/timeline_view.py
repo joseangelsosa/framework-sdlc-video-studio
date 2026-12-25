@@ -257,9 +257,10 @@ body.body--light {background:#dbe3ee}
    const image = /\.(png|jpe?g|webp)$/i.test(file.name);
    sendImage(canvas, file, frameAt(canvas, position(canvas, e).x), !image);
  });
- const marker = (canvas, frame) => {
+ const marker = (canvas, frame, commit = true) => {
    canvas.querySelector('.vs-playhead').style.left = (126 + frame * +canvas.dataset.scale / 30)+'px';
-   emitEvent('vs_mark', {frame});
+   const stamp = window.videoStudioLive?.seek(frame, true);
+   if (commit) emitEvent('vs_mark', {...stamp, frame});
  };
  document.addEventListener('scroll', e => {
    if (e.target.matches?.('.vs-scroll') && e.target.isConnected) scrollLeft = e.target.scrollLeft;
@@ -295,6 +296,10 @@ body.body--light {background:#dbe3ee}
    hover.style.display = p.x >= 126 && p.x <= canvas.clientWidth ? 'block' : 'none';
    if (!gesture || gesture.pointer !== e.pointerId) return;
    const g = gesture;
+   if (g.mode === 'scrub') {
+     marker(canvas, frameAt(canvas, p.x), false);
+     return;
+   }
    if (Math.abs(p.x-g.x) > 3 || Math.abs(p.y-g.y) > 3) g.moved = true;
    if (!g.moved) return;
    if (g.mode === 'box') {
@@ -362,7 +367,9 @@ body.body--light {background:#dbe3ee}
    canvas.focus({preventScroll:true});
    const el = e.target.closest('.vs-clip');
    let mode, items = [], base = selected(canvas);
-   if (el) {
+   if (e.target.closest('.vs-ruler')) {
+     mode = 'scrub';
+   } else if (el) {
      if (!el.classList.contains('selected')) select(canvas, e.shiftKey ? [...base, el] : [el], el);
      else select(canvas, base, el);
      mode = e.target.dataset.edge || 'move';
@@ -378,7 +385,9 @@ body.body--light {background:#dbe3ee}
      if (mode === 'empty') select(canvas, [], null);
    }
    gesture = {canvas, pointer:e.pointerId, x:p.x, y:p.y, mode, items, base, el,
-              shift:e.shiftKey, moved:false, delta:0};
+              shift:e.shiftKey, moved:false, delta:0,
+              previous:frameAt(canvas, parseFloat(canvas.querySelector('.vs-playhead').style.left) || 126)};
+   if (mode === 'scrub') marker(canvas, frameAt(canvas, p.x), false);
    canvas.setPointerCapture(e.pointerId);
  });
  function finish(e, cancel) {
@@ -391,10 +400,13 @@ body.body--light {background:#dbe3ee}
    for (const guide of g.canvas.querySelectorAll('.vs-audio-limit')) guide.style.display='none';
    if (cancel) {
      draw(g.canvas,layout(g.canvas).clips);
+     if (g.mode === 'scrub') marker(g.canvas, g.previous);
      if (g.mode === 'box') select(g.canvas, g.base, g.base.at(-1));
      return;
    }
-   if (g.mode === 'box') {
+   if (g.mode === 'scrub') {
+     marker(g.canvas, frameAt(g.canvas, position(g.canvas, e).x));
+   } else if (g.mode === 'box') {
      select(g.canvas, selected(g.canvas), selected(g.canvas).at(-1));
    } else if (g.mode === 'move' && (g.delta || g.requested)) {
      emitEvent('vs_move', {ids:g.items.map(i => i.el.dataset.id), delta:g.delta || g.requested});

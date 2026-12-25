@@ -2,6 +2,7 @@
 import asyncio
 from copy import deepcopy
 import base64
+import json
 from dataclasses import asdict
 from html import escape
 from functools import lru_cache
@@ -16,6 +17,7 @@ from nicegui import run as background, ui
 
 from video_studio import content, music, narration
 from video_studio.help_center import create_help_center
+from video_studio.live_preview import playback_end, playback_plan, prepare_media
 from video_studio.edit_history import EditHistory
 from video_studio.editor_controls import set_track_volume, zoom_scale
 from video_studio.editor_session import current_editor as session_editor, current_hash as session_hash, fingerprint, is_dirty as session_dirty, new_session
@@ -105,7 +107,18 @@ def build_editor():
         await background.io_bound(workspace.close)
 
     client.on_delete(close_session)
-    ui.add_body_html(STYLE_AND_SCRIPT + """<script>
+    live_script = Path(__file__).with_name("live_preview.js").read_text(encoding="utf-8")
+    ui.add_body_html(STYLE_AND_SCRIPT + """
+    <style>
+    .vs-live-stage {position:relative; container-type:size; margin:0 auto; background:#000}
+    .vs-live-visual {position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:none; background:#000}
+    .vs-live-subtitle {position:absolute; z-index:4; bottom:5%; left:5%; width:90%; text-align:center;
+      padding:.4em; line-height:1.25; white-space:pre-wrap; overflow-wrap:anywhere; display:none}
+    .vs-live-message {position:absolute; z-index:5; bottom:0; left:0; right:0; text-align:center;
+      color:white; background:#111827b8; font-size:12px}
+    .vs-live-message:empty {display:none}
+    </style>
+    <script>""" + live_script + """</script><script>
         window.videoStudioProjectDirty = false;
         window.addEventListener('beforeunload', event => {
             if (window.videoStudioProjectDirty) {
@@ -208,17 +221,14 @@ def build_editor():
         save_working()
         if history.record(state["project"], entry.text, entry.icon):
             history_panel.refresh()
-        if state["preview"]:
-            state.update(preview=None, preview_hash=None)
-            player.refresh()
+        player.refresh()
         update_status()
 
     def update_status():
         project = state["project"]
         if project is None:
             return
-        fresh = state["preview_hash"] == fingerprint(project)
-        status.text = "Vista previa actualizada" if fresh else "Vista previa pendiente de actualizar"
+        status.text = "Vista previa en vivo"
         status.update()
 
     async def activate(project, root, new=False, editor_values=None, saved=False):
@@ -233,7 +243,7 @@ def build_editor():
         await background.io_bound(project.save, root, values)
         previous_root = state["root"]
         state.update(project=project, root=root, **values, saved_hash=None, save_path=None,
-                     preview_hash=None, preview=None, track_token=uuid4().hex)
+                     track_token=uuid4().hex)
         if saved:
             state["saved_hash"] = current_hash()
         history.reset(project)
@@ -396,7 +406,6 @@ def build_editor():
         state["selected"] = clip.scene_id if clip else None
         save_working()
         details.refresh()
-        player.refresh()
 
     def open_event(event):
         project = state["project"]
@@ -423,9 +432,40 @@ def build_editor():
     def mark_event(event):
         project = state["project"]
         frame = event.args.get("frame")
+        if ("token" in event.args and (event.args["token"] != state["track_token"]
+                or not project or event.args.get("revision") != fingerprint(project))):
+            return
         if project and type(frame) is int and frame >= 0:
             project.playhead_frame = frame
             save_working()
+
+    def live_frame(event):
+        project = state["project"]
+        data = event.args
+        if (project and data.get("token") == state["track_token"]
+                and data.get("revision") == fingerprint(project)
+                and type(data.get("frame")) is int
+                and 0 <= data["frame"] <= playback_end(project)):
+            project.playhead_frame = data["frame"]
+            save_working()
+
+    async def live_prepare(event):
+        project, root = state["project"], state["root"]
+        data = event.args
+        token, revision, clip_id = data.get("token"), data.get("revision"), data.get("id")
+        if not project or token != state["track_token"] or revision != fingerprint(project):
+            return
+        url = None
+        try:
+            path = await background.io_bound(prepare_media, deepcopy(project), root, clip_id, ffmpeg.value)
+            if state["project"] is project and revision == fingerprint(project):
+                url = image_route(str(path))
+        except (OSError, ValueError, RuntimeError):
+            pass
+        if state["project"] is project and token == state["track_token"]:
+            with client:
+                args = json.dumps([token, revision, clip_id, url])
+                ui.run_javascript(f"window.videoStudioLive?.prepared(...{args})")
 
     def move_event(event):
         if not state["project"]:
@@ -556,6 +596,8 @@ def build_editor():
     ui.on("vs_selection", select_event)
     ui.on("vs_open", open_event)
     ui.on("vs_mark", mark_event)
+    ui.on("vs_live_frame", live_frame)
+    ui.on("vs_live_prepare", live_prepare)
     ui.on("vs_move", move_event)
     ui.on("vs_link", link_event)
     ui.on("vs_subtitle_link", subtitle_link_event)
@@ -587,7 +629,6 @@ def build_editor():
             state["selected_ids"] = []
             state["selected"] = None
             save_working()
-            state.update(preview=None, preview_hash=None)
             details_dialog.close()
             editor.refresh()
             update_status()
@@ -842,18 +883,17 @@ def build_editor():
     track_upload = ui.upload(on_upload=upload_track_image, auto_upload=True, multiple=True
                              ).classes("vs-track-upload").style("display:none")
 
-    async def make_video(preview=False, resolution="720p"):
+    async def make_video(resolution="720p"):
         if not state["project"]:
             return
         if state["busy"]:
             notify("Espera a que termine la operación en curso", type="warning")
             return
         project, root = deepcopy(state["project"]), state["root"]
-        stamp = fingerprint(project)
         target = None
         cancellation = RenderCancellation()
         state["busy"] = True
-        begin_operation("Generando vista previa" if preview else "Exportando vídeo", measurable=True,
+        begin_operation("Exportando vídeo", measurable=True,
                         cancellation=cancellation)
         updates = SimpleQueue()
         def drain():
@@ -868,35 +908,28 @@ def build_editor():
                 advance_operation(value, f"{message} · {value:.0%}")
         timer = ui.timer(0.2, drain)
         try:
-            target = (root / "preview" / (uuid4().hex + ".mp4") if preview
-                      else reserve_export(Path.cwd() / "workspace" / "exports", project.title))
+            target = reserve_export(Path.cwd() / "workspace" / "exports", project.title)
             await background.io_bound(render_timeline, project, root, target, ffmpeg.value, ffprobe.value,
-                                      resolution, preview, lambda value, message: updates.put((value, message)),
+                                      resolution, False, lambda value, message: updates.put((value, message)),
                                       cancellation)
             drain()
-            if preview:
-                state.update(preview=target, preview_hash=stamp, autoplay_preview=True)
-                player.refresh()
-                update_status()
-                finish_operation("Vista previa preparada")
-            else:
-                finish_operation(f"Vídeo guardado en {target}")
-                notify(f"Vídeo guardado en {target}", type="positive", timeout=10000)
-                with client:
-                    ui.download(str(target))
+            finish_operation(f"Vídeo guardado en {target}")
+            notify(f"Vídeo guardado en {target}", type="positive", timeout=10000)
+            with client:
+                ui.download(str(target))
         except RenderCancelled:
             if target:
                 target.unlink(missing_ok=True)
-            finish_operation("Vista previa cancelada" if preview else "Exportación cancelada")
+            finish_operation("Exportación cancelada")
         except (OSError, ValueError, RuntimeError) as exc:
             if cancellation.published:
-                finish_operation("Vista previa preparada" if preview else f"Vídeo guardado en {target}")
+                finish_operation(f"Vídeo guardado en {target}")
                 notify(f"No se pudo presentar el resultado: {exc}", type="warning")
             else:
                 if target:
                     target.unlink(missing_ok=True)
                 if cancellation.cancelled:
-                    finish_operation("Vista previa cancelada" if preview else "Exportación cancelada")
+                    finish_operation("Exportación cancelada")
                 else:
                     finish_operation(f"No se pudo completar el vídeo: {exc}")
                     error(exc)
@@ -928,30 +961,22 @@ def build_editor():
     @ui.refreshable
     def player():
         project = state["project"]
-        scene = selected_scene()
-        autoplay = state.pop("autoplay_preview", False)
-        with ui.element("div").classes("vs-preview"):
-            if project and state["preview"] and state["preview_hash"] == fingerprint(project):
-                video = ui.video(state["preview"], autoplay=autoplay).classes("w-full h-full")
-                if autoplay:
-                    video.on("canplay", lambda _: ui.notify("La vista previa se reproduce sin sonido por la configuración del navegador.",
-                                                            type="warning"), js_handler="""event => {
-                        const video = event.target;
-                        if (video.dataset.vsAutoStarted) return;
-                        video.dataset.vsAutoStarted = 'true';
-                        video.play().catch(error => {
-                            if (error.name === 'NotAllowedError') {
-                                video.muted = true;
-                                video.play().then(() => emit(true)).catch(() => {});
-                            }
-                        });
-                    }""")
-            elif scene and scene.video:
-                ui.video(image_route(asset_path(state["root"], scene.video))).classes("w-full h-full")
-            elif scene and scene.image:
-                ui.image(asset_path(state["root"], scene.image)).props("fit=contain").classes("w-full h-full")
-            else:
+        if not project:
+            with ui.element("div").classes("vs-preview"):
                 ui.label("Vista previa").classes("text-gray-400")
+            return
+        plan = playback_plan(project, state["root"], image_route, state["track_token"], fingerprint(project))
+        encoded = escape(json.dumps(plan, ensure_ascii=True), quote=True)
+        ui.html(
+            f'<div data-live-plan="{encoded}">'
+            '<div class="vs-preview vs-live-stage" data-live-stage>'
+            '<div class="vs-live-subtitle" data-live-subtitle></div>'
+            '<div class="vs-live-message" data-live-message role="status"></div>'
+            '</div><button type="button" class="q-btn q-btn-item" data-live-toggle '
+            f'aria-label="Reproducir montaje" title="{RENDER_OPERATIONS["preview"].template} (Espacio)">'
+            f'<span class="material-icons">{RENDER_OPERATIONS["preview"].icon}</span> '
+            '<span data-live-label>Reproducir</span></button></div>',
+            sanitize=False).classes("w-full")
 
     @ui.refreshable
     def tracks():
@@ -1069,7 +1094,7 @@ def build_editor():
                 state["resolution"] = resolution.value
                 save_working()
                 dialog.close()
-                await make_video(False, resolution.value)
+                await make_video(resolution.value)
             with ui.row():
                 ui.button("Validar entradas", on_click=check_project).props("outline")
                 ui.button("Exportar vídeo", on_click=export)
@@ -1541,9 +1566,6 @@ def build_editor():
                 ui.label("Vista previa").classes("vs-section-title")
                 player()
                 with ui.element("div").classes("vs-output-actions"):
-                    described(ui.button("Vista previa", icon=RENDER_OPERATIONS["preview"].icon,
-                                        on_click=lambda: make_video(True)).props("outline"),
-                              "Generar vista previa").set_enabled(bool(project))
                     described(ui.button("Exportar", icon="file_download", on_click=export_dialog),
                               "Exportar vídeo").set_enabled(bool(project))
         inactive = "" if project else " vs-inactive"

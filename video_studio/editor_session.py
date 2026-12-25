@@ -8,9 +8,8 @@ from video_studio.project_files import editor_state, snapshot
 
 def new_session():
     return {"project": None, "root": None, "selected": None, "selected_ids": [], "busy": False,
-            "preview_hash": None, "preview": None, "scale": 70, "generating": None, "track_token": "",
-            "saved_hash": None, "save_path": None, "closing": False, "resolution": "720p",
-            "autoplay_preview": False}
+            "scale": 70, "generating": None, "track_token": "",
+            "saved_hash": None, "save_path": None, "closing": False, "resolution": "720p"}
 
 
 def fingerprint(project):

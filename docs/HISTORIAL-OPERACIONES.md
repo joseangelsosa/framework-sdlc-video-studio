@@ -52,5 +52,5 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 
 | Operación | Icono | Texto |
 |---|---|---|
-| preview | play_arrow | Generar y reproducir vista previa |
+| preview | play_arrow | Reproducir o pausar el montaje en vivo |
 | cancel_render | stop_circle | Cancelar generación de vídeo |

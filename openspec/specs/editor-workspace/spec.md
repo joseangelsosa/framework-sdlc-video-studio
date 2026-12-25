@@ -14,7 +14,7 @@ La interfaz SHALL mantener un marco centrado de 16:9 con un tamaño mínimo y de
 
 #### Scenario: Acciones de salida
 - **WHEN** se abre un proyecto en el editor
-- **THEN** Vista previa y Exportar están disponibles junto al bloque de vista previa
+- **THEN** el visor en vivo está disponible y Exportar se muestra junto al visor
 
 ### Requirement: Tema
 La interfaz SHALL iniciar en modo oscuro y permitir alternar al modo claro durante la sesión.
@@ -39,8 +39,8 @@ El intervalo automático SHALL seguir los límites de los clips activos pertinen
 - **THEN** ambas marcas conservan sus valores y se puede recuperar el modo automático
 
 #### Scenario: Generar salida
-- **WHEN** se genera la vista previa o la exportación
-- **THEN** ambas usan el intervalo seleccionado y el fade correspondiente
+- **WHEN** se exporta el vídeo
+- **THEN** el MP4 usa el intervalo seleccionado y el fade correspondiente
 
 ### Requirement: Tres bloques superiores
 El editor SHALL distribuir la zona superior en Nuevo proyecto, Proyecto y Vista previa, con el montaje debajo y el historial a su derecha.

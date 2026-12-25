@@ -67,7 +67,8 @@ class WorkspaceTests(unittest.TestCase):
         source = (Path(__file__).resolve().parents[1] / "video_studio" / "ui.py").read_text()
         self.assertIn("ui.dark_mode(True)", source)
         self.assertIn("on_click=dark.toggle", source)
-        self.assertIn('ui.button("Vista previa"', source)
+        self.assertIn('data-live-plan', source)
+        self.assertIn('data-live-toggle', source)
         self.assertIn('ui.button("Exportar"', source)
         self.assertIn("set_automatic(project)", source)
 

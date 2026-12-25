@@ -30,7 +30,7 @@ El icono de ayuda junto al tema visual abre un índice buscable de las funciones
 2. El montaje ocupa la pantalla. Las narraciones pendientes se generan al importar el ZIP inicial con la voz del proyecto. Guardar un cambio de voz general regenera todas las narraciones de Kokoro y pendientes, conservando las voces específicas y los audios importados existentes. Al reabrir un proyecto guardado se restaura su estado. Puedes elegir idioma, voz y velocidad en «Voz del proyecto». El valor inicial detecta español o inglés.
 3. Haz doble clic en un bloque para editar su guion y regenerar su audio. Usa Shift y clic para añadir clips a la selección. Mantén Shift y el botón del ratón y arrastra desde un hueco para dibujar un rectángulo. Arrastra un clip seleccionado o usa las flechas izquierda y derecha para mover toda la selección. Haz clic en un hueco para deseleccionar. Arrastra los bordes de un clip para recortarlo.
 4. La línea bajo el cursor indica el tiempo. Al hacer clic se fija una marca de inicio que se guarda con el proyecto. Usa el zoom y el desplazamiento horizontal para recorrer el montaje.
-5. El visor superior muestra la imagen seleccionada. «Generar vídeo de ejemplo» crea la vista previa con las mismas disoluciones que la exportación y la reproduce automáticamente al terminar.
+5. El visor superior muestra el fotograma del cursor. Pulsa Espacio para reproducir o pausar todo el montaje, incluso fuera de las marcas de exportación.
 6. Pulsa «Exportar» arriba a la derecha y elige la resolución. Las vistas previas son temporales y los vídeos finales se guardan en `workspace/exports/`.
 
 El símbolo de cadena en cada imagen enlaza su movimiento con la voz del bloque. Púlsalo para romper o recuperar el enlace. «Añadir música» muestra enlaces a recomendaciones de Pixabay. Descarga el archivo desde el navegador y arrástralo al modal o selecciónalo desde el equipo. El editor lo copia al proyecto. Los proyectos nuevos incluyen la pista 642002 de la carpeta media. Los controles de voz y música empiezan en 100% y 20%. La música se repite si hace falta y termina dentro de la duración del montaje.
@@ -108,9 +108,9 @@ La capa de texto utiliza CoreText y CoreGraphics de macOS. El vídeo exportado i
 
 ## Estado de las operaciones
 
-La franja inferior conserva el último mensaje hasta que se produce otra operación o aviso. Durante la vista previa y la exportación muestra la fase y el avance estimado a partir del tiempo de vídeo procesado. La generación de narraciones muestra el bloque y los segmentos terminados. Las esperas sin una medida disponible muestran una barra animada. Al finalizar o fallar una operación, la barra desaparece y el resultado permanece visible.
+La franja inferior conserva el último mensaje hasta que se produce otra operación o aviso. Durante la exportación muestra la fase y el avance estimado a partir del tiempo de vídeo procesado. La generación de narraciones muestra el bloque y los segmentos terminados. Las esperas sin una medida disponible muestran una barra animada. Al finalizar o fallar una operación, la barra desaparece y el resultado permanece visible.
 
-Durante la generación de vista previa y la exportación, el botón **Cancelar** de la barra inferior detiene el procesamiento. Se descartan los archivos parciales y el montaje queda disponible para volver a generar.
+Durante la exportación, el botón **Cancelar** de la barra inferior detiene el procesamiento. Se descartan los archivos parciales y el montaje queda disponible para volver a generar.
 
 Los vídeos se guardan en `workspace/exports/` con el título y la fecha y hora locales al iniciar la exportación, por ejemplo `Mi vídeo_23-12-2026_14-07.mp4`. Los caracteres incompatibles del título se sustituyen por guiones bajos. Si el nombre ya existe, se añade un contador como `_2`.
 
@@ -124,3 +124,7 @@ openspec validate --all --strict --no-interactive
 Las pruebas aisladas cubren persistencia, contratos, validación, construcción de comandos y la comunicación con Kokoro. La ejecución real del montaje y la interfaz requieren los programas y dependencias indicados.
 
 Las imágenes contiguas se disuelven durante un máximo de medio segundo. Los huecos se mantienen negros.
+
+### Vista previa en vivo
+
+Sitúa el cursor en Montaje para inspeccionar el fotograma. Pulsa Espacio o Reproducir para iniciar o pausar la reproducción. El visor incluye las disoluciones entre clips y las pistas activas. Las cortinillas de los extremos y el fundido final de música se aplican al exportar. Si un recurso falla, busca otra posición.

@@ -116,8 +116,8 @@ async def voice_and_preview_flow():
                     "file": (target.name, target.read_bytes(), "application/zip")})
                 assert response.status_code == 200
                 await wait_for(lambda: has_message("Proyecto abierto"))
-                assert any(isinstance(e, ui.image) for e in user.client.elements.values())
-                assert not any(isinstance(e, ui.video) for e in user.client.elements.values())
+                assert any(isinstance(e, ui.html) and "data-live-plan" in e.content
+                           for e in user.client.elements.values())
                 root = next(path for path in session.path.iterdir() if path.is_dir())
                 button("Configurar voz del proyecto").click()
                 voice = max((e for e in user.client.elements.values() if isinstance(e, ui.select)
@@ -153,14 +153,15 @@ async def voice_and_preview_flow():
                 await asyncio.sleep(.2)
                 assert len(calls) == 7
 
-                button("Generar vista previa").click()
-                await wait_for(lambda: has_message("Vista previa preparada"))
-                video = next(e for e in user.client.elements.values() if isinstance(e, ui.video))
-                assert video.props.get("autoplay") is True
+                def live_player():
+                    return next(e for e in user.client.elements.values()
+                                if isinstance(e, ui.html) and "data-live-plan" in e.content)
+
+                player = live_player()
+                assert "data-live-toggle" in player.content
                 button("Ampliar zoom").click()
-                await wait_for(lambda: any(isinstance(e, ui.video) and e.id != video.id for e in user.client.elements.values()))
-                refreshed = next(e for e in user.client.elements.values() if isinstance(e, ui.video))
-                assert not refreshed.props.get("autoplay")
+                await wait_for(lambda: live_player().id != player.id)
+                assert "data-live-toggle" in live_player().content
 
                 # Simula una eliminación mientras Kokoro trabaja y antes del siguiente bloque.
                 from video_studio import narration
@@ -204,7 +205,7 @@ async def voice_and_preview_flow():
 
 
 class ProjectVoiceUITests(unittest.TestCase):
-    def test_voice_change_regenerates_and_preview_autoplays(self):
+    def test_voice_change_regenerates_and_live_preview_remains_available(self):
         root = Path(__file__).resolve().parents[1]
         result = subprocess.run([sys.executable, "-B", str(Path(__file__).resolve())],
                                 cwd=root, env=dict(os.environ, PYTHONPATH=str(root)), capture_output=True,

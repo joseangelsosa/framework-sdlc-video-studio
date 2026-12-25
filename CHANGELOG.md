@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 1.2.0
+
+- Vista previa en vivo de todo el montaje al arrastrar el cursor. Espacio reproduce y pausa desde la posición actual.
+- El reproductor integra visuales, audio, subtítulos y disoluciones. Las marcas y los fundidos de salida se aplican al exportar.
+- Versión disponible para revisión en escritorio.
+
 ## 1.1.0
 
 - Importación de vídeos desde el sistema y edición conjunta de imágenes, vídeo y audio.

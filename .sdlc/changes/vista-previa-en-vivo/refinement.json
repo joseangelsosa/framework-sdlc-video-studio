@@ -1,0 +1,52 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Inspeccionar, reproducir y pausar el montaje actualizado directamente desde su cursor.",
+    "alcance": "Sustitución del botón que genera una vista previa MP4 por reproducción en vivo del montaje completo, incluso fuera de las marcas de exportación. Incluye imágenes, vídeo, voz, audio de vídeo, música, subtítulos y disoluciones. Conserva la exportación determinista y su cancelación. No incluye nuevos formatos de proyecto o salida.",
+    "actores": "Persona que edita un proyecto local en Video Studio.",
+    "reglas": "La posición de montaje es común al cursor y al visor. Espacio reproduce o pausa en el editor. Los campos de edición y controles que usan Espacio conservan esa interacción. La revisión puede recorrer todo el montaje, mientras que la salida MP4 usa sus marcas. Los recursos y ajustes activos se corresponden con la posición de montaje y sus intervalos de fuente. Las cortinillas de entrada y salida y el fundido final de música se aplican solo al exportar. La revisión en vivo aplica las disoluciones entre clips.",
+    "datos": "Proyecto activo, posición y duración en fotogramas, marcas manuales o automáticas, medios del proyecto, cortes de fuente, ganancias, activación de pistas y clips, frases y estilo de subtítulos, disoluciones y colores de los extremos.",
+    "excepciones": "Proyecto vacío, fin del montaje, huecos, voz corta, carga tardía, medio no disponible y sustitución del proyecto durante reproducción.",
+    "escenarios": "Inspeccionar y reproducir antes, dentro y después de las marcas, pausar y reanudar, escribir espacios, revisar un tramo con medios mixtos, verificar disolución y hueco, editar durante la revisión, navegar ante un fallo y exportar el intervalo elegido.",
+    "fuentes": "Petición de la persona de reemplazar el botón de vista previa y reproducir todo el montaje. docs/ALCANCE-FUNCIONAL-MVP.md; openspec/specs/video-rendering/spec.md, visual-editing/spec.md, editor-workspace/spec.md y guided-editor/spec.md; video_studio/ui.py, timeline_view.py, render.py y video_range.py.",
+    "semver": "Mayor al publicar. Se sustituye el flujo documentado que generaba una vista previa MP4 por inspección desde el cursor y reproducción con Espacio. ZIP y exportación MP4 conservan sus contratos."
+  },
+  "preguntas": [
+    {
+      "id": "fundidos-visuales-de-salida",
+      "tipo": "refinamiento",
+      "ronda": 1,
+      "critica": true,
+      "pregunta": "¿Dónde deben verse los fundidos visuales de entrada y salida?",
+      "motivo": "El visor en vivo abarca todo el montaje y las marcas delimitan el MP4 exportado.",
+      "opciones": [
+        "Aplicarlos solo al exportar (recomendado)",
+        "Aplicarlos en vivo en las marcas de exportación",
+        "Aplicarlos en vivo en los extremos del montaje completo"
+      ],
+      "recomendacion": "Aplicarlos solo al exportar (recomendado)",
+      "justificacion": "Los fundidos visuales forman parte de la salida y el visor permite inspeccionar los clips en las marcas.",
+      "respuesta": "Aplicarlos solo al exportar (recomendado)",
+      "estado": "respondida",
+      "presentacion": "Selector interactivo de la conversación"
+    },
+    {
+      "id": "fundido-final-de-musica",
+      "tipo": "refinamiento",
+      "ronda": 2,
+      "critica": true,
+      "pregunta": "¿Debe oírse el fundido final de música durante la vista previa en vivo?",
+      "motivo": "El fundido musical se vinculaba al final del intervalo compartido entre el antiguo MP4 de vista previa y la exportación.",
+      "opciones": [
+        "Sin fundido en la vista previa (recomendado)",
+        "Fundido en la marca final de exportación",
+        "Fundido al final del montaje completo"
+      ],
+      "recomendacion": "Sin fundido en la vista previa (recomendado)",
+      "justificacion": "La música se revisa con la ganancia de pista en todo el montaje y el MP4 conserva su fundido final.",
+      "respuesta": "Sin fundido en la vista previa (recomendado)",
+      "estado": "respondida",
+      "presentacion": "Selector interactivo de la conversación"
+    }
+  ]
+}

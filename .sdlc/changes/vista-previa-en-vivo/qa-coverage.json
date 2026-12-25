@@ -1,0 +1,359 @@
+{
+  "refinement": "c68fd9f2974bcf07a8abf7ad674e1d23d03d7bef364ebc229f95bd0f79428c5b",
+  "candidate_reviewed": "333ed630a19a3a350e719fd7a92666e383713494b1cb8ea2819bcb18e1bf4dee",
+  "scenarios": {
+    "editor-workspace::Marco de edición::Cambiar tamaño": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_frame_and_marks"
+        }
+      ],
+      "evidence_notes": "Comprueba la regla CSS en texto. Falta cambiar tamaño en navegador y comprobar relación y desplazamiento."
+    },
+    "editor-workspace::Marco de edición::Acciones de salida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_theme_and_output_controls"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_live_preview_remains_available"
+        }
+      ],
+      "evidence_notes": "Pruebas de construcción y de recarga del plan. No verifican posición relativa en navegador."
+    },
+    "editor-workspace::Marcas automáticas::Editar montaje": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_auto_follows_clips"
+        }
+      ],
+      "evidence_notes": "Verifica recalcular ambos extremos al editar."
+    },
+    "editor-workspace::Marcas automáticas::Marcas manuales": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_manual_freezes_and_auto_restores"
+        }
+      ],
+      "evidence_notes": "Verifica persistencia y recuperación."
+    },
+    "editor-workspace::Marcas automáticas::Generar salida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.AudioRenderTests.test_export_range_and_fade"
+        }
+      ],
+      "evidence_notes": "Comprueba duración recortada y fundido RMS con FFmpeg. La llamada usa el mismo render con preset preview."
+    },
+    "visual-editing::Disolución en los extremos::Salida normal": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_fades.VisualFadesTests.test_render_edges_and_duration"
+        }
+      ],
+      "evidence_notes": "Comprueba píxeles de inicio y final y duración con FFmpeg."
+    },
+    "visual-editing::Disolución en los extremos::Intervalo corto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_fades.VisualFadesTests.test_fade_length_and_single_frame"
+        }
+      ],
+      "evidence_notes": "Comprueba argumentos de filtros en ambos casos límite, incluido un fotograma."
+    },
+    "live-editor-preview::Inspección y reproducción del montaje::Inspeccionar antes, dentro y después de las marcas": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_full_montage_sources_gains_cues_and_fades"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_ruler_scrubbing"
+        }
+      ],
+      "evidence_notes": "Se comprueba el plan completo y una búsqueda con subtítulo. Falta recorrido integrado por posiciones antes, dentro y después de las marcas y arrastre desde la regla. Chrome real mostró imagen antes de marcas y vídeo recortado al arrastrar 20→75 antes de soltar. El ensayo llegó más allá de la marca final. No incluyó subtítulo real."
+    },
+    "live-editor-preview::Inspección y reproducción del montaje::Atravesar las marcas": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_full_montage_sources_gains_cues_and_fades"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ],
+      "evidence_notes": "Plan de duración completa y prueba simulada separada de detenerse al fin. Falta reproducción continua en montaje con marcas. Chrome real reprodujo desde 75, cruzó la marca de fin en 100 y se detuvo en 180. La reproducción no se inició antes de la marca inicial de 30 en ese ensayo."
+    },
+    "live-editor-preview::Inspección y reproducción del montaje::Pausa y reanudación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ],
+      "evidence_notes": "Chrome real. El cursor permaneció en 94 al pausar y por reanudación alcanzó 180. También se confirmó pausa de los tres medios a la vez en montaje sintético. El transporte simulado prueba recuperación tras AbortError."
+    },
+    "live-editor-preview::Inspección y reproducción del montaje::Edición de texto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ],
+      "evidence_notes": "El transporte comprueba que el selector de campos excluye Espacio del atajo. El comportamiento nativo de escritura depende del navegador."
+    },
+    "live-editor-preview::Inspección y reproducción del montaje::Activar un control con el teclado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ],
+      "evidence_notes": "El transporte comprueba exclusión de botones y controles con roles del atajo. La activación nativa queda a cargo del navegador."
+    },
+    "live-editor-preview::Composición sincronizada::Montaje mixto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_full_montage_sources_gains_cues_and_fades"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ],
+      "evidence_notes": "El transporte verifica ganancias, subtítulo, pausa y continuidad tras agotar la voz. Chrome confirmó estados y tiempos de tres medios reales. La señal de salida quedó sin medir."
+    },
+    "live-editor-preview::Composición sincronizada::Hueco visual y audio corto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_short_audio_preview.ShortAudioPreviewTests.test_crop_beyond_source_is_silent"
+        },
+        {
+          "check": "unit",
+          "id": "test_timeline.TimelineTests.test_preview_with_gaps"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ],
+      "evidence_notes": "Chrome mostró fondo negro en el hueco y continuidad de otras pistas tras agotarse la voz. El transporte verifica continuidad de música y audio de vídeo."
+    },
+    "live-editor-preview::Composición sincronizada::Disolución entre clips": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_disabled_tracks_and_dissolve_and_missing_resource"
+        }
+      ],
+      "evidence_notes": "El transporte verifica opacidad intermedia, corte y desactivación. La prueba simula estilos del DOM y no mide píxeles con distintas relaciones de aspecto."
+    },
+    "live-editor-preview::Composición sincronizada::Cruzar una marca con ajustes de salida": {
+      "decisions": [
+        "fundidos-visuales-de-salida",
+        "fundido-final-de-musica"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_full_montage_sources_gains_cues_and_fades"
+        },
+        {
+          "check": "unit",
+          "id": "test_audio_timeline.AudioRenderTests.test_export_range_and_fade"
+        },
+        {
+          "check": "unit",
+          "id": "test_visual_fades.VisualFadesTests.test_render_edges_and_duration"
+        }
+      ],
+      "evidence_notes": "El plan de reproducción omite marcas y fundidos de salida. Las pruebas de FFmpeg verifican los fundidos al exportar. Chrome confirmó el cruce de marcas."
+    },
+    "live-editor-preview::Composición sincronizada::Edición del montaje": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_live_preview_remains_available"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ],
+      "evidence_notes": "El transporte sustituye el plan del mismo proyecto y verifica posición conservada y recurso actualizado."
+    },
+    "live-editor-preview::Carga y cambio de contenido::Recurso ausente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_disabled_tracks_and_dissolve_and_missing_resource"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ],
+      "evidence_notes": "El transporte verifica el mensaje de recurso no disponible y la recuperación al buscar una imagen válida. Chrome confirmó ambos estados."
+    },
+    "live-editor-preview::Carga y cambio de contenido::Buscar durante una carga": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ],
+      "evidence_notes": "El transporte simula carga tardía y verifica que el cursor y el visual mantienen la nueva posición. Chrome confirmó la búsqueda con una petición retenida."
+    },
+    "live-editor-preview::Carga y cambio de contenido::Abrir otro proyecto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ],
+      "evidence_notes": "Cubre pausa del vídeo previo, posición del nuevo proyecto y rechazo de callback anterior en transporte simulado."
+    },
+    "operation-progress::Estado persistente::Operación prolongada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_operation_progress.OperationProgressTests.test_encoding_reports_real_progress"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render_ui.CancelRenderUITests.test_interactive_cancel_button_and_retry"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render_ui.CancelRenderUITests.test_interactive_cancel_button_and_retry"
+        }
+      ],
+      "evidence_notes": "La prueba de UI verifica progreso visible al 25%, mensaje persistente de éxito y barra oculta al terminar. El motor verifica avance real de FFmpeg."
+    },
+    "operation-progress::Estado persistente::Error": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_operation_progress.OperationProgressTests.test_encoding_failure_is_reported"
+        }
+      ],
+      "evidence_notes": "La prueba del motor verifica el error de codificación. La presentación de error en otras operaciones conserva cobertura parcial."
+    },
+    "operation-progress::Estado persistente::Espera sin medida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_operation_progress.OperationProgressTests.test_editor_builds_persistent_status_panel"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render_ui.CancelRenderUITests.test_interactive_cancel_button_and_retry"
+        }
+      ],
+      "evidence_notes": "La prueba de cancelación verifica el indicador indeterminado durante la operación. La cobertura de otras operaciones sin medida es parcial."
+    },
+    "operation-progress::Cancelación de render::Cancelar render activo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_cancel_active_ffmpeg_with_progress"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render_ui.CancelRenderUITests.test_interactive_cancel_button_and_retry"
+        }
+      ],
+      "evidence_notes": "Acredita parada de FFmpeg y acción de usuario con estado de cancelación, en pruebas separadas."
+    },
+    "operation-progress::Cancelación de render::Cancelar durante preparación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_cancel_during_subtitle_preparation"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_cancel_before_launch_and_repeated_request"
+        }
+      ],
+      "evidence_notes": "Cubre cancelación durante preparación y antes de lanzar proceso."
+    },
+    "operation-progress::Cancelación de render::Conservar archivos y montaje": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_full_render_cancellation_cleans_work_and_allows_retry"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render_ui.CancelRenderUITests.test_interactive_cancel_button_and_retry"
+        }
+      ],
+      "evidence_notes": "Cubre limpieza, conservación, reintento y UI."
+    },
+    "operation-progress::Cancelación de render::Finalización concurrente y reintento": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_atomic_completion_and_cancel"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render.CancelRenderTests.test_cancel_before_launch_and_repeated_request"
+        },
+        {
+          "check": "unit",
+          "id": "test_cancel_render_ui.CancelRenderUITests.test_interactive_cancel_button_and_retry"
+        }
+      ],
+      "evidence_notes": "Cubre ambos resultados según orden publicación/cancelación y reintento."
+    }
+  }
+}

@@ -53,15 +53,3 @@ La aplicación SHALL aplicar los niveles de voz y música a la vista previa y a 
 #### Scenario: Niveles iniciales
 - **WHEN** se monta un proyecto con los niveles predeterminados
 - **THEN** la ganancia de voz es 1 y la de música es 0.2
-
-### Requirement: Vista previa bajo demanda
-
-La aplicación SHALL ofrecer una acción Reload para generar y reproducir una vista previa MP4 de baja resolución y compresión rápida. Indicará cuándo los cambios aún no están incluidos en el visor.
-
-#### Scenario: Recargar cambios
-- **WHEN** se ajusta un tiempo y se pulsa Reload
-- **THEN** el visor muestra la nueva versión comprimida al terminar el montaje
-
-#### Scenario: Cambios durante el montaje
-- **WHEN** se edita la línea de tiempo mientras se genera una vista previa
-- **THEN** la aplicación indica que quedan cambios pendientes de recargar

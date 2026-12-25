@@ -1,0 +1,6 @@
+{
+  "candidate": "333ed630a19a3a350e719fd7a92666e383713494b1cb8ea2819bcb18e1bf4dee",
+  "findings": [],
+  "qa_coverage": "ffc438987501dc840539caa32c64e17e2f3b7df7c8b3511355d619c6061ea189",
+  "qa_notes": "Contraste de ficha c68fd9f y 27 escenarios con pruebas unitarias, transporte simulado y ensayos previos en Chrome. Las modificaciones posteriores se limitan a pruebas. Se verificaron búsqueda tardía, error, mezcla, teclado y progreso mediante aserciones adicionales. Persisten límites de medición de señal, píxeles y controles nativos descritos en la matriz."
+}

@@ -62,7 +62,7 @@ FILE_OPERATIONS = {
 }
 
 RENDER_OPERATIONS = {
-    "preview": Operation("play_arrow", "Generar y reproducir vista previa"),
+    "preview": Operation("play_arrow", "Reproducir o pausar el montaje en vivo"),
     "cancel_render": Operation("stop_circle", "Cancelar generación de vídeo"),
 }
 

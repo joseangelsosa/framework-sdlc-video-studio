@@ -1,0 +1,19 @@
+{
+  "change": "vista-previa-en-vivo",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T11:17:53.548318+00:00",
+  "duration_seconds": 0.414,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "ae06a00221f21418089213242f8b0f9a269ffa3ffa5fecf4cb463008e25fe210",
+  "candidate_after": "ae06a00221f21418089213242f8b0f9a269ffa3ffa5fecf4cb463008e25fe210",
+  "local_log": ".sdlc/local/63fa4708-47e3-4b76-896a-9ca07f125336.log",
+  "type": "generic"
+}

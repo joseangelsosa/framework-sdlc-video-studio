@@ -9,7 +9,7 @@ Documentar el comportamiento de Video Studio para operation progress.
 El editor SHALL mantener visible el último mensaje de operación hasta que otra operación lo sustituya, incluyendo resultado o error.
 
 #### Scenario: Operación prolongada
-- **WHEN** se genera una vista previa, exportación o narración
+- **WHEN** se genera una exportación o narración
 - **THEN** el editor muestra actividad y avances medibles mientras espera
 - **AND** conserva el resultado al terminar
 
@@ -29,10 +29,10 @@ El archivo exportado SHALL incluir el título seguro del vídeo y la fecha local
 - **THEN** se utiliza un sufijo único y se conserva el archivo existente
 
 ### Requirement: Cancelación de render
-El editor SHALL ofrecer un botón Cancelar en la barra de operaciones mientras se genera una vista previa o una exportación. La petición SHALL detener el proceso de FFmpeg o FFprobe asociado a ese render y evitar iniciar nuevas fases de preparación. La interfaz seguirá ocupada hasta que concluya la limpieza, mostrará el resultado de cancelación y permitirá volver a iniciar el trabajo.
+El editor SHALL ofrecer un botón Cancelar en la barra de operaciones mientras se genera una exportación. La petición SHALL detener el proceso de FFmpeg o FFprobe asociado a ese render y evitar iniciar nuevas fases de preparación. La interfaz seguirá ocupada hasta que concluya la limpieza, mostrará el resultado de cancelación y permitirá volver a iniciar el trabajo.
 
 #### Scenario: Cancelar render activo
-- **WHEN** se pulsa Cancelar durante un proceso de vista previa o exportación
+- **WHEN** se pulsa Cancelar durante la exportación
 - **THEN** se detiene el proceso activo, no se inicia otro proceso de esa operación y se muestra un mensaje de cancelación
 
 #### Scenario: Cancelar durante preparación
@@ -40,7 +40,7 @@ El editor SHALL ofrecer un botón Cancelar en la barra de operaciones mientras s
 - **THEN** se detiene el montaje al comprobar la petición y no se publica el resultado
 
 #### Scenario: Conservar archivos y montaje
-- **WHEN** se cancela una exportación o vista previa antes de completar la salida
+- **WHEN** se cancela una exportación antes de completar la salida
 - **THEN** se eliminan sus archivos parciales y reserva exclusiva, se conserva el montaje y cualquier resultado anterior y no se entrega un MP4 incompleto
 
 #### Scenario: Finalización concurrente y reintento

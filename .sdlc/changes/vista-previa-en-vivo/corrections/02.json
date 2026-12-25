@@ -1,0 +1,7 @@
+{
+  "change": "vista-previa-en-vivo",
+  "number": 2,
+  "reason": "Revisión funcional detecta falta de actualización durante arrastre de regla, fondo de huecos y disoluciones, cancelación de play al buscar y límites de reproducción.",
+  "candidate": "ae06a00221f21418089213242f8b0f9a269ffa3ffa5fecf4cb463008e25fe210",
+  "date": "2026-12-25T11:20:16.832599+00:00"
+}

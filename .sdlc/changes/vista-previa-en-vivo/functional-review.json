@@ -1,0 +1,13 @@
+{
+  "huella": "c68fd9f2974bcf07a8abf7ad674e1d23d03d7bef364ebc229f95bd0f79428c5b",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Proposal y live-editor-preview sustituyen el botón MP4 e incluyen revisión desde el cursor y reproducción dentro y fuera de marcas. Editor-workspace conserva las marcas para exportar.",
+    "reglas": "La composición conserva cortes, mezcla, subtítulos y disoluciones de clips. Visual-editing reserva las cortinillas para exportación según «Aplicarlos solo al exportar (recomendado)». Live-editor-preview reproduce la música sin fundido final conforme a la respuesta separada «Sin fundido en la vista previa (recomendado)» y conserva el fundido en la exportación.",
+    "escenarios": "Los escenarios incluyen navegación, pausa, avance, teclado de texto y controles, montaje mixto y cruce de marcas con cortinillas y música activa. Tasks verifica los fundidos visuales y el fundido musical en el MP4 y la ausencia de ambos en el visor.",
+    "excepciones": "Se cubren huecos, voz corta, carga tardía, medios ausentes y cambio de proyecto.",
+    "coherencia": "Video-rendering y guided-editor retiran contratos del botón, generación y autoplay anteriores. Operation-progress conserva la exportación cancelable. Editor-workspace, visual-editing y live-editor-preview distinguen el intervalo de exportación del recorrido completo del cursor."
+  }
+}

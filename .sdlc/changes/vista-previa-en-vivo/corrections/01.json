@@ -1,0 +1,7 @@
+{
+  "change": "vista-previa-en-vivo",
+  "number": 1,
+  "reason": "La ejecución configurada usó Python del sistema sin NiceGUI/httpx y detectó una prueba que esperaba el botón retirado; adaptar pruebas al visor y ejecutar con el entorno del proyecto.",
+  "candidate": "15f87bed3b1896643b6cfc68f5f32c9e0649265fd164d09706abeb43f9de1be7",
+  "date": "2026-12-25T11:16:47.696802+00:00"
+}

@@ -40,7 +40,7 @@ async def cancellation_flow():
         def render(project, root, target, ffmpeg, ffprobe, resolution, preview, progress, cancellation):
             target = Path(target)
             calls.append((target, cancellation))
-            if len(calls) in (1, 4):
+            if len(calls) in (1, 3):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 result = target.parent / "result.tmp"
                 result.write_bytes(b"completed preview")
@@ -93,39 +93,40 @@ async def cancellation_flow():
                 assert response.status_code == 200
                 await wait_for(lambda: has_label("Proyecto abierto"))
 
-                button("Generar vista previa").click()
-                await wait_for(lambda: has_label("Vista previa preparada"))
-                old_preview = calls[0][0]
-                assert old_preview.is_file()
-                old_player = next(e for e in user.client.elements.values() if isinstance(e, ui.video))
-                assert not cancel.visible
+                def export():
+                    button("Exportar vídeo").click()
+                    button("Exportar vídeo", "label").click()
 
-                button("Generar vista previa").click()
+                assert any(isinstance(e, ui.html) and "data-live-plan" in e.content
+                           for e in user.client.elements.values())
+                export()
+                await wait_for(lambda: len(calls) == 1 and has_label("Vídeo guardado en " + str(calls[0][0])))
+                previous = calls[0][0]
+                assert previous.is_file() and not cancel.visible
+                bar = next(e for e in user.client.elements.values() if isinstance(e, ui.linear_progress))
+                assert not bar.visible
+                assert has_label("Vídeo guardado en " + str(previous))
+
+                export()
                 await wait_for(lambda: len(calls) == 2 and cancel.visible and cancel.enabled)
+                await wait_for(lambda: bar.visible and bar.value == .25)
+                assert has_label("Montando imágenes · 25%")
+                reservation = calls[1][0]
+                assert reservation.exists()
                 UserInteraction(user, {cancel}, None).click()
                 await wait_for(lambda: has_label("Cancelando generación de vídeo…"))
                 assert not cancel.enabled
-                await wait_for(lambda: has_label("Vista previa cancelada"))
-                assert calls[1][1].cancelled and not cancel.visible
-                assert old_preview.read_bytes() == b"completed preview"
-                assert not calls[1][0].exists()
-                assert next(e for e in user.client.elements.values() if isinstance(e, ui.video)).id == old_player.id
-
-                button("Exportar vídeo").click()
-                button("Exportar vídeo", "label").click()
-                await wait_for(lambda: len(calls) == 3 and cancel.visible and cancel.enabled)
-                reservation = calls[2][0]
-                assert reservation.exists()
-                UserInteraction(user, {cancel}, None).click()
+                assert "indeterminate" in bar.props
                 await wait_for(lambda: has_label("Exportación cancelada"))
+                assert not bar.visible
+                assert calls[1][1].cancelled and not cancel.visible
                 assert not reservation.exists()
+                assert previous.read_bytes() == b"completed preview"
                 assert existing_export.read_bytes() == b"previous result"
-                assert not cancel.visible
 
-                button("Generar vista previa").click()
-                await wait_for(lambda: len(calls) == 4 and has_label("Vista previa preparada"))
-                assert calls[3][0].is_file()
-                assert not cancel.visible
+                export()
+                await wait_for(lambda: len(calls) == 3 and calls[2][0].is_file() and not cancel.visible)
+                assert calls[2][0].is_file()
                 user.client.delete()
                 await wait_for(lambda: not session.path.exists())
 

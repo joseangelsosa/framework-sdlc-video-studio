@@ -41,7 +41,7 @@ La aplicación muestra un prompt y un contrato JSON para generar imágenes y gui
 
 La pantalla inicial acepta un ZIP con el contrato JSON y sus imágenes. Crea un proyecto local nuevo y comunica los archivos ausentes o incompatibles antes de guardarlo.
 
-Reload genera una vista previa de 480 × 270. La exportación final usa 1280 × 720 por defecto y permite 1024 × 576, 854 × 480 y 640 × 360. Ambos resultados usan MP4 con H.264 y AAC.
+El visor en vivo muestra el montaje desde el cursor y permite reproducir o pausar con Espacio. La exportación final usa 1280 × 720 por defecto y permite 1024 × 576, 854 × 480 y 640 × 360. El archivo exportado usa MP4 con H.264 y AAC.
 
 El editor permite seleccionar varios clips con Shift y clic o con un rectángulo dibujado desde un hueco. La selección se mueve con el ratón o las flechas y se limpia al pulsar un hueco. Una línea sigue el cursor y un clic fija una marca temporal que se guarda con el proyecto para una futura reproducción desde ese punto.
 
@@ -59,7 +59,7 @@ El selector ofrece enlaces del catálogo de `video_studio/pixabay_music.json` y 
 
 ## Espacio de edición
 
-El editor mantiene un marco 16:9 centrado. En ventanas pequeñas conserva un tamaño mínimo y permite desplazar la aplicación. La zona superior contiene Nuevo proyecto, Proyecto y Vista previa. El bloque Proyecto se activa al cargar un proyecto válido. Editar vídeo permanece visible y deshabilitado hasta su desarrollo. Las acciones Vista previa y Exportar aparecen junto al reproductor. Debajo se sitúan el montaje y el historial a la derecha.
+El editor mantiene un marco 16:9 centrado. En ventanas pequeñas conserva un tamaño mínimo y permite desplazar la aplicación. La zona superior contiene Nuevo proyecto, Proyecto y Vista previa. El bloque Proyecto se activa al cargar un proyecto válido. Editar vídeo permanece visible y deshabilitado hasta su desarrollo. Los controles de reproducción en vivo y Exportar aparecen junto al visor. Debajo se sitúan el montaje y el historial a la derecha.
 
 El montaje ofrece lupas para ajustar la escala, botones de volumen junto a las pistas y acceso a Añadir música junto a su pista. Los niveles se ajustan en modales independientes. Añadir bloque y Reintentar pendientes se encuentran en la barra de Montaje. Las descripciones de sus botones aparecen en un máximo de 500 ms.
 
@@ -71,13 +71,13 @@ Delete y Backspace eliminan los clips seleccionados sin mover los restantes, aun
 
 Cada acción del historial muestra un icono y una descripción del elemento afectado. El catálogo se mantiene en [HISTORIAL-OPERACIONES.md](HISTORIAL-OPERACIONES.md).
 
-Cada sesión comienza en modo oscuro y permite cambiar al modo claro. Las marcas automáticas siguen los límites de los clips de imagen, voz y música. Al marcar manualmente un límite se conservan ambos valores hasta recuperar el ajuste automático. La vista previa y la exportación comparten el intervalo y el fade musical.
+Cada sesión comienza en modo oscuro y permite cambiar al modo claro. Las marcas automáticas siguen los límites de los clips de imagen, voz y música. Al marcar manualmente un límite se conservan ambos valores hasta recuperar el ajuste automático. La exportación usa el intervalo marcado y el fundido musical final. El visor recorre todo el montaje sin aplicar ese fundido.
 
 ## Miniaturas y fundidos del vídeo
 
 Los clips de imagen muestran una miniatura proporcional. Si falta el archivo se conserva la etiqueta del bloque. Los controles Fundidos del proyecto permiten elegir blanco o negro para el inicio y el final de forma independiente. Ambos colores son negros por defecto, también al abrir proyectos anteriores.
 
-La vista previa y la exportación disuelven desde el color inicial y hacia el final durante un máximo de medio segundo por extremo. Los fundidos se limitan a la mitad del intervalo disponible y conservan la duración del montaje. Una salida de un fotograma usa el color inicial.
+La exportación disuelve desde el color inicial y hacia el final durante un máximo de medio segundo por extremo. Los fundidos se limitan a la mitad del intervalo disponible y conservan la duración del montaje. Una salida de un fotograma usa el color inicial.
 
 ## Creación guiada desde imágenes y guion
 
@@ -91,7 +91,7 @@ Las cortinillas se guardan sin voz ni guion. Si superan el fin manual de salida,
 
 ## Audio independiente de la imagen
 
-La vista previa y la exportación mantienen la duración del intervalo visual aunque la voz termine antes. El tramo restante queda en silencio si no hay otra pista de audio. Un recorte de voz situado después del archivo fuente también produce silencio.
+El visor en vivo y la exportación mantienen la duración del intervalo visual aunque la voz termine antes. El tramo restante queda en silencio si no hay otra pista de audio. Un recorte de voz situado después del archivo fuente también produce silencio.
 
 
 ## Archivos de proyecto y recursos temporales
@@ -109,13 +109,13 @@ Al mover clips, incluida una selección, o arrastrar un borde izquierdo o derech
 
 Los subtítulos y la música están activos por defecto. Cada pista dispone de un icono de activación independiente que controla su inclusión en vista previa y exportación, conserva el estado explícito al reabrir y admite deshacer. Desactivar música conserva los recursos, tiempos y volumen de la pista.
 
-## Cancelación de vista previa y exportación
+## Cancelación de exportación
 
-La barra inferior incluye Cancelar mientras se está generando una vista previa o exportando un vídeo. La operación se detiene, se liberan sus archivos temporales y se conserva la vista previa anterior y las exportaciones completas. El montaje permanece disponible y se puede repetir la generación al finalizar la cancelación.
+La barra inferior incluye Cancelar mientras se está exportando un vídeo. La operación se detiene, se liberan sus archivos temporales y se conservan el montaje y las exportaciones completas. El montaje permanece disponible y se puede repetir la generación al finalizar la cancelación.
 
 ## Reproducción automática y regeneración general de voz
 
-La vista previa se reproduce al terminar una generación válida. Las reproducciones posteriores conservan los controles del visor. Al confirmar una voz general diferente se inicia un lote para todos los bloques de Kokoro y pendientes respetando las preferencias específicas de cada bloque y conservando los audios importados anteriores. Si cambia la duración de la narración, las frases manuales se reajustan sin modificar el texto; las automáticas se recalculan, conservando el estilo y los enlaces. Los bloques que fallen conservan los recursos anteriores y se pueden reintentar.
+El visor inspecciona el fotograma del cursor y reproduce el montaje completo con Espacio o Reproducir. Al pausar conserva la posición. Los campos y controles conservan su interacción con Espacio. Los recursos se preparan bajo demanda y un fallo permite buscar otra posición. Al confirmar una voz general diferente se inicia un lote para todos los bloques de Kokoro y pendientes respetando las preferencias específicas de cada bloque y conservando los audios importados anteriores. Si cambia la duración de la narración, las frases manuales se reajustan sin modificar el texto; las automáticas se recalculan, conservando el estilo y los enlaces. Los bloques que fallen conservan los recursos anteriores y se pueden reintentar.
 
 ## Vídeo importado y cortes
 
@@ -123,4 +123,4 @@ Editar vídeo crea un proyecto vacío. También se puede arrastrar un vídeo por
 
 El audio del vídeo tiene una pista compartida con controles de activación y volumen por pista y clip. Si el vídeo carece de audio se crea silencio enlazado. La música permanece abajo. Los cortes conservan intervalos de origen y enlaces; borrar la selección deja huecos. Cada fragmento conserva su guion independiente y puede regenerar su voz manteniendo el intervalo y la posición. Si la voz nueva es insuficiente se conserva la anterior y se avisa.
 
-Las disoluciones entre visuales contiguos están activas por defecto y se pueden desactivar por pareja de fragmentos. Duran hasta medio segundo sin alterar la duración del montaje. Los cortes de audio son exactos. Vista previa y exportación respetan los mismos intervalos y ajustes.
+Las disoluciones entre visuales contiguos están activas por defecto y se pueden desactivar por pareja de fragmentos. Duran hasta medio segundo sin alterar la duración del montaje. Los cortes de audio son exactos. El visor en vivo y la exportación respetan los intervalos de clips y las disoluciones configuradas.
