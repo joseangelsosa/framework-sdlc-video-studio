@@ -1,0 +1,7 @@
+{
+  "change": "centro-prompts-ia",
+  "number": 1,
+  "reason": "La prueba de interfaz conserva la llamada anterior del prompt. Actualizarla para verificar que se aplica el perfil elegido.",
+  "candidate": "8b1cca6f091e83d707df8e4347fbcf7bd4f928ccf178a291b72e551f34b04491",
+  "date": "2026-12-25T14:02:48.031685+00:00"
+}

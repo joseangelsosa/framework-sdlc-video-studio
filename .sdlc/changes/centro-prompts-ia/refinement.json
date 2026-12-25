@@ -1,0 +1,14 @@
+{
+  "version":4,
+  "ficha":{
+    "objetivo":"Unificar la creación con IA en un centro extensible.",
+    "alcance":"Perfiles de demo corta y larga, formación, reunión, imágenes, resumen de grabación y guía paso a paso. Edición, restauración, importación y exportación. Montaje mixto.",
+    "actores":"Persona que prepara vídeos e IA externa.",
+    "reglas":"La aplicación extrae capturas del original. Se combinan clips, capturas e imágenes generadas. Los contratos de intercambio permanecen controlados por la aplicación.",
+    "datos":"Perfiles, instrucciones, tipo de salida, intervalos, referencias de imágenes y tiempos de captura.",
+    "excepciones":"Rechazar perfiles y recursos inválidos. Conservar original y montaje anterior si falla la importación.",
+    "escenarios":"Seleccionar y gestionar perfiles, montar recursos mixtos y rechazar recursos inválidos.",
+    "fuentes":"Petición y seis respuestas del responsable en la conversación."
+  },
+  "preguntas":[]
+}

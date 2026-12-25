@@ -1,0 +1,70 @@
+{
+  "refinement": "ff3f617d668b4c88adee7cff64c6ceb7fa7fc0b98079641f1136c0aff8d4b603",
+  "scenarios": {
+    "session-video::Creación desde sesión::Preparar sesión": {
+      "decisions": [
+        "transcripcion",
+        "idioma"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_session_video.SessionTests.test_prompt_requests_language_and_complete_package"
+        }
+      ]
+    },
+    "session-video::Creación desde sesión::Montaje mixto": {
+      "decisions": [
+        "intervalos",
+        "audio"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_session_video.SessionTests.test_mixed_intervals_and_persistence"
+        }
+      ]
+    },
+    "session-video::Creación desde sesión::Traducción": {
+      "decisions": [
+        "duracion"
+      ],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_session_video.SessionTests.test_translation_rejects_original"
+        },
+        {
+          "check": "unit",
+          "id": "test_session_video.SessionTests.test_mixed_intervals_and_persistence"
+        }
+      ]
+    },
+    "session-video::Creación desde sesión::Voz generada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_session_video.SessionTests.test_short_narration_padded_without_changing_samples"
+        }
+      ]
+    },
+    "session-video::Creación desde sesión::Paquete inválido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_session_video.SessionTests.test_unsafe_and_missing_resources"
+        },
+        {
+          "check": "unit",
+          "id": "test_session_video.SessionTests.test_invalid_source_range_cleans_up"
+        },
+        {
+          "check": "unit",
+          "id": "test_session_video.SessionTests.test_original_requires_audio"
+        }
+      ]
+    }
+  }
+}

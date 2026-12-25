@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Montar una sesión usando el original conservado y un ZIP sin vídeo.",
+    "alcance": "Prompt, contrato adicional, modal persistente, importación y simulación.",
+    "actores": "Persona e IA externa.",
+    "reglas": "La copia sirve para analizar. El original permanece en la sesión y es la única fuente de vídeo del montaje nuevo.",
+    "datos": "Identificador de preparación, duración, intervalos, guiones y cortinillas.",
+    "excepciones": "Rechazar ZIP de otra preparación o sin original. Conservar el original tras un error.",
+    "escenarios": "Preparar para IA, montar metadatos y rechazar preparación incompatible.",
+    "fuentes": "Petición de la persona y flujo actual de sesiones."
+  },
+  "preguntas": []
+}

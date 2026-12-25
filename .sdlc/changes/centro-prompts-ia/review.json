@@ -1,0 +1,6 @@
+{
+  "candidate": "a53db0cf24b35122d1a93563c9b713fa3a18a9aae4a38cb31e725250ca149b53",
+  "findings": [],
+  "qa_coverage": "66050d1684d8030d458cd0d8cc469d88016526412639d0d080673b74d69cf0c9",
+  "qa_notes": "Se probaron los siete perfiles, la edición, restauración y transferencia. Una grabación sintética con FFmpeg verificó clips del original, capturas locales e imágenes del ZIP. Se rechazó una captura fuera de rango. La suite existente comprueba la construcción de la interfaz."
+}

@@ -1,0 +1,4 @@
+- [x] 1. Definir contrato y prompt sin vídeo.
+- [x] 2. Montar desde el original y mantener abierto el modal.
+- [x] 3. Simular la respuesta de IA y verificar errores.
+- [x] 4. Actualizar ayuda y ejecutar comprobaciones.

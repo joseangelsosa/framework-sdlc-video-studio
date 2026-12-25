@@ -1,0 +1,41 @@
+{
+  "refinement": "3bd79435f8d1f6ad4d134de2d8ed5bcd7c264e13e7094d3c6592b3acfd28f803",
+  "scenarios": {
+    "session-video-preparation::Copia ligera y original::Preparar copia": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_preparation.PreparationTests.test_proxy_and_original_keep_timeline_and_resources"
+        }
+      ]
+    },
+    "session-video-preparation::Copia ligera y original::Reutilizar original": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_preparation.PreparationTests.test_proxy_and_original_keep_timeline_and_resources"
+        }
+      ]
+    },
+    "session-video-preparation::Copia ligera y original::Seleccionar original": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_preparation.PreparationTests.test_proxy_and_original_keep_timeline_and_resources"
+        }
+      ]
+    },
+    "session-video-preparation::Copia ligera y original::Duración incompatible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_video_preparation.PreparationTests.test_different_duration_rejected_without_partial_project"
+        }
+      ]
+    }
+  }
+}

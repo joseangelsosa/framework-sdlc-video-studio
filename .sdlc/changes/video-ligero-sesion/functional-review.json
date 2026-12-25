@@ -1,0 +1,13 @@
+{
+  "huella": "3bd79435f8d1f6ad4d134de2d8ed5bcd7c264e13e7094d3c6592b3acfd28f803",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "El modal conserva la importación actual y añade preparación y original opcional.",
+    "reglas": "La copia conserva el orden y el inicio. La sustitución exige la misma grabación y duración compatible.",
+    "escenarios": "Se cubren preparación, reutilización, selección y duración incompatible.",
+    "excepciones": "Un original incompatible se rechaza antes de crear el montaje.",
+    "coherencia": "El importador existente conserva los tiempos de origen y el original es opcional."
+  }
+}

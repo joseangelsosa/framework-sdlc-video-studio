@@ -1,0 +1,14 @@
+{
+  "version":4,
+  "ficha":{
+    "objetivo":"Elegir visualmente el tipo de prompt en el paso 2.",
+    "alcance":"Tarjetas compartidas, selección y operaciones por tarjeta.",
+    "actores":"Persona que prepara vídeo con IA.",
+    "reglas":"Copiar duplica el perfil y muestra la nueva tarjeta. Elegir usa el perfil seleccionado.",
+    "datos":"Identificador, título, tipo e instrucciones del perfil.",
+    "excepciones":"Validar cambios antes de guardar y conservar el perfil original al copiar.",
+    "escenarios":"Elegir, copiar, editar y restaurar.",
+    "fuentes":"Petición actual y catálogo existente."
+  },
+  "preguntas":[]
+}

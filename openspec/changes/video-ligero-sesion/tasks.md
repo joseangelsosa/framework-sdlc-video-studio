@@ -1,0 +1,4 @@
+- [x] 1. Preparar copia ligera con FFmpeg y validar el original.
+- [x] 2. Integrar preparación y selección en el modal.
+- [x] 3. Actualizar ayuda y documentación.
+- [x] 4. Verificar los escenarios y la compatibilidad.

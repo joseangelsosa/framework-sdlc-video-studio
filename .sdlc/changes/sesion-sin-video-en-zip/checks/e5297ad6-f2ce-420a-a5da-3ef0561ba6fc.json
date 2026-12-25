@@ -1,0 +1,19 @@
+{
+  "change": "sesion-sin-video-en-zip",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T13:46:56.511437+00:00",
+  "duration_seconds": 0.301,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "dc3f91ea01d4715918b1f41257450015d3602da375f7013f3dd92c9f6a0c125b",
+  "candidate_after": "dc3f91ea01d4715918b1f41257450015d3602da375f7013f3dd92c9f6a0c125b",
+  "local_log": ".sdlc/local/e5297ad6-f2ce-420a-a5da-3ef0561ba6fc.log",
+  "type": "generic"
+}

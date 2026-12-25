@@ -98,7 +98,38 @@ def segments(text, limit=350):
     return parts
 
 
-def generate(scene, directory, interpreter, language, voice, speed, progress_path=None, pronunciations=None):
+def fit_narration(path, target_frames, ffmpeg="ffmpeg"):
+    """Ajusta un WAV de síntesis al intervalo reservado y conserva un margen al acelerar."""
+    from .timeline import FPS
+    if not target_frames:
+        return
+    path = Path(path)
+    with wave.open(str(path), "rb") as stream:
+        params = stream.getparams()
+        duration = stream.getnframes() / stream.getframerate()
+    target = target_frames / FPS
+    if duration > target:
+        tempo = duration / target * 1.02
+        if tempo > 2:
+            raise ValueError("El guion es demasiado largo para el intervalo. Acórtalo y regenera la voz.")
+        adjusted = path.with_name("adjusted.wav")
+        from .render import run
+        run([ffmpeg, "-v", "error", "-y", "-i", str(path), "-af", f"atempo={tempo:.9f}",
+             "-c:a", "pcm_s16le", str(adjusted)])
+        adjusted.replace(path)
+    with wave.open(str(path), "rb") as stream:
+        params = stream.getparams()
+        count = round(target * params.framerate)
+        if stream.getnframes() > count:
+            raise ValueError("La voz ajustada supera el intervalo. Acorta el guion.")
+        data = stream.readframes(stream.getnframes())
+    frame_bytes = params.nchannels * params.sampwidth
+    with wave.open(str(path), "wb") as stream:
+        stream.setparams(params)
+        stream.writeframes(data + b"\x00" * ((count - len(data) // frame_bytes) * frame_bytes))
+
+
+def generate(scene, directory, interpreter, language, voice, speed, progress_path=None, pronunciations=None, ffmpeg="ffmpeg"):
     if not scene.script.strip():
         raise ValueError("El guion está vacío")
     if language not in VOICES or voice not in VOICES[language] or not 0.5 <= speed <= 2:
@@ -134,6 +165,8 @@ def generate(scene, directory, interpreter, language, voice, speed, progress_pat
             raise RuntimeError(f"No se pudo completar la síntesis: {exc}") from exc
         if result.returncode:
             raise RuntimeError(result.stderr[-3000:] or "Kokoro terminó con un error")
+        if scene.narration_target_frames:
+            fit_narration(output, scene.narration_target_frames, ffmpeg)
         metadata = json.loads(result.stdout)
         try:
             with wave.open(str(output), "rb") as audio:

@@ -1,0 +1,4 @@
+- [x] 1. Crear catálogo y gestión de perfiles.
+- [x] 2. Integrar entrada única y prompts por perfil.
+- [x] 3. Implementar contrato visual mixto y capturas.
+- [x] 4. Actualizar ayuda y verificar escenarios.

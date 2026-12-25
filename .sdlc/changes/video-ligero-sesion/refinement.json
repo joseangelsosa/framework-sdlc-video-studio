@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Analizar una copia ligera y editar sobre la grabación original.",
+    "alcance": "Compresión descargable, reutilización o selección de original e importación de sesión.",
+    "actores": "Persona que prepara la sesión e IA externa.",
+    "reglas": "La copia conserva toda la línea temporal. El original debe corresponder a la misma grabación sin recortes ni desplazamientos. Sin original se usa el vídeo del ZIP.",
+    "datos": "Vídeo original, copia MP4, ZIP y tiempos de origen.",
+    "excepciones": "Rechazar vídeo inválido, duración incompatible o ausencia de audio original requerido. Informar de errores FFmpeg.",
+    "escenarios": "Preparar, descargar, reutilizar, seleccionar y rechazar un original incompatible.",
+    "fuentes": "Petición de la persona y flujo de sesiones existente."
+  },
+  "preguntas": []
+}

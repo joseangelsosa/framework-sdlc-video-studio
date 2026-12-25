@@ -1,0 +1,32 @@
+{
+  "refinement": "831f306a04947929578aaa971b0ffe6132f97e4c27817f2010ed4cd31d7246e5",
+  "scenarios": {
+    "profile-cards::Tarjetas de perfil::Elegir en paso 2": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prompt_hub.PromptHubTests.test_profiles_edit_restore_and_transfer"
+        }
+      ]
+    },
+    "profile-cards::Tarjetas de perfil::Copiar perfil": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prompt_hub.PromptHubTests.test_copy_creates_distinct_cards_without_changing_original"
+        }
+      ]
+    },
+    "profile-cards::Tarjetas de perfil::Editar y restaurar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prompt_hub.PromptHubTests.test_profiles_edit_restore_and_transfer"
+        }
+      ]
+    }
+  }
+}

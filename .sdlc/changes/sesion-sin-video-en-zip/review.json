@@ -1,0 +1,6 @@
+{
+  "candidate": "dc3f91ea01d4715918b1f41257450015d3602da375f7013f3dd92c9f6a0c125b",
+  "findings": [],
+  "qa_coverage": "900918dd1a2dc187b0fa0c66733be7724ce92cd88f9ef81ac13b630a7f6c8f4e",
+  "qa_notes": "Se simuló la respuesta de IA con un ZIP sin vídeo. FFmpeg generó la grabación y su copia. Se verificaron los desplazamientos, el recurso original, las fuentes de audio y los rechazos por identificador, duración y archivos adicionales. La entrega a la IA se realiza mediante copia y descarga."
+}

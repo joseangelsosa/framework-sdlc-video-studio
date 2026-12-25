@@ -1,0 +1,7 @@
+{
+  "change": "video-ligero-sesion",
+  "number": 1,
+  "reason": "La prueba de controles directos detectó el texto reservado Crear proyecto. Usar Montar sesión para distinguir esta acción.",
+  "candidate": "8bdd8149c237700c496668516519a75658f371dcc984b97ca532fcc198ea7ed6",
+  "date": "2026-12-25T13:39:41.149471+00:00"
+}

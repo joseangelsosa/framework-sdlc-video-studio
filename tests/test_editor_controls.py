@@ -120,7 +120,7 @@ class EditorControlsTests(unittest.TestCase):
     def test_header_and_actions_are_wired(self):
         source = (Path(__file__).resolve().parents[1] / "video_studio/ui.py").read_text()
         for text in ('ui.label("Nuevo proyecto")', 'ui.label("Proyecto")', 'ui.label("Vista previa")',
-                     'ui.button("Crear vídeo desde imágenes y guion"', 'ui.button("Editar vídeo"', 'choose_project(lambda: ui.timer(0.01, create_video_project, once=True))',
+                     'ui.button("Crear video con apoyo de tu IA"', 'ui.button("Editar vídeo"', 'choose_project(lambda: ui.timer(0.01, create_video_project, once=True))',
                      '.set_enabled(bool(project))', '"Añadir bloque").set_enabled(bool(project))', '"Reintentar narraciones pendientes"',
                      'icon="zoom_in"', 'icon="zoom_out"', 'ui.on("vs_track_action", track_action)'):
             self.assertIn(text, source)

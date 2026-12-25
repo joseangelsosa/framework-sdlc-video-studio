@@ -1,0 +1,41 @@
+{
+  "refinement": "299228afe07027929e7648455a76008e7e4c8c23ab2eecd71d3a1992700e1595",
+  "scenarios": {
+    "prompt-hub::Centro de prompts::Seleccionar perfil": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prompt_hub.PromptHubTests.test_profiles_edit_restore_and_transfer"
+        }
+      ]
+    },
+    "prompt-hub::Centro de prompts::Gestionar perfiles": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prompt_hub.PromptHubTests.test_profiles_edit_restore_and_transfer"
+        }
+      ]
+    },
+    "prompt-hub::Montaje visual mixto::Montaje mixto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prompt_hub.PromptHubTests.test_mixed_visuals_use_original_and_generated_image"
+        }
+      ]
+    },
+    "prompt-hub::Montaje visual mixto::Recurso inválido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prompt_hub.PromptHubTests.test_capture_outside_source_rejected"
+        }
+      ]
+    }
+  }
+}

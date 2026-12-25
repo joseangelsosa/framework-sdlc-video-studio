@@ -1,0 +1,80 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Crear montajes desde una sesión grabada mediante una IA externa.",
+    "alcance": "Prompt, contrato ZIP, importación, clips de vídeo y voz, idioma y ayuda.",
+    "actores": "Persona que prepara el vídeo e IA externa.",
+    "reglas": "La IA detecta el idioma y pregunta el idioma de salida. Selecciona intervalos, decide si conservar audio cuando coinciden idiomas y traduce a guion cuando difieren. La transcripción es opcional.",
+    "datos": "Vídeo original compartido, intervalos, guiones, idioma de salida, imágenes de apertura y cierre.",
+    "excepciones": "Rechazar referencias inseguras, intervalos inválidos y audio original con idioma distinto. Informar si falla el ajuste de voz.",
+    "escenarios": "Consultar requisitos OpenSpec.",
+    "fuentes": "Petición y respuestas de la persona en la conversación, código de clips y narración."
+  },
+  "preguntas": [
+    {
+      "id": "intervalos",
+      "pregunta": "Selección de fragmentos",
+      "respuesta": "Seleccionar intervalos del original",
+      "estado": "respondida",
+      "motivo": "Determina los recortes de origen.",
+      "justificacion": "Determina los recortes de origen.",
+      "ronda": 1,
+      "critica": true,
+      "opciones": [],
+      "recomendacion": null,
+      "presentacion": "Selector de la conversación"
+    },
+    {
+      "id": "duracion",
+      "pregunta": "Duración de traducción",
+      "respuesta": "Conservar intervalo y ajustar narración al generarla",
+      "estado": "respondida",
+      "motivo": "Evita desajustes entre voz y visual.",
+      "justificacion": "Evita desajustes entre voz y visual.",
+      "ronda": 1,
+      "critica": true,
+      "opciones": [],
+      "recomendacion": null,
+      "presentacion": "Selector de la conversación"
+    },
+    {
+      "id": "audio",
+      "pregunta": "Elección de audio",
+      "respuesta": "La IA según claridad y relevancia",
+      "estado": "respondida",
+      "motivo": "Determina cuándo se conserva la voz de la sesión.",
+      "justificacion": "Determina cuándo se conserva la voz de la sesión.",
+      "ronda": 1,
+      "critica": true,
+      "opciones": [],
+      "recomendacion": null,
+      "presentacion": "Selector de la conversación"
+    },
+    {
+      "id": "transcripcion",
+      "pregunta": "Transcripción",
+      "respuesta": "Opcional, transcribir si falta",
+      "estado": "respondida",
+      "motivo": "Permite trabajar sin transcripción previa.",
+      "justificacion": "Permite trabajar sin transcripción previa.",
+      "ronda": 1,
+      "critica": true,
+      "opciones": [],
+      "recomendacion": null,
+      "presentacion": "Selector de la conversación"
+    },
+    {
+      "id": "idioma",
+      "pregunta": "Idioma de salida",
+      "respuesta": "La IA detecta original y pregunta el idioma de generación; respuesta en ZIP",
+      "estado": "respondida",
+      "motivo": "Define el idioma que recibe el proyecto.",
+      "justificacion": "Define el idioma que recibe el proyecto.",
+      "ronda": 1,
+      "critica": true,
+      "opciones": [],
+      "recomendacion": null,
+      "presentacion": "Selector de la conversación"
+    }
+  ]
+}

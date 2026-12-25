@@ -124,3 +124,21 @@ Editar vídeo crea un proyecto vacío. También se puede arrastrar un vídeo por
 El audio del vídeo tiene una pista compartida con controles de activación y volumen por pista y clip. Si el vídeo carece de audio se crea silencio enlazado. La música permanece abajo. Los cortes conservan intervalos de origen y enlaces; borrar la selección deja huecos. Cada fragmento conserva su guion independiente y puede regenerar su voz manteniendo el intervalo y la posición. Si la voz nueva es insuficiente se conserva la anterior y se avisa.
 
 Las disoluciones entre visuales contiguos están activas por defecto y se pueden desactivar por pareja de fragmentos. Duran hasta medio segundo sin alterar la duración del montaje. Los cortes de audio son exactos. El visor en vivo y la exportación respetan los intervalos de clips y las disoluciones configuradas.
+
+## Creación desde sesiones grabadas
+
+El modal conserva el vídeo original y genera una copia ligera MP4 para analizar con una IA externa. La persona copia el prompt y descarga la copia para adjuntarla a su IA. Puede añadir una transcripción. El modal permanece abierto durante la preparación y después del montaje.
+
+El ZIP de respuesta contiene session.json y las imágenes de apertura y cierre. El contrato versión 2 conserva el identificador y la duración de la preparación. El importador aplica los intervalos al original y rechaza una respuesta de otra preparación. El original permanece disponible si la importación falla.
+
+Si coinciden los idiomas, cada fragmento puede conservar el audio original o usar un guion. Si difieren, la IA traduce el guion y el montaje silencia el audio original. La voz local admite es, en-US y en-GB. Las narraciones se ajustan al intervalo reservado. Los guiones demasiado largos requieren edición antes de regenerar.
+
+El importador también admite el contrato anterior con vídeo. El nuevo flujo del modal utiliza siempre el original conservado.
+
+## Centro de prompts con apoyo de IA
+
+Una sola entrada reúne los perfiles de demo corta y larga, formación, reunión, vídeo desde imágenes, resumen de grabación y guía paso a paso. La persona puede editar instrucciones, restaurar los perfiles incluidos, crear otros e importar o exportar perfiles JSON. Los perfiles se guardan en la instalación local. La aplicación añade las reglas del contrato de intercambio.
+
+El contrato de sesión versión 3 permite elegir por segmento un clip del original, una captura por tiempo o una imagen generada incluida en el ZIP. Las capturas se extraen localmente. El original y el audio conservan los tiempos de la grabación. Se mantienen los contratos anteriores.
+
+Los perfiles se muestran como tarjetas en el centro y en el paso 2 de preparación de sesiones. Elegir actualiza el prompt activo. Copiar guarda un perfil independiente y muestra su tarjeta. Cada tarjeta ofrece edición, exportación y restauración cuando corresponde.

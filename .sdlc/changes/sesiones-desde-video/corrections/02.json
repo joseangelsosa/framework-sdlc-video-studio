@@ -1,0 +1,7 @@
+{
+  "change": "sesiones-desde-video",
+  "number": 2,
+  "reason": "La prueba de interfaz sustituye el sintetizador con su firma anterior. Conservar la llamada existente para escenas sin ajuste temporal.",
+  "candidate": "414076d08e37d816cbc500742c7af2194da00d572f44fcf4f6eee4597fa8f47b",
+  "date": "2026-12-25T13:22:44.960025+00:00"
+}

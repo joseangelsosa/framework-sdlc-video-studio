@@ -1,0 +1,4 @@
+- [x] 1. Crear contrato, prompt y validación de paquetes.
+- [x] 2. Construir clips y configurar idioma y ajuste de voz.
+- [x] 3. Integrar opción de creación y actualizar ayuda y documentación.
+- [x] 4. Verificar escenarios y compatibilidad.

@@ -1,0 +1,32 @@
+{
+  "refinement": "68050fe79b38d8ce1265699bcee08363085b8dcbad269506bd2dbb02927a2937",
+  "scenarios": {
+    "session-metadata-import::Edición sobre el original conservado::Preparar para IA": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_session_metadata.MetadataSessionTests.test_simulated_ai_response_uses_retained_original"
+        }
+      ]
+    },
+    "session-metadata-import::Edición sobre el original conservado::Montar metadatos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_session_metadata.MetadataSessionTests.test_simulated_ai_response_uses_retained_original"
+        }
+      ]
+    },
+    "session-metadata-import::Edición sobre el original conservado::Preparación incompatible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_session_metadata.MetadataSessionTests.test_rejects_missing_original_wrong_session_duration_and_video"
+        }
+      ]
+    }
+  }
+}

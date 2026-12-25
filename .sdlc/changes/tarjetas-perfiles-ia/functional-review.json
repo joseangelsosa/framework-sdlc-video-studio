@@ -1,0 +1,13 @@
+{
+  "huella": "831f306a04947929578aaa971b0ffe6132f97e4c27817f2010ed4cd31d7246e5",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Tarjetas en centro y paso 2.",
+    "reglas": "Copiar crea un perfil persistente distinto.",
+    "escenarios": "Elegir, copiar, editar y restaurar.",
+    "excepciones": "La copia conserva el original.",
+    "coherencia": "El catálogo y las rutas de imágenes y sesión se reutilizan."
+  }
+}

@@ -3,19 +3,20 @@
     "id": "getting-started",
     "category": "Primeros pasos",
     "title": "Empezar un vídeo",
-    "body": "Video Studio monta imágenes, narraciones y música en una línea de tiempo local.\n\n1. Pulsa **Crear vídeo desde imágenes y guion** para empezar con el ZIP de tu IA, o el icono de carpeta **Abrir proyecto** para continuar un montaje guardado.\n2. Revisa las imágenes y los guiones. Genera o importa las narraciones y ajusta el montaje.\n3. Pulsa el icono de disco **Guardar proyecto** para conservar el montaje en un ZIP.\n4. Sitúa el cursor en Montaje para inspeccionar el visor. Pulsa **Espacio** para reproducir o pausar y **Exportar** para obtener el MP4.\n\nLa copia de trabajo se elimina al cambiar de proyecto o terminar la sesión. Guarda el ZIP antes de salir. Sin proyecto, **Proyecto**, **Vista previa** y **Montaje** permanecen visibles y atenuados. También puedes pulsar **Editar vídeo** para crear un proyecto vacío y arrastrar un vídeo a la pista visual.",
+    "body": "Video Studio monta imágenes, narraciones y música en una línea de tiempo local.\n\n1. Pulsa **Crear video con apoyo de tu IA** para elegir un perfil y preparar el contenido, o el icono de carpeta **Abrir proyecto** para continuar un montaje guardado.\n2. Revisa las imágenes y los guiones. Genera o importa las narraciones y ajusta el montaje.\n3. Pulsa el icono de disco **Guardar proyecto** para conservar el montaje en un ZIP.\n4. Sitúa el cursor en Montaje para inspeccionar el visor. Pulsa **Espacio** para reproducir o pausar y **Exportar** para obtener el MP4.\n\nLa copia de trabajo se elimina al cambiar de proyecto o terminar la sesión. Guarda el ZIP antes de salir. Sin proyecto, **Proyecto**, **Vista previa** y **Montaje** permanecen visibles y atenuados. También puedes pulsar **Editar vídeo** para crear un proyecto vacío y arrastrar un vídeo a la pista visual.",
     "related": [
       "guided-project",
       "projects",
       "timeline",
-      "export"
+      "export",
+      "session-video"
     ]
   },
   {
     "id": "guided-project",
     "category": "Primeros pasos",
     "title": "Crear desde un ZIP y consultar el prompt",
-    "body": "Pulsa **Crear vídeo desde imágenes y guion**. Copia el prompt y pégalo en tu IA. Responde sus preguntas sobre el tema, el público, la duración y los materiales disponibles. También puedes copiar el JSON de ejemplo.\n\nDescarga el ZIP con `AIDT_Video.json` y las imágenes y selecciónalo en el modal. El contrato versión 2 ordena los bloques e identifica apertura, contenido y cierre. Las cortinillas duran dos segundos por defecto y no llevan voz. La IA puede usar la misma imagen para ambas o dos distintas.\n\nEl ZIP admite hasta 100 MiB. Si falta una imagen o el paquete no es válido, corrígelo y vuelve a cargarlo.\n\nEste ZIP inicial contiene el material de partida. Para conservar la edición y las voces generadas, usa **Guardar proyecto**. Se crea un único ZIP de montaje completo que podrás abrir desde el icono de carpeta.",
+    "body": "Pulsa **Crear video con apoyo de tu IA** y elige **Vídeo desde imágenes y guion**. Copia el prompt y pégalo en tu IA. Responde sus preguntas sobre el tema, el público, la duración y los materiales disponibles. También puedes copiar el JSON de ejemplo.\n\nDescarga el ZIP con `AIDT_Video.json` y las imágenes y selecciónalo en el modal. El contrato versión 2 ordena los bloques e identifica apertura, contenido y cierre. Las cortinillas duran dos segundos por defecto y no llevan voz. La IA puede usar la misma imagen para ambas o dos distintas.\n\nEl ZIP admite hasta 100 MiB. Si falta una imagen o el paquete no es válido, corrígelo y vuelve a cargarlo.\n\nEste ZIP inicial contiene el material de partida. Para conservar la edición y las voces generadas, usa **Guardar proyecto**. Se crea un único ZIP de montaje completo que podrás abrir desde el icono de carpeta.",
     "related": [
       "projects",
       "curtains",
@@ -248,6 +249,27 @@
       "fades",
       "projects",
       "history"
+    ]
+  },
+  {
+    "id": "session-video",
+    "category": "Primeros pasos",
+    "title": "Crear con una grabación y tu IA",
+    "body": "Pulsa **Crear video con apoyo de tu IA** y elige un perfil de grabación y sube el original en **Comprimir vídeo original**. Video Studio conserva el original y prepara una copia ligera de hasta 720p y 15 fps.\n\nPulsa **Preparar para la IA** para copiar el prompt y descargar la copia. Adjunta la copia a tu IA y pega el prompt. Puedes añadir una transcripción. Mantén abierto el modal mientras la IA prepara la respuesta.\n\nLa IA debe entregar un ZIP con session.json, INICIO.png y FIN.png. No incluyas vídeo ni audio. El JSON conserva el identificador de la preparación y señala los intervalos, el idioma y los guiones.\n\nSelecciona el ZIP y pulsa **Montar sesión**. La app aplica los intervalos al original conservado. El modal permanece abierto hasta que pulses **Cerrar**. Si el ZIP pertenece a otra preparación, se rechaza y el original sigue disponible.\n\nLa voz local admite español e inglés de Estados Unidos y Reino Unido. La narración se ajusta al intervalo reservado. Guarda el proyecto para conservar el montaje.\n\nLa IA puede elegir clips del original, capturas de fotogramas o imágenes generadas. Video Studio extrae las capturas del original. Incluye las imágenes generadas en el ZIP junto con las cortinillas.",
+    "related": [
+      "guided-project",
+      "narration",
+      "projects"
+    ]
+  },
+  {
+    "id": "prompt-hub",
+    "category": "Primeros pasos",
+    "title": "Perfiles de creación con IA",
+    "body": "Pulsa **Crear video con apoyo de tu IA**. Los perfiles aparecen como tarjetas con su tipo e instrucciones. Pulsa **Elegir** para preparar ese perfil.\n\nEn el paso 2 de una sesión puedes cambiar de perfil desde las mismas tarjetas. La preparación del original se conserva. Elegir un perfil de imágenes abre el flujo de imágenes y guion.\n\nCada tarjeta permite **Copiar** para crear un perfil nuevo, **Editar** sus instrucciones y exportarlo. Los perfiles incluidos ofrecen **Restaurar original**. También puedes crear un perfil o importar un JSON desde el centro.",
+    "related": [
+      "guided-project",
+      "session-video"
     ]
   }
 ]

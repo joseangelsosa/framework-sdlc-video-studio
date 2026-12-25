@@ -1,0 +1,7 @@
+{
+  "change": "sesiones-desde-video",
+  "number": 1,
+  "reason": "La revisión detectó que el intérprete global carece de NiceGUI y httpx. Repetir con el entorno existente y conservar el texto original en el guion de referencia.",
+  "candidate": "454f72040f8f11430dc6bcdaad165fbf43c411bac8f76630f9ffa578b02ef885",
+  "date": "2026-12-25T13:20:50.095996+00:00"
+}

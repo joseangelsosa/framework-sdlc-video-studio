@@ -1,0 +1,19 @@
+{
+  "change": "tarjetas-perfiles-ia",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T14:21:04.551212+00:00",
+  "duration_seconds": 0.303,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "1d6376338c502b76863c534cc119dfa57cdea0d1d21c6b2469cfd032edf02aa5",
+  "candidate_after": "1d6376338c502b76863c534cc119dfa57cdea0d1d21c6b2469cfd032edf02aa5",
+  "local_log": ".sdlc/local/51596a5a-b39a-4225-aa1a-84c478818dc5.log",
+  "type": "generic"
+}

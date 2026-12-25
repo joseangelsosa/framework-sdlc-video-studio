@@ -1,0 +1,19 @@
+{
+  "change": "sesiones-desde-video",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T13:25:10.351508+00:00",
+  "duration_seconds": 0.28,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "221e4fbf0dd5965529260acfd91672ebd0be4715978bf58f2b4c80c8c6272e48",
+  "candidate_after": "221e4fbf0dd5965529260acfd91672ebd0be4715978bf58f2b4c80c8c6272e48",
+  "local_log": ".sdlc/local/47e454b6-7631-4cbe-89fa-7d93e4b47b77.log",
+  "type": "generic"
+}

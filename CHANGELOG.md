@@ -1,5 +1,14 @@
 # Historial de versiones
 
+## 1.3.0-rc.1
+
+Candidata pendiente de pruebas en escritorio.
+
+- Centro de prompts con siete perfiles, tarjetas seleccionables, edición, copia, restauración e importación y exportación.
+- Preparación de sesiones con copia ligera y montaje sobre el vídeo original.
+- ZIP de instrucciones e imágenes con clips, capturas locales e ilustraciones generadas.
+- Selección de perfil desde el paso 2 de preparación.
+
 ## 1.2.0
 
 - Vista previa en vivo de todo el montaje al arrastrar el cursor. Espacio reproduce y pausa desde la posición actual.

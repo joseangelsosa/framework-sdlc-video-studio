@@ -1,0 +1,13 @@
+{
+  "huella": "ff3f617d668b4c88adee7cff64c6ceb7fa7fc0b98079641f1136c0aff8d4b603",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "El flujo nuevo mantiene la creación desde imágenes.",
+    "reglas": "Los intervalos conservan origen y la voz original solo se usa con idioma coincidente.",
+    "escenarios": "Se cubren montaje mixto, traducción, voz y paquete inválido.",
+    "excepciones": "Se rechaza el paquete inválido antes de crear el proyecto y se informa de fallos de síntesis.",
+    "coherencia": "El prompt y el importador comparten contrato y el editor conserva los intervalos."
+  }
+}

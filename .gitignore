@@ -8,3 +8,4 @@ __pycache__/
 .sdlc/local/
 workspace/
 renders/
+.video-studio/

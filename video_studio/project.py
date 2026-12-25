@@ -30,6 +30,7 @@ class Scene:
     video: str = ""
     video_has_audio: bool = False
     split_fragment: bool = False
+    narration_target_frames: int = 0
 
 
 @dataclass
@@ -112,6 +113,8 @@ class Project:
                      scene.pending_image, scene.image_prompt)) or not isinstance(scene.narration, dict)
                or not isinstance(scene.voice_settings, dict) or type(scene.linked) is not bool for scene in scenes):
             raise ValueError("Datos de escena inválidos")
+        if any(type(scene.narration_target_frames) is not int or scene.narration_target_frames < 0 for scene in scenes):
+            raise ValueError("Duración de narración inválida")
         if any(type(scene.visual_only) is not bool for scene in scenes):
             raise ValueError("Tipo de bloque visual inválido")
         if any(scene.role not in ("content", "opening", "closing") or

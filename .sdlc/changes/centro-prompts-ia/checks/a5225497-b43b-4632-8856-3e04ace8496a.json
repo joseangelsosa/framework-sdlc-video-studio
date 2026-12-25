@@ -1,0 +1,19 @@
+{
+  "change": "centro-prompts-ia",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T14:04:55.821439+00:00",
+  "duration_seconds": 0.378,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "a53db0cf24b35122d1a93563c9b713fa3a18a9aae4a38cb31e725250ca149b53",
+  "candidate_after": "a53db0cf24b35122d1a93563c9b713fa3a18a9aae4a38cb31e725250ca149b53",
+  "local_log": ".sdlc/local/a5225497-b43b-4632-8856-3e04ace8496a.log",
+  "type": "generic"
+}

@@ -1,0 +1,13 @@
+{
+  "huella": "299228afe07027929e7648455a76008e7e4c8c23ab2eecd71d3a1992700e1595",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Una entrada reúne los siete perfiles y conserva los dos flujos.",
+    "reglas": "Los perfiles editan instrucciones y restauran originales. El contrato lo controla la app.",
+    "escenarios": "Selección, gestión, montaje mixto y recursos inválidos.",
+    "excepciones": "Un recurso inválido no altera el original ni crea un proyecto parcial.",
+    "coherencia": "Las capturas se extraen localmente y las imágenes generadas se cargan del ZIP."
+  }
+}

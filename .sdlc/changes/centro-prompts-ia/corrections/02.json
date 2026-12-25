@@ -1,0 +1,7 @@
+{
+  "change": "centro-prompts-ia",
+  "number": 2,
+  "reason": "La prueba del modal incluía el nuevo centro al delimitar el texto. La revisión también detectó que los bloques mixtos deben mostrar sus controles de guion e imagen.",
+  "candidate": "bf684fddb107e3d1586cfb188797e2d30b7813b5c3ab735f197f57dbe4f47d6c",
+  "date": "2026-12-25T14:04:03.353310+00:00"
+}

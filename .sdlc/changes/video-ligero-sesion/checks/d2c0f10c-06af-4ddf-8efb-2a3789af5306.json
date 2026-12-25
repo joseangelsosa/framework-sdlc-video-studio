@@ -1,0 +1,19 @@
+{
+  "change": "video-ligero-sesion",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-25T13:40:17.266885+00:00",
+  "duration_seconds": 0.379,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "5da81fecd9d97822633e84eae214846590361624ecca83009f95a0d200113866",
+  "candidate_after": "5da81fecd9d97822633e84eae214846590361624ecca83009f95a0d200113866",
+  "local_log": ".sdlc/local/d2c0f10c-06af-4ddf-8efb-2a3789af5306.log",
+  "type": "generic"
+}

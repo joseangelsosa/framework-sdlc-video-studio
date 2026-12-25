@@ -1,0 +1,13 @@
+{
+  "huella": "68050fe79b38d8ce1265699bcee08363085b8dcbad269506bd2dbb02927a2937",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Se añade un contrato sin vídeo y se conserva la lectura anterior.",
+    "reglas": "El original conservado determina los tiempos y la calidad.",
+    "escenarios": "Se cubren preparación, respuesta simulada y rechazo de otra sesión.",
+    "excepciones": "Un error conserva el original y el modal.",
+    "coherencia": "El prompt devuelve el identificador de preparación y el importador lo contrasta."
+  }
+}

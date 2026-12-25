@@ -1,0 +1,3 @@
+- [x] 1. Crear tarjetas reutilizables con acciones.
+- [x] 2. Integrarlas en el centro y el paso 2.
+- [x] 3. Actualizar ayuda y verificar selección y copia.

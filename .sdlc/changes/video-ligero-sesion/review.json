@@ -1,0 +1,6 @@
+{
+  "candidate": "5da81fecd9d97822633e84eae214846590361624ecca83009f95a0d200113866",
+  "findings": [],
+  "qa_coverage": "b188ff163591bb0c774e5b6536f359f721771a11eb51fa60929a243d7cf0c8c7",
+  "qa_notes": "FFmpeg generó una copia real a 15 fps. Se comprobó el audio, el desplazamiento del clip y la copia exacta del original. Se rechazó una duración incompatible y se verificó la limpieza. La identidad temporal del contenido requiere comprobar que ambos archivos proceden de la misma grabación."
+}

@@ -1,0 +1,6 @@
+{
+  "candidate": "e89e985cd65446bfe4cc4d77faff2b1e8886567e55715955b17f235d203d0760",
+  "findings": [],
+  "qa_coverage": "3f0ed1f8a7cee1b02502fcb7ad48de9250942c9f5d82ade49bd0f78e7a2415ac",
+  "qa_notes": "Se contrastaron los cinco escenarios con las pruebas ejecutadas. Se verifican el prompt, los intervalos y recursos compartidos, la exclusión del audio original en traducciones, el ajuste de una voz corta y el rechazo de paquetes inválidos. La prueba de importación sustituye la consulta del vídeo por una respuesta controlada. La síntesis real y la IA externa requieren sus entornos respectivos."
+}
