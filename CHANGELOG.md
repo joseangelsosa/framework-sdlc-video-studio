@@ -1,6 +1,6 @@
 # Historial de versiones
 
-## 2.0.0
+## 1.1.0
 
 - Importación de vídeos desde el sistema y edición conjunta de imágenes, vídeo y audio.
 - División de clips y gestión de enlaces, subtítulos y narraciones por fragmento.
