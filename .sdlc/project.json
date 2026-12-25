@@ -1,17 +1,37 @@
 {
-  "schema_version": 1,
-  "responsibility_mode": "single",
-  "max_correction_cycles": 2,
   "checks": [
     {
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
       "id": "unit",
-      "argv": ["python3", "-m", "unittest", "discover", "-s", "tests"],
       "timeout_seconds": 180
     },
     {
+      "argv": [
+        "openspec",
+        "validate",
+        "--all",
+        "--strict",
+        "--no-interactive"
+      ],
       "id": "openspec",
-      "argv": ["openspec", "validate", "--all", "--strict", "--no-interactive"],
       "timeout_seconds": 60
     }
-  ]
+  ],
+  "design_patterns": true,
+  "max_correction_cycles": 2,
+  "models": {
+    "principal": "gpt-6-luna",
+    "sdlc-qa": "gpt-6.2-sol",
+    "sdlc-revisor": "gpt-6.2-sol"
+  },
+  "publication": null,
+  "responsibility_mode": "single",
+  "schema_version": 1
 }
