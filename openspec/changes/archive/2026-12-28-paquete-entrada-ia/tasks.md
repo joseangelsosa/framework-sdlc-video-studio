@@ -1,0 +1,3 @@
+- [x] 1. Componer y mostrar instrucciones generales y específicas.
+- [x] 2. Crear el paquete de entrada con adjuntos opcionales.
+- [x] 3. Actualizar ayuda y revisar el código y la estructura. Queda pendiente la comprobación en escritorio.

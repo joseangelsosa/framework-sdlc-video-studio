@@ -20,7 +20,8 @@ class OperationProgressTests(unittest.TestCase):
                 build_editor()
                 labels = [element for element in client.elements.values()
                           if isinstance(element, ui.label) and element.text == "Sin operaciones pendientes"]
-                bars = [element for element in client.elements.values() if isinstance(element, ui.linear_progress)]
+                bars = [element for element in client.elements.values()
+                        if isinstance(element, ui.linear_progress) and "data-operation-progress" in element.props]
                 self.assertEqual(len(labels), 1)
                 self.assertTrue(labels[0].visible)
                 self.assertEqual(len(bars), 1)

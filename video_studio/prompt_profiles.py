@@ -6,6 +6,29 @@ import tempfile
 from uuid import uuid4
 
 PROFILE_FILE = Path(__file__).resolve().parent.parent / ".video-studio" / "prompt-profiles.json"
+GENERAL_INSTRUCTIONS = """Usa recursos visuales que expliquen el contenido y tengan relación directa con cada segmento.
+Respeta los recursos aportados y las instrucciones específicas del perfil.
+Si el vídeo está vinculado a una empresa y la marca está clara, considera su logo en las cortinillas cuando encaje.
+Usa únicamente un logo aportado o identificado con claridad. Si la empresa parece relevante pero el logo es incierto,
+pídeme el logo o busca una fuente oficial si puedes navegar. Muéstrame el candidato y su fuente y espera mi validación
+antes de usarlo. Si no se valida, usa una cortinilla neutra. Evita inventar o reconstruir logotipos."""
+VISUAL_POLICIES = {
+    "original": {
+        "title": "Priorizar el vídeo original (recomendado)",
+        "instructions": """Para cada segmento busca primero material útil en la grabación.
+Usa capture y at_seconds para pantallas, documentos y detalles estáticos. Usa video para acciones y movimiento.
+Revisa toda la grabación antes de proponer una imagen nueva. Aprovecha también las referencias aportadas.
+Si falta un visual adecuado, pregúntame si autorizo generar una imagen y espera mi respuesta.
+La prioridad visual prevalece sobre sugerencias distintas del perfil.""",
+    },
+    "generated": {
+        "title": "Priorizar imágenes generadas",
+        "instructions": """Prioriza imágenes generadas relevantes para explicar conceptos e ilustrar segmentos.
+Genera e incluye una imagen nueva cuando aporte información al segmento. Usa las referencias aportadas como apoyo.
+Conserva video o capture cuando una pantalla real, una demostración o una evidencia sean esenciales.
+No inventes pantallas, datos ni logotipos. La prioridad visual prevalece sobre sugerencias distintas del perfil.""",
+    },
+}
 BUILTINS = (
     ("demo-corta", "Demo corta", "session", "Elige una sola tarea principal. Abre con el resultado, conserva los momentos visuales imprescindibles y elimina esperas. Usa capturas para explicar detalles estáticos."),
     ("demo-larga", "Demo larga", "session", "Organiza la demo en capítulos y conserva las acciones completas, sus resultados y las excepciones útiles. Usa vídeo para secuencias de acciones y capturas para detalles de interfaz."),
@@ -78,9 +101,15 @@ def export_profile(profile):
                        "profile": validate_profile(profile)}, ensure_ascii=False, indent=2).encode()
 
 
-def with_instructions(profile, contract_prompt):
+def with_instructions(profile, contract_prompt, visual_policy=None):
     p = validate_profile(profile)
-    return ("Perfil de comportamiento " + p["title"] + "\n" + p["instructions"] +
+    visual = ""
+    if visual_policy is not None:
+        policy = VISUAL_POLICIES[visual_policy]
+        visual = "\n\nPrioridad visual · " + policy["title"] + "\n" + policy["instructions"]
+    return ("Instrucciones generales de Video Studio\n" + GENERAL_INSTRUCTIONS +
+            "\n\nInstrucciones específicas del perfil · " + p["title"] + "\n" + p["instructions"] +
+            visual +
             "\n\nAplica estas instrucciones dentro del siguiente contrato de Video Studio. "
             "Conserva sus campos y reglas de intercambio.\n\n" + contract_prompt)
 

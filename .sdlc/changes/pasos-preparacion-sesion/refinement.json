@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Simplificar la preparación de una sesión y reconocer la copia ligera por su nombre.",
+    "alcance": "Modal de sesión, nombre de descarga y ayuda.",
+    "actores": "Persona que prepara un vídeo con su IA.",
+    "reglas": "Mostrar cada paso tras completar el anterior. Cambiar de perfil requiere confirmar y preparar de nuevo.",
+    "datos": "Nombre base original y extensión mp4 de la copia.",
+    "excepciones": "Un fallo de compresión no habilita los pasos siguientes. Una respuesta anterior se invalida al cambiar de perfil.",
+    "escenarios": "Compresión, confirmación de perfil, preparación para IA y descarga.",
+    "fuentes": "Petición actual y flujo de sesión existente."
+  },
+  "preguntas": []
+}

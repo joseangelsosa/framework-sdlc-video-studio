@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Permitir cargar transcripciones VTT y documentos Word para preparar el prompt.",
+    "alcance": "Paso de preparación para IA de sesiones, lectura de documentos y ayuda.",
+    "actores": "Persona que prepara una sesión con IA.",
+    "reglas": "La carga es opcional. Se conservan las marcas temporales VTT y se incorpora su texto al prompt.",
+    "datos": "Nombre y texto de la transcripción durante la sesión.",
+    "excepciones": "Rechazar archivos ilegibles, vacíos o demasiado grandes. DOC requiere un conversor local.",
+    "escenarios": "Carga válida, error, sustitución y eliminación.",
+    "fuentes": "Petición actual y contrato de sesión existente."
+  },
+  "preguntas": []
+}

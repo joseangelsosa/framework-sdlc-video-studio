@@ -27,5 +27,6 @@ class GuidedCreationTests(unittest.TestCase):
         self.assertIn('ui.clipboard.write(content.example_json())', dialog)
         self.assertIn('on_upload=upload_package', dialog)
         self.assertLess(dialog.index('Copiar JSON'), dialog.index('Seleccionar paquete ZIP'))
-        self.assertNotIn('ui.textarea', dialog)
+        self.assertIn('ui.textarea("Prompt completo").props("readonly', dialog)
+        self.assertIn('image_prompt_preview.value = image_prompt()', source)
         self.assertIn('object-position:left center', STYLE_AND_SCRIPT)

@@ -1,0 +1,3 @@
+- [x] 1. Comunicar el avance de FFmpeg a la interfaz y mostrar un diálogo persistente.
+- [x] 2. Liberar el bloqueo en éxito y error y actualizar la ayuda de sesiones.
+- [x] 3. Revisar el código, la ayuda y la estructura de OpenSpec. La comprobación visual en escritorio queda pendiente.

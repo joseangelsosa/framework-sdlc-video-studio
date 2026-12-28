@@ -1,0 +1,32 @@
+{
+  "refinement": "0e86be5c7ff02077ad2027668ccb409df8837703963e36ae39b2832642ef5795",
+  "scenarios": {
+    "ai-preparation-package::Instrucciones transparentes y visuales relevantes::Marca incierta": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_brand_and_visual_instructions"
+        }
+      ]
+    },
+    "ai-preparation-package::Paquete de entrada para IA::Preparar paquete": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_input_package"
+        }
+      ]
+    },
+    "ai-preparation-package::Instrucciones transparentes y visuales relevantes::Selección visual": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_visual_policies"
+        }
+      ]
+    }
+  }
+}

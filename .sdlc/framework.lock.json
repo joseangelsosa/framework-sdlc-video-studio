@@ -1,23 +1,24 @@
 {
-  "commit": "fe05ffd5eded2efc0041a2e921c1e1c91eb43a8e",
+  "commit": "0c20d50da79d182e2bbd632c9e400cb75abf903f",
   "files": {
     ".agents/skills/sdlc-cerrar/SKILL.md": "3e93eaa0a220dcda5aaf7c2196b8005587daf8a3e64281122252a9c4f68a204a",
-    ".agents/skills/sdlc-definir/SKILL.md": "ed813210722d0b80bb6a388d38f865eb27c613197bc0a44fbeae15ec406ec97f",
-    ".agents/skills/sdlc-implementar/SKILL.md": "5fc9847e232de87c947547f656460a3eba129f99db8b5d68f27a3e91709a2d97",
+    ".agents/skills/sdlc-definir/SKILL.md": "8ef3424f83fe884006f9224e5b3ee17e95653eba9c38a0fb26aaee10942c90f7",
+    ".agents/skills/sdlc-implementar/SKILL.md": "34c4c4a933a1d02301b619d5a4e9da04b3c8740b23635e7cc58a9fbacbacc552",
     ".agents/skills/sdlc-planificar/SKILL.md": "8d126b920a3818c7ea64bc08afcd5f73938b9dae13ee60aed4ce336bcb30bc51",
     ".agents/skills/sdlc-publicar/SKILL.md": "68ac0ee06b47ed3a3b6bdabec5af2d21c956fd0347c0a7b175ed423cc83a607e",
-    ".agents/skills/sdlc-revisar-funcional/SKILL.md": "394753092245e45e4475f3f08696b9766930b0d3fdc062b24ed7a2dc941d7fa5",
-    ".agents/skills/sdlc-revisar/SKILL.md": "f148499f2d989ae66ab041abdbcd9bca7a7ab9bf17d5f1937f2cfb917a474aae",
-    ".agents/skills/sdlc/SKILL.md": "df5c8fcddd85afce69d427d79127e5baa848ddb4024e32753c567da142991bf7",
+    ".agents/skills/sdlc-revisar-funcional/SKILL.md": "d3796c3ab1e4ad31ec3cddbe0926f604c54877e0c2434b5815593353abb96dd3",
+    ".agents/skills/sdlc-revisar/SKILL.md": "2ba048123d84144db5e998fd85f86951a0946ff58f1dfd6d1cf68995453ae68c",
+    ".agents/skills/sdlc/SKILL.md": "8115138104227bcf1d379ccde553fc60a8f862aa1f8c5b68fc8f65d4d675cdf1",
     ".agents/skills/sync/SKILL.md": "943489deddd1f31b02c27befb364b73eeabadcbc3b6ce99bb88d06e9b123b2b1",
+    ".codex/agents/sdlc-analista-funcional.toml": "571e8b957f71218bfda4b7dad11b0c01484e0dd10dc8f6f288134e892f212819",
     ".codex/agents/sdlc-qa.toml": "84718a9e335d2f0ba1afc9fcd8365661d0375a1210f7b41db15c48d467093cd5",
-    ".codex/agents/sdlc-revisor.toml": "8efa51666ec62c3226d6023e0fec1acfae4229c95222b4e500c6a2dcfcab2d5e",
+    ".codex/agents/sdlc-revisor.toml": "bd7e85696d492a841534eb248a7606e5ce8ae26dd9ba4137b2d4b64e974d9de8",
     ".codex/config.toml": "9a114ac95212c9390e49871ce6ed7eef0a5aa0d74ebc912b8b1c78dcddce6edb",
     "templates/codex/hooks.json": "efb6d638dbaa95fee5115fed190e5eb79327d9071d0f00f60ca60f9b3bebd52e",
     "tools/sdlc/activity.py": "a213ac6e3ef25fa22dc57b915b60977b8b6a6fc87dd89787ded82a0e97a4cb1a",
-    "tools/sdlc/framework-manifest.json": "c420029884d6c431b7097540d153ab952a29f4859e5debf61b41b10bdacdc520",
+    "tools/sdlc/framework-manifest.json": "06370b029023c399462bfdd60b390ee40322c5a1e0b29312e7c21a89e04d3dd1",
     "tools/sdlc/hook.py": "62edf66e82f477d546ba434a81f68bcfba263d49e7b0a8ed86fdf7c86e4647b8",
-    "tools/sdlc/model-policy.json": "152c508b1424b6fda613147d5140b32ba0d4eff519e7fe61ec94921c8b7fd557",
+    "tools/sdlc/model-policy.json": "0cfd4eb921b33c563d01f4a168d27e6c56b08b157b0b1bd776e1e43fb908a6d8",
     "tools/sdlc/project_settings.py": "2de656d6d686883d0b76d7a22e2cac735466cd7ccea076e7e9249b61917d025b",
     "tools/sdlc/publication.py": "9acffda2f40e5d2dfd05aac60ea255f519372d650bf9164f73d2258c2505bc5d",
     "tools/sdlc/publication_github.py": "584523d7093d98a96a504dc24e4a26ffcdeab1106dbf663842b31aa21124d08f",
@@ -28,14 +29,14 @@
   },
   "models": {
     "principal": "gpt-6-luna",
+    "sdlc-analista-funcional": "gpt-6.2-sol",
     "sdlc-qa": "gpt-6.2-sol",
     "sdlc-revisor": "gpt-6.2-sol"
   },
   "schema_version": 1,
   "source": "https://github.com/joseangelsosa/sdlc-framework.git",
   "source_model_files": {
-    ".codex/agents/sdlc-qa.toml": "d3d8eff94aeeac112a459edb232b65907bf162a0df6599f0218f8c51ef578611",
-    ".codex/config.toml": "74dff9cb679d0fe695874f573dd7d2bc1dbd800c31aa7124f2535fbd593acc93"
+    ".codex/agents/sdlc-revisor.toml": "29ea5740f34f08f06c973894343332b7ffa0ced82a53e3e4507d811a01d71577"
   },
-  "version": "v1.7.0"
+  "version": "v1.9.0"
 }

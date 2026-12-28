@@ -1,0 +1,19 @@
+{
+  "change": "vista-previa-cache",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T09:43:02.842227+00:00",
+  "duration_seconds": 0.33,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "265f5e3d76935b9b0dbda26308a89d8f1f680b8138c63748acbe228a7bee13b4",
+  "candidate_after": "265f5e3d76935b9b0dbda26308a89d8f1f680b8138c63748acbe228a7bee13b4",
+  "local_log": ".sdlc/local/b14ad76e-9cd0-4573-ae79-b49a365d7da3.log",
+  "type": "generic"
+}

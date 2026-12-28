@@ -57,12 +57,16 @@ OPERATIONS = {
 
 # Las operaciones de archivo pertenecen a la sesión y no al historial reversible.
 FILE_OPERATIONS = {
+    "create_guided_images": Operation("folder_zip", "Crear vídeo desde imágenes y guion"),
     "open_project": Operation("folder_open", "Abrir proyecto"),
     "save_project": Operation("save", "Guardar proyecto"),
 }
 
 RENDER_OPERATIONS = {
-    "preview": Operation("play_arrow", "Reproducir o pausar el montaje en vivo"),
+    "preview": Operation("play_arrow", "Reproducir el montaje"),
+    "preview_start": Operation("first_page", "Ir al inicio del montaje"),
+    "preview_pause": Operation("pause", "Pausar el montaje"),
+    "preview_end": Operation("last_page", "Ir al final del montaje"),
     "cancel_render": Operation("stop_circle", "Cancelar generación de vídeo"),
 }
 

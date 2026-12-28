@@ -1,0 +1,13 @@
+{
+  "huella": "ff485077263929ba6d29d73b2fed4a523ebd6270f7e3688e9032eeea1bbed8ca",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Modal de preparación y descarga de la copia ligera.",
+    "reglas": "La compresión habilita el perfil, su confirmación habilita la preparación y esta habilita la carga.",
+    "escenarios": "Avance sucesivo, cambio de perfil y nombre de descarga.",
+    "excepciones": "Una compresión fallida no habilita pasos posteriores y una respuesta anterior se invalida al cambiar perfil.",
+    "coherencia": "Se conserva el original para el montaje y la copia se descarga en formato MP4."
+  }
+}

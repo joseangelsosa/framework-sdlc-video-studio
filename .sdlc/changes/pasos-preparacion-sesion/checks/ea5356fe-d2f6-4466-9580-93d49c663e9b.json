@@ -1,0 +1,19 @@
+{
+  "change": "pasos-preparacion-sesion",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T09:56:13.664372+00:00",
+  "duration_seconds": 0.33,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "fde3ed7009da4039440df85fe73f160d94c2f3a2b46e101333835468d4b43b2e",
+  "candidate_after": "fde3ed7009da4039440df85fe73f160d94c2f3a2b46e101333835468d4b43b2e",
+  "local_log": ".sdlc/local/ea5356fe-d2f6-4466-9580-93d49c663e9b.log",
+  "type": "generic"
+}

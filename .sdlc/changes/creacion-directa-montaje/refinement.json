@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Separar la creación desde imágenes y guion de la edición de vídeo con IA.",
+    "alcance": "Panel de nuevo proyecto, perfiles y modal de sesión.",
+    "actores": "Persona que crea un vídeo.",
+    "reglas": "El prompt prioriza inicialmente el vídeo y permite elegir imágenes generadas. Un ZIP válido abre el montaje.",
+    "datos": "Perfil, prioridad visual y ZIP de sesión.",
+    "excepciones": "Una carga inválida conserva el modal. Las imágenes nuevas requieren autorización en la prioridad de vídeo.",
+    "escenarios": "Entradas separadas, prioridades visuales y ZIP válido o inválido.",
+    "fuentes": "Corrección de la persona y flujos existentes."
+  },
+  "preguntas": []
+}

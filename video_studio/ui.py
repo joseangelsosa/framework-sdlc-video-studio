@@ -17,7 +17,8 @@ from nicegui import run as background, ui
 
 from video_studio import content, music, narration
 from video_studio.help_center import create_help_center
-from video_studio.live_preview import playback_end, playback_plan, prepare_media
+from video_studio.live_preview import (image_preview_path, playback_end, playback_plan, prepare_image_preview,
+                                       prepare_media)
 from video_studio.edit_history import EditHistory
 from video_studio.editor_controls import set_track_volume, zoom_scale
 from video_studio.editor_session import current_editor as session_editor, current_hash as session_hash, fingerprint, is_dirty as session_dirty, new_session
@@ -26,8 +27,8 @@ from video_studio.operation_catalog import Description, FILE_OPERATIONS, RENDER_
 from video_studio.operation_progress import RenderCancellation, RenderCancelled, reserve_export
 from video_studio.pronunciation import from_rows, spoken_text
 from video_studio.ripple import toggle_link, toggle_subtitle_link, validate_links
-from video_studio.package_import import MAX_ZIP, create_from_package
-from video_studio import session_video, video_preparation, prompt_profiles, profile_cards
+from video_studio.package_import import MAX_ZIP, create_from_package, image_matches
+from video_studio import ai_package, session_video, video_preparation, prompt_profiles, profile_cards, transcriptions
 from video_studio.project import Project, asset_path, store_asset
 from video_studio.project_files import (SessionWorkspace, copy_legacy, default_project_directory, editor_state, project_filename,
                                         read_archive, write_archive, new_root)
@@ -97,6 +98,41 @@ def build_editor():
     state = new_session()
     history = EditHistory()
     workspace = SessionWorkspace()
+    preview_tasks = {}
+    preview_failures = set()
+    preview_slots = asyncio.Semaphore(1)
+
+    def schedule_image_previews():
+        project, root = state["project"], state["root"]
+        if not project or state["closing"]:
+            return
+        token, executable = state["track_token"], ffmpeg.value
+
+        async def prepare(reference, target):
+            try:
+                async with preview_slots:
+                    if state["closing"] or state["project"] is not project:
+                        return
+                    result = await background.io_bound(prepare_image_preview, root, reference, executable)
+                if not state["closing"] and state["project"] is project:
+                    with client:
+                        args = json.dumps([token, target.stem, image_route(str(result))])
+                        ui.run_javascript(f"window.videoStudioLive?.imagePrepared(...{args})")
+            except (OSError, ValueError, RuntimeError):
+                # La imagen original sigue disponible si FFmpeg no está configurado.
+                preview_failures.add((target, executable))
+            finally:
+                preview_tasks.pop(target, None)
+
+        for scene in project.scenes:
+            if not scene.image:
+                continue
+            try:
+                target = image_preview_path(root, scene.image)
+            except (OSError, ValueError):
+                continue
+            if not target.is_file() and target not in preview_tasks and (target, executable) not in preview_failures:
+                preview_tasks[target] = asyncio.create_task(prepare(scene.image, target))
 
     async def close_session():
         state["closing"] = True
@@ -105,6 +141,8 @@ def build_editor():
             cancellation.request()
         while state["busy"]:
             await asyncio.sleep(0.1)
+        if preview_tasks:
+            await asyncio.gather(*list(preview_tasks.values()), return_exceptions=True)
         await background.io_bound(workspace.close)
 
     client.on_delete(close_session)
@@ -154,6 +192,7 @@ def build_editor():
             data = await event.file.read()
             project, root = await background.io_bound(create_from_package, data, workspace.path)
             await activate(project, root, new=True)
+            focus_montage()
             finish_operation("Proyecto creado. Revisa las narraciones de cada bloque.")
             notify("Proyecto creado. Revisa las narraciones de cada bloque.",
                       type="positive", timeout=10000)
@@ -166,15 +205,24 @@ def build_editor():
             state["busy"] = False
             content_upload.reset()
 
+    image_profile = {"id": "imagenes"}
     with ui.dialog() as zip_dialog, ui.card().classes("w-full max-w-4xl"):
         ui.label("Crear vídeo desde imágenes y guion").classes("text-xl font-bold")
+        image_profile_select = ui.select({}, label="Perfil de imágenes y guion",
+            on_change=lambda e: select_image_profile(e.value)).classes("w-full")
+        with ui.expansion("Instrucciones generales de Video Studio", icon="rule").classes("w-full"):
+            ui.label(prompt_profiles.GENERAL_INSTRUCTIONS).classes("whitespace-pre-wrap")
+        with ui.expansion("Instrucciones específicas del perfil", icon="tune").classes("w-full"):
+            image_profile_instructions = ui.label("").classes("whitespace-pre-wrap")
+        with ui.expansion("Ver prompt completo que recibirá la IA", icon="description").classes("w-full"):
+            image_prompt_preview = ui.textarea("Prompt completo").props("readonly rows=12").classes("w-full")
         with ui.element("div").classes("grid grid-cols-1 md:grid-cols-2 gap-6 w-full"):
             with ui.column().classes("w-full gap-3"):
                 ui.label("1. Prepara el contenido con tu IA").classes("text-lg font-semibold")
                 ui.label("Copia el prompt y pégalo en tu IA. Responde sus preguntas sobre el vídeo, "
                          "las imágenes y el guion que ya tienes.")
                 ui.button("Copiar prompt", icon="content_copy",
-                          on_click=lambda: ui.clipboard.write(prompt_profiles.with_instructions(active_profile["value"], content.prompt())))
+                          on_click=lambda: ui.clipboard.write(image_prompt()))
                 ui.label("El prompt incluye el formato JSON. También puedes copiarlo por separado.")
                 ui.button("Copiar JSON", icon="content_copy",
                           on_click=lambda: ui.clipboard.write(content.example_json())).props("outline")
@@ -187,14 +235,219 @@ def build_editor():
                           on_rejected=lambda: notify("El ZIP supera el límite de 100 MiB", type="negative")
                           ).props("accept=.zip").classes("w-full")
         with ui.row():
-            ui.button("Cambiar perfil", on_click=lambda: (zip_dialog.close(), hub_dialog.open())).props("outline")
+            ui.button("Editar perfil", on_click=lambda: edit_card(image_profile["id"])).props("outline")
+            ui.button("Nuevo perfil", on_click=lambda: edit_card(mode="images")).props("outline")
+            restore_image_button = ui.button("Restaurar perfil original", on_click=lambda: restore_image_profile()).props("flat")
+            image_profile_upload = ui.upload(label="Importar perfil de imágenes", auto_upload=True,
+                on_upload=lambda e: upload_profile(e, "images"), max_file_size=128 * 1024
+                ).props("accept=.json flat").classes("max-w-xs")
             ui.button("Cerrar", on_click=zip_dialog.close).props("flat")
-    preparation = {"original": None, "proxy": None, "package": None, "source_id": None, "source_frames": None}
+
+    def image_prompt():
+        return prompt_profiles.with_instructions(profiles[image_profile["id"]], content.prompt())
+
+    def refresh_image_preview():
+        profile = profiles[image_profile["id"]]
+        image_profile_instructions.text = profile["title"] + "\n" + profile["instructions"]
+        image_prompt_preview.value = image_prompt()
+        restore_image_button.set_enabled(image_profile["id"] in prompt_profiles.defaults())
+
+    def select_image_profile(key):
+        if key in profiles and profiles[key]["mode"] == "images":
+            image_profile["id"] = key
+            refresh_image_preview()
+
+    def open_images_dialog():
+        options = {key: p["title"] for key, p in profiles.items() if p["mode"] == "images"}
+        image_profile_select.set_options(options, value=image_profile["id"])
+        refresh_image_preview()
+        zip_dialog.open()
+
+    def restore_image_profile():
+        restore_card(image_profile["id"])
+        refresh_image_preview()
+
+    def focus_montage():
+        ui.run_javascript("document.querySelector('.vs-timeline-area')?.scrollIntoView({block:'start', behavior:'smooth'})")
+
+    def open_default_guided():
+        image_profile["id"] = "imagenes"
+        open_images_dialog()
+
+    preparation = {"original": None, "original_name": None, "proxy": None, "package": None,
+                   "source_id": None, "source_frames": None, "step": 1, "visual_policy": "original",
+                   "transcript": None, "transcript_name": None, "transcript_bytes": None,
+                   "logo": None, "logo_name": None, "references": {}}
     preparation_dir = workspace.path / "preparacion-sesion"
+
+    def show_session_step(step):
+        preparation["step"] = step
+        session_step2.set_visibility(step >= 2)
+        session_step3.set_visibility(step >= 3)
+        session_step4.set_visibility(step >= 4)
+        if step >= 3:
+            refresh_prompt_preview()
+
+    def clear_session_response():
+        previous = preparation["package"]
+        if previous:
+            previous.unlink(missing_ok=True)
+        preparation["package"] = None
+        package_status.text = "Sin ZIP seleccionado."
+        package_download_status.text = "Descarga el paquete y adjúntalo a tu IA."
+        session_package_upload.reset()
+
+    def clear_session_transcript():
+        preparation["transcript"] = None
+        preparation["transcript_name"] = None
+        preparation["transcript_bytes"] = None
+        transcript_status.text = "Sin transcripción. La IA puede transcribir el vídeo."
+        remove_transcript.set_visibility(False)
+        transcript_upload.reset()
+
+    def remove_session_transcript():
+        if state["busy"]:
+            return
+        clear_session_transcript()
+        clear_session_response()
+        if preparation["step"] >= 3:
+            show_session_step(3)
+
+    async def upload_transcript(event):
+        if state["busy"] or state["closing"] or preparation["step"] < 3:
+            return
+        state["busy"] = True
+        begin_operation("Leyendo transcripción")
+        try:
+            data = await event.file.read()
+            text = await background.io_bound(transcriptions.read_transcript, event.file.name, data)
+            if text is None:
+                raise ValueError("No se pudo leer la transcripción.")
+            preparation["transcript"] = text
+            preparation["transcript_name"] = event.file.name
+            preparation["transcript_bytes"] = data
+            transcript_status.text = "Transcripción cargada · " + event.file.name
+            remove_transcript.set_visibility(True)
+            clear_session_response()
+            show_session_step(3)
+            finish_operation("Transcripción preparada")
+        except (OSError, ValueError, RuntimeError) as exc:
+            finish_operation(str(exc))
+            notify(str(exc), type="negative", timeout=10000)
+        finally:
+            state["busy"] = False
+            transcript_upload.reset()
+
+    def clear_session_logo():
+        preparation["logo"] = None
+        preparation["logo_name"] = None
+        logo_status.text = "Sin logo aportado."
+        remove_logo.set_visibility(False)
+        logo_upload.reset()
+
+    def remove_session_logo():
+        if state["busy"]:
+            return
+        clear_session_logo()
+        clear_session_response()
+        if preparation["step"] >= 3:
+            show_session_step(3)
+
+    def clear_session_references():
+        preparation["references"] = {}
+        reference_status.text = "Sin imágenes de referencia."
+        remove_references.set_visibility(False)
+        reference_upload.reset()
+
+    def remove_session_references():
+        if state["busy"]:
+            return
+        clear_session_references()
+        clear_session_response()
+        if preparation["step"] >= 3:
+            show_session_step(3)
+
+    async def upload_reference(event):
+        if state["busy"] or state["closing"] or preparation["step"] < 3:
+            return
+        try:
+            data = await event.file.read()
+            name = ai_package.safe_name(event.file.name)
+            references = preparation["references"]
+            if len(data) > transcriptions.MAX_FILE_SIZE or not image_matches(name, data):
+                raise ValueError("Selecciona imágenes PNG, JPG o WebP de hasta 5 MiB.")
+            if name in references:
+                raise ValueError("Ya hay una imagen de referencia con ese nombre.")
+            if len(references) >= 20 or sum(map(len, references.values())) + len(data) > 50 * 1024 ** 2:
+                raise ValueError("Se admiten hasta 20 imágenes y 50 MiB en total.")
+            references[name] = data
+            reference_status.text = "Imágenes de referencia · " + ", ".join(references)
+            remove_references.set_visibility(True)
+            clear_session_response()
+            show_session_step(3)
+        except (OSError, ValueError) as exc:
+            notify(str(exc), type="negative", timeout=10000)
+        finally:
+            reference_upload.reset()
+
+    async def upload_logo(event):
+        if state["busy"] or state["closing"] or preparation["step"] < 3:
+            return
+        try:
+            data = await event.file.read()
+            name = ai_package.safe_name(event.file.name)
+            if len(data) > transcriptions.MAX_FILE_SIZE or not image_matches(name, data):
+                raise ValueError("Selecciona un logo PNG, JPG o WebP de hasta 5 MiB.")
+            preparation["logo"] = data
+            preparation["logo_name"] = name
+            logo_status.text = "Logo aportado · " + name
+            remove_logo.set_visibility(True)
+            clear_session_response()
+            show_session_step(3)
+        except (OSError, ValueError) as exc:
+            notify(str(exc), type="negative", timeout=10000)
+        finally:
+            logo_upload.reset()
+
+    def confirm_session_profile():
+        if not preparation["original"]:
+            return
+        show_session_step(3)
+
+    def compression_status(message, fraction=None):
+        compression_message.text = message
+        if fraction is None:
+            compression_bar.props("indeterminate")
+            compression_percent.text = ""
+        else:
+            compression_bar.props(remove="indeterminate")
+            compression_bar.value = max(0, min(1, fraction))
+            compression_percent.text = f"{min(100, max(0, int(fraction * 100)))} %"
+
+    async def compress_with_progress(source, output):
+        updates = SimpleQueue()
+        compression_status("Comprimiendo el vídeo para el análisis…", 0)
+        worker = asyncio.create_task(background.io_bound(
+            video_preparation.prepare_proxy, source, output, ffmpeg.value, ffprobe.value, progress=updates.put))
+        while not worker.done():
+            latest = None
+            while True:
+                try:
+                    latest = updates.get_nowait()
+                except Empty:
+                    break
+            if latest is not None:
+                compression_status("Comprimiendo el vídeo para el análisis…", latest)
+            await asyncio.sleep(0.2)
+        await worker
+        compression_status("Comprobando el vídeo original…")
 
     async def save_preparation(event, kind):
         if state["busy"] or state["closing"]:
             notify("Espera a que termine la operación", type="warning")
+            return
+        if kind == "package" and preparation["step"] < 4:
+            notify("Prepara primero el contenido para la IA", type="warning")
             return
         suffix = Path(event.file.name).suffix.lower()
         allowed = {".zip"} if kind == "package" else video_preparation.VIDEO_EXTENSIONS
@@ -203,6 +456,11 @@ def build_editor():
             return
         state["busy"] = True
         begin_operation("Preparando copia ligera" if kind == "proxy" else "Cargando archivo")
+        should_import = False
+        if kind == "proxy":
+            compression_title.text = "Preparando el vídeo"
+            compression_status("Guardando el vídeo original…")
+            compression_dialog.open()
         source = None
         output = None
         try:
@@ -210,23 +468,32 @@ def build_editor():
             source = preparation_dir / (uuid4().hex + suffix)
             await event.file.save(source)
             if kind == "proxy":
-                output = preparation_dir / (uuid4().hex + ".mp4")
-                await background.io_bound(video_preparation.prepare_proxy, source, output, ffmpeg.value, ffprobe.value)
+                output = preparation_dir / uuid4().hex / video_preparation.proxy_filename(event.file.name)
+                await compress_with_progress(source, output)
                 from video_studio.video_clips import inspect_video
                 source_frames, _ = await background.io_bound(inspect_video, source, ffprobe.value)
-                preparation.update(original=source, proxy=output, source_id=uuid4().hex, source_frames=source_frames)
+                clear_session_response()
+                clear_session_transcript()
+                clear_session_logo()
+                clear_session_references()
+                preparation.update(original=source, original_name=event.file.name, proxy=output,
+                                   source_id=uuid4().hex, source_frames=source_frames)
+                preparation["visual_policy"] = "original"
+                visual_policy_radio.value = "original"
                 proxy_download.set_enabled(True)
                 copy_session_prompt.set_enabled(True)
                 start_ai.set_enabled(True)
                 preparation_status.text = "Original conservado. Prepara la copia y el prompt para tu IA."
+                show_session_step(2)
             else:
                 previous = preparation[kind]
                 if previous:
                     previous.unlink(missing_ok=True)
                 preparation[kind] = source
-                package_status.text = "ZIP preparado para montar la sesión."
+                package_status.text = "Validando e importando el ZIP…"
+                should_import = True
             finish_operation("Archivo preparado")
-        except (OSError, ValueError, RuntimeError) as exc:
+        except Exception as exc:
             if source:
                 source.unlink(missing_ok=True)
             if output:
@@ -234,21 +501,79 @@ def build_editor():
             finish_operation(str(exc))
             notify(str(exc), type="negative", timeout=10000)
         finally:
+            if kind == "proxy":
+                compression_dialog.close()
             state["busy"] = False
+        if should_import:
+            await import_session()
 
     def download_proxy():
         if preparation["proxy"] and preparation["proxy"].is_file():
-            ui.download(str(preparation["proxy"]), filename=video_preparation.PROXY_NAME)
+            ui.download(str(preparation["proxy"]),
+                        filename=video_preparation.proxy_filename(preparation["original_name"]))
+
+    def build_prepared_prompt():
+        prompt = prompt_profiles.with_instructions(active_profile["value"],
+            session_video.mixed_prompt(preparation["source_id"], preparation["source_frames"], preparation["visual_policy"]),
+            visual_policy=preparation["visual_policy"])
+        if preparation["logo_name"]:
+            prompt += "\nSe adjunta un logo aportado por la persona en la carpeta logo. Comprueba su relación con la grabación.\n"
+        if preparation["references"]:
+            prompt += ("\nSe adjuntan imágenes de referencia en la carpeta referencias. Úsalas si la prioridad visual lo permite. "
+                       "Si usas alguna, inclúyela en el ZIP de respuesta con el nombre indicado en visual.image.\n")
+        return transcriptions.with_transcript(prompt, preparation["transcript"])
+
+    def refresh_prompt_preview():
+        profile = active_profile["value"]
+        specific_instructions.text = profile["title"] + "\n" + profile["instructions"]
+        visual_instructions.text = prompt_profiles.VISUAL_POLICIES[preparation["visual_policy"]]["instructions"]
+        if preparation["source_id"]:
+            prompt_preview.value = build_prepared_prompt()
+
+    def change_visual_policy(key):
+        if key not in prompt_profiles.VISUAL_POLICIES or key == preparation["visual_policy"]:
+            return
+        preparation["visual_policy"] = key
+        if preparation["step"] >= 3:
+            clear_session_response()
+            show_session_step(3)
 
     def copy_prepared_prompt():
-        if preparation["source_id"]:
-            ui.clipboard.write(prompt_profiles.with_instructions(active_profile["value"],
-                session_video.mixed_prompt(preparation["source_id"], preparation["source_frames"])))
+        if preparation["source_id"] and not state["busy"]:
+            ui.clipboard.write(build_prepared_prompt())
 
-    def prepare_for_ai():
-        copy_prepared_prompt()
-        download_proxy()
-        preparation_status.text = "Prompt copiado y copia disponible para descargar. Mantén este modal abierto."
+    def continue_after_manual():
+        if preparation["step"] >= 3 and not state["busy"]:
+            show_session_step(4)
+
+    async def prepare_for_ai():
+        if state["busy"] or preparation["step"] < 3 or not preparation["original"]:
+            return
+        prompt = build_prepared_prompt()
+        proxy = preparation["proxy"]
+        name = ai_package.safe_name("VideoStudio-IA-" + proxy.stem.removeprefix("VideoStudio-Light-") + ".zip")
+        destination = preparation_dir / preparation["source_id"] / name
+        state["busy"] = True
+        begin_operation("Preparando paquete para la IA")
+        compression_title.text = "Preparando el paquete"
+        compression_status("Reuniendo el vídeo ligero, el prompt y los adjuntos…")
+        compression_dialog.open()
+        try:
+            result = await background.io_bound(ai_package.write_ai_package, destination, proxy, prompt,
+                preparation["transcript_bytes"], preparation["transcript_name"],
+                preparation["logo"], preparation["logo_name"], preparation["references"])
+            if result is None:
+                raise ValueError("No se pudo preparar el paquete.")
+            ui.download(str(result), filename=name)
+            package_download_status.text = "Paquete preparado. Adjunta el ZIP a tu IA y sigue las instrucciones de LEEME.txt."
+            show_session_step(4)
+            finish_operation("Paquete preparado")
+        except (OSError, ValueError, RuntimeError) as exc:
+            finish_operation(str(exc))
+            notify(str(exc), type="negative", timeout=10000)
+        finally:
+            compression_dialog.close()
+            state["busy"] = False
 
     async def import_session():
         if state["busy"] or state["closing"]:
@@ -267,7 +592,8 @@ def build_editor():
             project, root = await background.io_bound(session_video.create_from_session, preparation["package"],
                                                        workspace.path, ffprobe.value, preparation["original"],
                                                        preparation["source_id"], ffmpeg.value)
-            await activate(project, root, new=True, keep_session_dialog=True)
+            await activate(project, root, new=True)
+            focus_montage()
             package_status.text = "Sesión montada sobre el original conservado."
             finish_operation("Sesión creada")
             notify("Sesión creada. Revisa las narraciones y el montaje.", type="positive", timeout=10000)
@@ -275,6 +601,8 @@ def build_editor():
             if root is not None and root != state["root"]:
                 await background.io_bound(workspace.release, root)
             finish_operation(str(exc))
+            clear_session_response()
+            package_status.text = "No se pudo importar el ZIP. Corrígelo y vuelve a subirlo."
             notify(str(exc), type="negative", timeout=10000)
         finally:
             state["busy"] = False
@@ -283,85 +611,166 @@ def build_editor():
     active_profile = {"value": profiles["demo-corta"]}
     draft = {"id": None}
 
+    with ui.dialog().props("persistent") as compression_dialog, ui.card().classes("w-full max-w-md").props(
+            'data-compression-progress role="status" aria-live="polite"'):
+        compression_title = ui.label("Preparando el vídeo").classes("text-xl font-bold")
+        compression_message = ui.label("")
+        compression_bar = ui.linear_progress(value=0, show_value=False).classes("w-full")
+        compression_percent = ui.label("").classes("text-sm")
+        ui.label("Espera a que termine la preparación para continuar.").classes("text-sm")
+
+    ui.add_body_html("""<script>
+    document.addEventListener('keydown', event => {
+      if (!document.querySelector('.q-dialog [data-compression-progress]')) return;
+      event.stopImmediatePropagation();
+      if ([' ', 'Enter', 'Escape', 'Tab', 'ArrowLeft', 'ArrowRight', 'Delete', 'Backspace'].includes(event.key)) {
+        event.preventDefault();
+      }
+    }, true);
+    </script>""")
+
     with ui.dialog().props("persistent") as session_dialog, ui.card().classes("w-full max-w-6xl max-h-[90vh] overflow-auto"):
         ui.label("Preparar vídeo con tu IA").classes("text-xl font-bold")
         ui.label("1. Prepara el original").classes("text-lg font-semibold")
         ui.label("Sube la grabación. Video Studio conservará el original para editarlo.")
-        ui.upload(label="Comprimir vídeo original", auto_upload=True,
+        ui.upload(label="Subir vídeo original", auto_upload=True,
                   on_upload=lambda e: save_preparation(e, "proxy"),
                   max_file_size=video_preparation.MAX_ORIGINAL).props("accept=video/*,.mkv").classes("w-full")
         preparation_status = ui.label("Esperando el vídeo original.")
-        ui.separator()
-        ui.label("2. Elige el tipo de prompt").classes("text-lg font-semibold")
-        ui.label("Elige una tarjeta. Copiar crea otro perfil editable. Editar y restaurar están disponibles en cada tarjeta.")
-        step2_cards = ui.column().classes("w-full")
-        selected_profile_label = ui.label("")
-        ui.label("Copia las instrucciones del perfil elegido y adjunta la copia ligera a tu IA.")
+        with ui.column().classes("w-full") as session_step2:
+            ui.separator()
+            ui.label("2. Elige el tipo de prompt").classes("text-lg font-semibold")
+            ui.label("Elige una tarjeta y confirma el perfil para continuar.")
+            step2_cards = ui.column().classes("w-full")
+            selected_profile_label = ui.label("")
+            ui.button("Confirmar perfil", icon="check", on_click=confirm_session_profile)
+        with ui.column().classes("w-full") as session_step3:
+            ui.separator()
+            ui.label("3. Prepara el contenido para tu IA").classes("text-lg font-semibold")
+            ui.label("Prioridad de las imágenes").classes("text-lg font-semibold")
+            ui.label("Elige qué recursos debe priorizar la IA al preparar el montaje.")
+            visual_policy_radio = ui.radio({key: value["title"] for key, value in prompt_profiles.VISUAL_POLICIES.items()},
+                     value=preparation["visual_policy"],
+                     on_change=lambda e: change_visual_policy(e.value))
+            with ui.expansion("Instrucciones de prioridad visual", icon="visibility").classes("w-full"):
+                visual_instructions = ui.label("").classes("whitespace-pre-wrap")
+            ui.label("Puedes añadir una transcripción VTT, DOC o DOCX. Máximo 5 MiB.")
+            transcript_upload = ui.upload(label="Añadir transcripción opcional", auto_upload=True,
+                on_upload=upload_transcript, max_file_size=transcriptions.MAX_FILE_SIZE,
+                on_rejected=lambda: notify("Selecciona un archivo VTT, DOC o DOCX de hasta 5 MiB.", type="negative")
+                ).props("accept=.vtt,.doc,.docx").classes("w-full")
+            transcript_status = ui.label("Sin transcripción. La IA puede transcribir el vídeo.")
+            remove_transcript = ui.button("Quitar transcripción", icon="delete",
+                                          on_click=remove_session_transcript).props("flat")
+            remove_transcript.set_visibility(False)
+            ui.label("Puedes añadir imágenes existentes para que la IA valore su uso. Hasta 20 imágenes PNG, JPG o WebP.")
+            reference_upload = ui.upload(label="Añadir imagen de referencia", auto_upload=True,
+                on_upload=upload_reference, max_file_size=transcriptions.MAX_FILE_SIZE,
+                on_rejected=lambda: notify("Selecciona una imagen PNG, JPG o WebP de hasta 5 MiB.", type="negative")
+                ).props("accept=.png,.jpg,.jpeg,.webp").classes("w-full")
+            reference_status = ui.label("Sin imágenes de referencia.")
+            remove_references = ui.button("Quitar todas las referencias", icon="delete",
+                                          on_click=remove_session_references).props("flat")
+            remove_references.set_visibility(False)
+            ui.label("Si tienes el logo de la empresa, puedes adjuntarlo al paquete.")
+            logo_upload = ui.upload(label="Añadir logo opcional", auto_upload=True, on_upload=upload_logo,
+                max_file_size=transcriptions.MAX_FILE_SIZE,
+                on_rejected=lambda: notify("Selecciona un logo PNG, JPG o WebP de hasta 5 MiB.", type="negative")
+                ).props("accept=.png,.jpg,.jpeg,.webp").classes("w-full")
+            logo_status = ui.label("Sin logo aportado.")
+            remove_logo = ui.button("Quitar logo", icon="delete", on_click=remove_session_logo).props("flat")
+            remove_logo.set_visibility(False)
+            with ui.expansion("Instrucciones generales de Video Studio", icon="rule").classes("w-full"):
+                ui.label(prompt_profiles.GENERAL_INSTRUCTIONS).classes("whitespace-pre-wrap")
+            with ui.expansion("Instrucciones específicas del perfil", icon="tune").classes("w-full"):
+                specific_instructions = ui.label("").classes("whitespace-pre-wrap")
+            with ui.expansion("Ver prompt completo que recibirá la IA", icon="description").classes("w-full"):
+                prompt_preview = ui.textarea("Prompt completo").props("readonly rows=12").classes("w-full")
+            ui.label("El paquete incluye el vídeo ligero, el prompt y los adjuntos disponibles. "
+                     "El original permanece en Video Studio.")
+            with ui.row():
+                start_ai = ui.button("Descargar paquete para la IA", icon="folder_zip", on_click=prepare_for_ai)
+                start_ai.set_enabled(False)
+                proxy_download = ui.button("Descargar copia ligera", icon="download", on_click=download_proxy).props("outline")
+                proxy_download.set_enabled(False)
+                copy_session_prompt = ui.button("Copiar prompt", icon="content_copy", on_click=copy_prepared_prompt).props("outline")
+                copy_session_prompt.set_enabled(False)
+            package_download_status = ui.label("Descarga el paquete y adjúntalo a tu IA.")
+            ui.button("Continuar con archivos separados", on_click=continue_after_manual).props("flat")
+        with ui.column().classes("w-full") as session_step4:
+            ui.separator()
+            ui.label("4. Carga la respuesta").classes("text-lg font-semibold")
+            ui.label("El ZIP contiene session.json, las cortinillas y las imágenes generadas que use el montaje. No necesita vídeo.")
+            ui.label("La app extrae las capturas del original y usa sus clips según los tiempos del JSON.")
+            session_package_upload = ui.upload(label="Seleccionar ZIP de sesión", auto_upload=True,
+                      on_upload=lambda e: save_preparation(e, "package"),
+                      max_file_size=session_video.MAX_SESSION_ZIP).props("accept=.zip").classes("w-full")
+            package_status = ui.label("Sin ZIP seleccionado.")
         with ui.row():
-            start_ai = ui.button("Preparar para la IA", icon="content_copy", on_click=prepare_for_ai)
-            start_ai.set_enabled(False)
-            proxy_download = ui.button("Descargar copia ligera", icon="download", on_click=download_proxy).props("outline")
-            proxy_download.set_enabled(False)
-            copy_session_prompt = ui.button("Copiar prompt", icon="content_copy", on_click=copy_prepared_prompt).props("outline")
-            copy_session_prompt.set_enabled(False)
-        ui.separator()
-        ui.label("3. Carga la respuesta").classes("text-lg font-semibold")
-        ui.label("El ZIP contiene session.json, las cortinillas y las imágenes generadas que use el montaje. No necesita vídeo.")
-        ui.label("La app extrae las capturas del original y usa sus clips según los tiempos del JSON.")
-        ui.upload(label="Seleccionar ZIP de sesión", auto_upload=True,
-                  on_upload=lambda e: save_preparation(e, "package"),
-                  max_file_size=session_video.MAX_SESSION_ZIP).props("accept=.zip").classes("w-full")
-        package_status = ui.label("Sin ZIP seleccionado.")
-        with ui.row():
-            ui.button("Montar sesión", icon="movie", on_click=import_session)
-            ui.button("Cerrar", on_click=session_dialog.close).props("flat")
+            ui.button("Salir de la preparación", on_click=lambda: session_dialog.close() if not state["busy"] else None).props("flat")
+    show_session_step(1)
 
     def refresh_cards():
+        session_profiles = {key: p for key, p in profiles.items() if p["mode"] == "session"}
         for container, context in ((hub_cards, "hub"), (step2_cards, "session")):
             container.clear()
             with container:
-                profile_cards.render_cards(profiles, active_profile["value"]["id"],
+                profile_cards.render_cards(session_profiles, active_profile["value"]["id"],
                     lambda key, context=context: choose_card(key, context), copy_card, edit_card,
                     export_card, restore_card, prompt_profiles.defaults())
         selected_profile_label.text = "Perfil elegido · " + active_profile["value"]["title"]
+
+    def select_profile(item):
+        if active_profile["value"] != item and preparation["step"] >= 3:
+            clear_session_response()
+            show_session_step(2)
+        active_profile["value"] = item
 
     def persist_card(item):
         updated = {**profiles, item["id"]: item}
         prompt_profiles.save_profiles(updated)
         profiles.update(updated)
         if active_profile["value"]["id"] == item["id"]:
-            active_profile["value"] = item
+            select_profile(item)
         refresh_cards()
 
     def choose_card(key, context):
         item = profiles[key]
-        active_profile["value"] = item
+        if item["mode"] != "session":
+            return
+        select_profile(item)
         refresh_cards()
         if context == "hub":
+            if preparation["original"]:
+                clear_session_response()
+                show_session_step(2)
             hub_dialog.close()
-            (zip_dialog if item["mode"] == "images" else session_dialog).open()
-        elif item["mode"] == "images":
-            session_dialog.close()
-            zip_dialog.open()
+            session_dialog.open()
         else:
             notify("Perfil elegido · " + item["title"], type="positive")
+
+    def open_session_hub():
+        if active_profile["value"]["mode"] != "session":
+            select_profile(profiles["demo-corta"])
+            refresh_cards()
+        hub_dialog.open()
 
     def copy_card(key):
         try:
             copied = prompt_profiles.copy_profile(profiles[key], profiles)
             persist_card(copied)
-            active_profile["value"] = copied
+            select_profile(copied)
             refresh_cards()
             notify("Perfil copiado · " + copied["title"], type="positive")
         except (OSError, ValueError, TypeError) as exc:
             notify(str(exc), type="negative")
 
-    def edit_card(key=None):
+    def edit_card(key=None, mode="session"):
         item = profiles.get(key)
         draft["id"] = key
         profile_title.value = item["title"] if item else ""
-        profile_mode.value = item["mode"] if item else "session"
-        profile_mode.set_enabled(item is None)
+        profile_mode.value = item["mode"] if item else mode
+        profile_mode.set_enabled(False)
         profile_instructions.value = item["instructions"] if item else ""
         edit_profile_dialog.open()
 
@@ -374,6 +783,9 @@ def build_editor():
             else:
                 item = prompt_profiles.new_profile(profile_title.value, profile_mode.value, profile_instructions.value)
             persist_card(item)
+            if item["mode"] == "images":
+                image_profile["id"] = item["id"]
+                open_images_dialog()
             edit_profile_dialog.close()
             notify("Perfil guardado", type="positive")
         except (OSError, ValueError, TypeError) as exc:
@@ -391,19 +803,24 @@ def build_editor():
     def export_card(key):
         ui.download(prompt_profiles.export_profile(profiles[key]), filename=key + ".json")
 
-    async def upload_profile(event):
+    async def upload_profile(event, mode="session"):
         try:
             item = prompt_profiles.import_profile(json.loads((await event.file.read()).decode("utf-8-sig")))
+            if item["mode"] != mode:
+                raise ValueError("El perfil pertenece a otro flujo de creación.")
             persist_card(item)
+            if mode == "images":
+                image_profile["id"] = item["id"]
+                open_images_dialog()
             notify("Perfil importado", type="positive")
         except (OSError, ValueError, TypeError, UnicodeError) as exc:
             notify(str(exc), type="negative")
         finally:
-            profile_upload.reset()
+            (image_profile_upload if mode == "images" else profile_upload).reset()
 
     with ui.dialog() as hub_dialog, ui.card().classes("w-full max-w-6xl max-h-[90vh] overflow-auto"):
-        ui.label("Crear video con apoyo de tu IA").classes("text-xl font-bold")
-        ui.label("Elige una tarjeta para preparar el vídeo. Cada perfil incluye instrucciones para tu IA.")
+        ui.label("Editar vídeo con prompt de IA").classes("text-xl font-bold")
+        ui.label("Elige el tipo de grabación que quieres editar. Cada perfil incluye instrucciones para tu IA.")
         hub_cards = ui.column().classes("w-full")
         with ui.row().classes("items-center"):
             ui.button("Nuevo perfil", icon="add", on_click=lambda: edit_card())
@@ -455,6 +872,7 @@ def build_editor():
     def save(operation, **context):
         entry = operation if isinstance(operation, Description) else description(operation, **context)
         save_working()
+        schedule_image_previews()
         if history.record(state["project"], entry.text, entry.icon):
             history_panel.refresh()
         player.refresh()
@@ -467,7 +885,7 @@ def build_editor():
         status.text = "Vista previa en vivo"
         status.update()
 
-    async def activate(project, root, new=False, editor_values=None, saved=False, keep_session_dialog=False):
+    async def activate(project, root, new=False, editor_values=None, saved=False):
         if new:
             try:
                 await background.io_bound(music.prepare_default, project, root, ffprobe.value)
@@ -487,12 +905,16 @@ def build_editor():
         editor.refresh()
         details.refresh()
         zip_dialog.close()
-        if not keep_session_dialog:
-            session_dialog.close()
+        session_dialog.close()
         open_dialog.close()
         update_dirty()
         update_status()
+        schedule_image_previews()
         if previous_root != root:
+            previous_tasks = [task for path, task in preview_tasks.items()
+                              if previous_root and path.is_relative_to(Path(previous_root))]
+            if previous_tasks:
+                await asyncio.gather(*previous_tasks, return_exceptions=True)
             try:
                 await background.io_bound(workspace.release, previous_root)
             except OSError as exc:
@@ -867,6 +1289,7 @@ def build_editor():
             state["selected_ids"] = []
             state["selected"] = None
             save_working()
+            schedule_image_previews()
             details_dialog.close()
             editor.refresh()
             update_status()
@@ -1209,15 +1632,20 @@ def build_editor():
             return
         plan = playback_plan(project, state["root"], image_route, state["track_token"], fingerprint(project))
         encoded = escape(json.dumps(plan, ensure_ascii=True), quote=True)
+        def transport_button(action, operation):
+            spec = RENDER_OPERATIONS[operation]
+            label = escape(spec.template, quote=True)
+            return (f'<button type="button" class="vs-transport-button" data-live-action="{action}" '
+                    f'aria-label="{label}" title="{label}"><span class="material-icons" '
+                    f'aria-hidden="true">{spec.icon}</span></button>')
+        controls = "".join(transport_button(action, operation) for action, operation in (
+            ("start", "preview_start"), ("play", "preview"), ("pause", "preview_pause"), ("end", "preview_end")))
         ui.html(
             f'<div data-live-plan="{encoded}">'
             '<div class="vs-preview vs-live-stage" data-live-stage>'
             '<div class="vs-live-subtitle" data-live-subtitle></div>'
             '<div class="vs-live-message" data-live-message role="status"></div>'
-            '</div><button type="button" class="q-btn q-btn-item" data-live-toggle '
-            f'aria-label="Reproducir montaje" title="{RENDER_OPERATIONS["preview"].template} (Espacio)">'
-            f'<span class="material-icons">{RENDER_OPERATIONS["preview"].icon}</span> '
-            '<span data-live-label>Reproducir</span></button></div>',
+            f'</div><div class="vs-transport" role="group" aria-label="Controles de reproducción">{controls}</div></div>',
             sanitize=False).classes("w-full")
 
     @ui.refreshable
@@ -1786,9 +2214,13 @@ def build_editor():
         with ui.element("div").classes("vs-top"):
             with ui.element("div").classes("vs-section vs-project-panel"):
                 ui.label("Nuevo proyecto").classes("vs-section-title")
-                described(ui.button("Crear video con apoyo de tu IA", icon="auto_awesome",
-                                    on_click=lambda: choose_project(hub_dialog.open)).props("outline"),
-                          "Crear video con apoyo de tu IA")
+                described(ui.button("Editar vídeo con prompt de IA", icon="auto_awesome",
+                                    on_click=lambda: choose_project(open_session_hub)).props("outline"),
+                          "Editar vídeo con prompt de IA")
+                described(ui.button(FILE_OPERATIONS["create_guided_images"].template,
+                                    icon=FILE_OPERATIONS["create_guided_images"].icon,
+                                    on_click=lambda: choose_project(open_default_guided)).props("outline"),
+                          FILE_OPERATIONS["create_guided_images"].template)
                 described(ui.button("Editar vídeo", icon="movie_edit", on_click=lambda: choose_project(lambda: ui.timer(0.01, create_video_project, once=True))).props("outline"), "Crear un proyecto de edición de vídeo")
                 with ui.row().classes("items-center gap-1"):
                     described(ui.button(icon=FILE_OPERATIONS["open_project"].icon,
@@ -1874,7 +2306,7 @@ def build_editor():
             cancel_button = ui.button("Cancelar", icon=RENDER_OPERATIONS["cancel_render"].icon,
                                       on_click=cancel_render).props("flat dense color=white")
             cancel_button.set_visibility(False)
-        operation_bar = ui.linear_progress(value=0, show_value=False).classes("w-full")
+        operation_bar = ui.linear_progress(value=0, show_value=False).classes("w-full").props("data-operation-progress")
         operation_bar.set_visibility(False)
 
 

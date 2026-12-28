@@ -45,6 +45,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 
 | Operación | Icono | Texto |
 |---|---|---|
+| create_guided_images | folder_zip | Crear vídeo desde imágenes y guion |
 | open_project | folder_open | Abrir proyecto |
 | save_project | save | Guardar proyecto |
 
@@ -52,5 +53,8 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 
 | Operación | Icono | Texto |
 |---|---|---|
-| preview | play_arrow | Reproducir o pausar el montaje en vivo |
+| preview | play_arrow | Reproducir el montaje |
+| preview_start | first_page | Ir al inicio del montaje |
+| preview_pause | pause | Pausar el montaje |
+| preview_end | last_page | Ir al final del montaje |
 | cancel_render | stop_circle | Cancelar generación de vídeo |

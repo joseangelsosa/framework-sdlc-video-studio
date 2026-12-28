@@ -103,7 +103,8 @@ async def cancellation_flow():
                 await wait_for(lambda: len(calls) == 1 and has_label("Vídeo guardado en " + str(calls[0][0])))
                 previous = calls[0][0]
                 assert previous.is_file() and not cancel.visible
-                bar = next(e for e in user.client.elements.values() if isinstance(e, ui.linear_progress))
+                bar = next(e for e in user.client.elements.values()
+                           if isinstance(e, ui.linear_progress) and "data-operation-progress" in e.props)
                 assert not bar.visible
                 assert has_label("Vídeo guardado en " + str(previous))
 

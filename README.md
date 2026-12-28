@@ -127,4 +127,4 @@ Las imágenes contiguas se disuelven durante un máximo de medio segundo. Los hu
 
 ### Vista previa en vivo
 
-Sitúa el cursor en Montaje para inspeccionar el fotograma. Pulsa Espacio o Reproducir para iniciar o pausar la reproducción. El visor incluye las disoluciones entre clips y las pistas activas. Las cortinillas de los extremos y el fundido final de música se aplican al exportar. Si un recurso falla, busca otra posición.
+Sitúa el cursor en Montaje para inspeccionar el fotograma. Los cuatro controles permiten ir al inicio, reproducir, pausar e ir al final. Espacio alterna reproducción y pausa. Las imágenes se preparan en segundo plano para la vista previa y siguen disponibles en su formato original si la caché falla. En ventanas pequeñas puedes desplazarte hasta las pistas. El visor incluye las disoluciones entre clips y las pistas activas. Las cortinillas de los extremos y el fundido final de música se aplican al exportar. Si un recurso falla, busca otra posición.

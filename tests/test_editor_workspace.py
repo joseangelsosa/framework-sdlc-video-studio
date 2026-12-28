@@ -56,7 +56,9 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(video_range(self.project), (10, 100))
 
     def test_frame_and_marks(self):
-        self.assertIn("177.7778dvh", STYLE_AND_SCRIPT)
+        self.assertIn("overflow:auto", STYLE_AND_SCRIPT)
+        self.assertIn(".vs-timeline-area", STYLE_AND_SCRIPT)
+        self.assertIn("48dvh", STYLE_AND_SCRIPT)
         self.assertIn(".vs-player-panel", STYLE_AND_SCRIPT)
         html = timeline_html(self.project, None)
         self.assertIn("vs-range-mark start", html)
@@ -68,7 +70,9 @@ class WorkspaceTests(unittest.TestCase):
         self.assertIn("ui.dark_mode(True)", source)
         self.assertIn("on_click=dark.toggle", source)
         self.assertIn('data-live-plan', source)
-        self.assertIn('data-live-toggle', source)
+        self.assertIn('data-live-action', source)
+        for action in ("start", "play", "pause", "end"):
+            self.assertIn(f'("{action}",', source)
         self.assertIn('ui.button("Exportar"', source)
         self.assertIn("set_automatic(project)", source)
 

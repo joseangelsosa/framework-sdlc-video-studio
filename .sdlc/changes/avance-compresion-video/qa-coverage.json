@@ -1,0 +1,32 @@
+{
+  "refinement": "f19eb76a48d7b028aa5cd88bb42f03ec0620f341c51f7e69c020fcf1997d263d",
+  "scenarios": {
+    "video-compression-progress::Avance de preparación del vídeo::Error de preparación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_compression_error"
+        }
+      ]
+    },
+    "video-compression-progress::Avance de preparación del vídeo::Preparación terminada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_compression_success"
+        }
+      ]
+    },
+    "video-compression-progress::Avance de preparación del vídeo::Compresión en curso": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_compression_progress"
+        }
+      ]
+    }
+  }
+}

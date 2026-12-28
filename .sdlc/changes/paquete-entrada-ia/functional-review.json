@@ -1,0 +1,13 @@
+{
+  "huella": "0e86be5c7ff02077ad2027668ccb409df8837703963e36ae39b2832642ef5795",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Paquete de entrada y composición del prompt en el modal de sesión.",
+    "reglas": "La descarga contiene el vídeo ligero y los adjuntos disponibles, incluidas imágenes de referencia. El original se conserva localmente.",
+    "escenarios": "Descarga, selección de visuales y validación de marca.",
+    "excepciones": "Si no hay logo claro se solicita o busca y valida antes de usarlo.",
+    "coherencia": "El ZIP de respuesta mantiene el contrato de importación."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "refinement": "6ecd2c7928c81221cf2b12eda811abd2f08e07376eda78323c0dada5358fcfd5",
+  "scenarios": {
+    "session-transcript-upload::Transcripción opcional de sesión::Archivo incompatible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_transcript_invalid_and_reset"
+        }
+      ]
+    },
+    "session-transcript-upload::Transcripción opcional de sesión::Cambio de transcripción": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_transcript_invalid_and_reset"
+        }
+      ]
+    },
+    "session-transcript-upload::Transcripción opcional de sesión::Archivo válido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_transcript_valid"
+        }
+      ]
+    }
+  }
+}

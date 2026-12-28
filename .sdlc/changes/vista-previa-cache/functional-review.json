@@ -1,0 +1,13 @@
+{
+  "huella": "6972aed30654cb943981d76646d8bff05e6e04aa7b0a0c6b65033d82afe375d5",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Distribución, transporte y preparación de imágenes de vista previa.",
+    "reglas": "La caché se prepara sin bloquear y el original permanece visible.",
+    "escenarios": "Ventana pequeña, inicio, reproducción, pausa, fin e imagen nueva.",
+    "excepciones": "Si la conversión falla se conserva la imagen original.",
+    "coherencia": "El transporte conserva el reloj de fotogramas existente."
+  }
+}

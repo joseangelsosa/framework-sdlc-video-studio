@@ -11,6 +11,7 @@ class Element {
     this.readyState = 0; this.seeking = false;
     this.classList = {contains: name => this.className.split(' ').includes(name)};
   }
+  querySelectorAll(selector) { return selector === '[data-live-action]' ? buttons : []; }
   addEventListener(name, fn) { this.listeners[name] = fn; }
   fire(name) { this.listeners[name]?.(); }
   setAttribute(name, value) { this[name] = value; }
@@ -22,12 +23,13 @@ class Element {
   load() {}
 }
 let host = new Element(), stage = new Element(), message = new Element(), subtitle = new Element();
-let button = new Element(), label = new Element(), marker = new Element(), canvas = new Element();
-button.querySelector = () => label;
+const buttons = ['start','play','pause','end'].map(action => {
+  const button = new Element('button'); button.dataset.liveAction = action; return button;
+});
+let marker = new Element(), canvas = new Element();
 canvas.dataset.scale = '70'; canvas.querySelector = () => marker;
 host.querySelector = selector => ({
   '[data-live-stage]':stage, '[data-live-message]':message, '[data-live-subtitle]':subtitle,
-  '[data-live-toggle]':button
 }[selector]);
 const plan = {
   token:'project', revision:'one', fps:30, end:120, frame:0,
@@ -99,13 +101,16 @@ tick(16);
 window.videoStudioLive.seek(119);
 tick(100);
 assert.equal(reports.at(-1)[1].frame, 120);
-assert.equal(label.textContent, 'Reproducir');
-window.videoStudioLive.seek(140);
-const count = reports.length;
+assert.equal(buttons[1].disabled, false);
+assert.equal(buttons[2].disabled, true);
+window.videoStudioLive.seek(120, true);
 window.videoStudioLive.toggle();
 tick(100);
-assert.equal(reports.length, count);
-assert.equal(label.textContent, 'Reproducir');
+assert.equal(buttons[1].disabled, true);
+window.videoStudioLive.toggle();
+window.videoStudioLive.transport?.('start');
+assert.equal(buttons[1].disabled, false);
+assert.equal(buttons[2].disabled, true);
 
 (async () => {
   await new Promise(resolve => setImmediate(resolve));
@@ -137,7 +142,7 @@ assert.equal(label.textContent, 'Reproducir');
   host.dataset.livePlan = JSON.stringify({...plan, token:'loading-test', frame:70});
   observer();
   const delayedVideo = created.filter(el => el.tagName === 'VIDEO').at(-1);
-  assert.equal(message.textContent, 'Preparando recurso…');
+  assert.equal(message.textContent, '');
   window.videoStudioLive.seek(10, true);
   load(created.filter(el => el.tagName === 'IMG').at(-1));
   load(delayedVideo);
@@ -185,7 +190,8 @@ assert.equal(label.textContent, 'Reproducir');
       selectors.split(',').includes(selector) ? {} : null},
       preventDefault: () => { intercepted = true; }});
     assert.equal(intercepted, false, selector);
-    assert.equal(label.textContent, 'Reproducir');
+    assert.equal(buttons[1].disabled, false);
+assert.equal(buttons[2].disabled, true);
   }
 
   // La disolución avanza hasta el corte y respeta su desactivación.

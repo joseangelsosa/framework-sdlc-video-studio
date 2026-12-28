@@ -13,11 +13,12 @@
       const marker = canvas.querySelector('.vs-playhead');
       if (marker) marker.style.left = (126 + frame * +canvas.dataset.scale / 30) + 'px';
     });
-    const button = host?.querySelector('[data-live-toggle]');
-    if (button) {
-      button.querySelector('[data-live-label]').textContent = playing ? 'Pausar' : 'Reproducir';
-      button.setAttribute('aria-label', playing ? 'Pausar montaje' : 'Reproducir montaje');
-    }
+    host?.querySelectorAll('[data-live-action]').forEach(button => {
+      const action = button.dataset.liveAction;
+      button.disabled = !plan?.end || (action === 'start' && frame <= 0) ||
+        (action === 'play' && playing) || (action === 'pause' && !playing) ||
+        (action === 'end' && frame >= plan.end);
+    });
   }
   function pause(send = true) {
     transportEpoch++;
@@ -58,14 +59,16 @@
   function entryFor(item) {
     if (media.has(item.id)) return media.get(item.id);
     if (!item.url) return null;
-    const el = document.createElement(item.kind === 'image' ? 'img' :
+    const cachedImage = item.kind === 'image' && !!item.preview_url;
+    const el = document.createElement(item.kind === 'image' && !cachedImage ? 'img' :
+      cachedImage ? 'video' :
       item.kind === 'video' ? 'video' : 'audio');
     const entry = {el, ready: false, failed: false, preparing: false};
     media.set(item.id, entry);
     const current = generation;
     if (el.tagName !== 'IMG') {
       el.preload = 'auto';
-      if (item.kind === 'video') { el.muted = true; el.playsInline = true; }
+      if (item.kind === 'video' || cachedImage) { el.muted = true; el.playsInline = true; }
     }
     const ready = () => {
       if (current === generation) {
@@ -73,10 +76,24 @@
         if (!playing) draw();
       }
     };
-    el.addEventListener(item.kind === 'image' ? 'load' : 'loadeddata', ready);
+    el.addEventListener(item.kind === 'image' && !cachedImage ? 'load' : 'loadeddata', ready);
     el.addEventListener('seeked', () => { if (current === generation && !playing) draw(); });
     el.addEventListener('error', () => {
       if (current !== generation) return;
+      if (cachedImage) {
+        const fallback = document.createElement('img');
+        fallback.className = 'vs-live-visual';
+        entry.ready = false;
+        entry.el.remove();
+        entry.el = fallback;
+        fallback.addEventListener('load', ready);
+        fallback.addEventListener('error', () => {
+          if (current === generation) { entry.failed = true; if (!playing) draw(); }
+        });
+        host.querySelector('[data-live-stage]').appendChild(fallback);
+        fallback.src = item.url;
+        return;
+      }
       if (item.kind !== 'image' && !entry.preparing && !entry.retried) {
         entry.preparing = true;
         emit('vs_live_prepare', {token: plan.token, revision: plan.revision, id: item.id});
@@ -88,8 +105,26 @@
       el.className = 'vs-live-visual';
       host.querySelector('[data-live-stage]').appendChild(el);
     }
-    el.src = item.url;
+    el.src = cachedImage ? item.preview_url : item.url;
     return entry;
+  }
+  function imagePrepared(token, key, url) {
+    if (!plan || plan.token !== token) return;
+    for (const item of plan.visual) {
+      if (item.kind !== 'image' || item.preview_key !== key) continue;
+      item.preview_url = url;
+      const entry = media.get(item.id);
+      if (entry) entry.replaceWhenInactive = true;
+      // Conserva la imagen visible hasta salir del tramo.
+      if (!(item.start <= frame && frame < item.end)) {
+        if (entry) {
+          entry.el.pause?.();
+          entry.el.removeAttribute('src');
+          entry.el.remove();
+          media.delete(item.id);
+        }
+      }
+    }
   }
   function prepared(token, revision, id, url) {
     if (!plan || plan.token !== token || plan.revision !== revision) return;
@@ -110,7 +145,7 @@
     const stage = host.querySelector('[data-live-stage]');
     const message = host.querySelector('[data-live-message]');
     const subtitle = host.querySelector('[data-live-subtitle]');
-    const f = frame;
+    const f = Math.min(frame, Math.max(0, plan.end - 1));
     if (playing) {
       // Preparar el siguiente tramo sin condicionar el reloj al resultado.
       for (const item of [...plan.visual, ...plan.audio]) {
@@ -126,6 +161,13 @@
     const active = new Set([...visual, ...audio].map(c => c.id));
     let ready = true, failed = false;
     for (const [id, entry] of media) {
+      if (entry.replaceWhenInactive && !active.has(id)) {
+        entry.el.pause?.();
+        entry.el.removeAttribute('src');
+        entry.el.remove();
+        media.delete(id);
+        continue;
+      }
       if (entry.el.classList.contains('vs-live-visual')) entry.el.style.display = 'none';
       if (!active.has(id)) entry.el.pause?.();
     }
@@ -175,7 +217,7 @@
     subtitle.style.fontSize = plan.subtitle.size + 'cqh';
     subtitle.style.color = plan.subtitle.color;
     subtitle.style.backgroundColor = 'rgba(' + (plan.subtitle.color === 'white' ? '0,0,0,' : '255,255,255,') + plan.subtitle.opacity + ')';
-    message.textContent = failed ? 'Recurso no disponible en esta posición' : !ready ? 'Preparando recurso…' : '';
+    message.textContent = failed ? 'Recurso no disponible en esta posición' : '';
     return {ready, failed};
   }
   function tick(now) {
@@ -214,7 +256,7 @@
   function toggle() {
     if (!plan || !plan.end) return;
     if (playing) { pause(); draw(); return; }
-    if (frame >= plan.end) return;
+    if (frame >= plan.end) seek(0, true);
     playing = true;
     waiting = true;
     anchor = performance.now() - frame * 1000 / plan.fps;
@@ -222,15 +264,24 @@
     cursor();
     raf = requestAnimationFrame(tick);
   }
+  function transport(action) {
+    if (!plan) return;
+    if (action === 'start' || action === 'end') {
+      seek(action === 'start' ? 0 : plan.end, true);
+      report();
+    } else if (action === 'play' && !playing) toggle();
+    else if (action === 'pause' && playing) { pause(); draw(); }
+  }
   document.addEventListener('keydown', e => {
     if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.metaKey || e.altKey ||
         e.target.closest('input,textarea,select,button,a,[contenteditable],.q-field,[role=button],[role=checkbox],[role=slider]')) return;
     if (plan && plan.end) { e.preventDefault(); toggle(); }
   });
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-live-toggle]')) toggle();
+    const button = e.target.closest('[data-live-action]');
+    if (button && !button.disabled) transport(button.dataset.liveAction);
   });
-  window.videoStudioLive = {seek, toggle, prepared};
+  window.videoStudioLive = {seek, toggle, prepared, imagePrepared};
   new MutationObserver(mount).observe(document.documentElement, {childList:true, subtree:true});
   mount();
 })();

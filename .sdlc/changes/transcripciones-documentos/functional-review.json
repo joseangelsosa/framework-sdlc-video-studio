@@ -1,0 +1,13 @@
+{
+  "huella": "6ecd2c7928c81221cf2b12eda811abd2f08e07376eda78323c0dada5358fcfd5",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Carga opcional en el paso de preparación para IA.",
+    "reglas": "Se incluye el texto de referencia en el prompt y se conservan los tiempos VTT.",
+    "escenarios": "Carga válida, error, sustitución y eliminación.",
+    "excepciones": "Los documentos ilegibles o excesivos muestran un error. DOC requiere conversor local.",
+    "coherencia": "El contrato del ZIP permanece igual y se invalida la respuesta previa al cambiar el texto."
+  }
+}

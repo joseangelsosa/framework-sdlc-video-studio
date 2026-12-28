@@ -1,0 +1,13 @@
+{
+  "huella": "abe2547023d08cc8003ffda5994cf4d0d84f0d639739cd2c273b4c3967cd582d",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Entradas separadas y edición de sesiones.",
+    "reglas": "La prioridad inicial utiliza el vídeo; la generación es una elección explícita.",
+    "escenarios": "Selección de prioridad y apertura tras importar el ZIP.",
+    "excepciones": "La falta de material requiere autorización para generar imágenes en la prioridad de vídeo.",
+    "coherencia": "La vista previa y el paquete usan el mismo prompt."
+  }
+}

@@ -1,5 +1,17 @@
 # Historial de versiones
 
+## 1.3.0-rc.2
+
+Candidata validada en escritorio.
+
+- Entradas separadas para crear desde imágenes y editar grabaciones con IA.
+- Preparación progresiva de sesiones, paquetes de entrada y transcripciones VTT, DOC y DOCX.
+- Prioridad visual configurable entre recursos originales e imágenes generadas.
+- Pistas accesibles en ventanas pequeñas y controles de inicio, reproducción, pausa y fin.
+- Caché de imágenes en segundo plano para la vista previa.
+
+Pendiente para la siguiente iteración: mejorar la caché del vídeo y la continuidad de la vista previa.
+
 ## 1.3.0-rc.1
 
 Candidata pendiente de pruebas en escritorio.

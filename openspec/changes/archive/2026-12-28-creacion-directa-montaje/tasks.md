@@ -1,0 +1,3 @@
+- [x] 1. Separar las entradas de imágenes y guion y edición con IA.
+- [x] 2. Abrir el montaje tras importar correctamente el ZIP.
+- [x] 3. Incorporar la selección de prioridad visual y actualizar la ayuda. Queda pendiente comprobar la interfaz en escritorio.

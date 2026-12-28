@@ -1,0 +1,3 @@
+- [x] 1. Generar el nombre de descarga a partir del original.
+- [x] 2. Mostrar los pasos tras confirmar el anterior e invalidar la respuesta al cambiar el perfil.
+- [x] 3. Actualizar la ayuda y revisar los escenarios. La comprobación visual en escritorio queda pendiente.

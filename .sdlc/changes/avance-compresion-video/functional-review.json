@@ -1,0 +1,13 @@
+{
+  "huella": "f19eb76a48d7b028aa5cd88bb42f03ec0620f341c51f7e69c020fcf1997d263d",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Diálogo durante la preparación del vídeo original en el modal de sesiones.",
+    "reglas": "FFmpeg informa del tiempo procesado y la interfaz bloquea la interacción durante la preparación.",
+    "escenarios": "Se distinguen compresión, finalización y error.",
+    "excepciones": "El bloqueo se libera aunque falle el procesamiento y se permite reintentar.",
+    "coherencia": "Se reutiliza el seguimiento de FFmpeg y se conserva la preparación de sesión existente."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "change": "creacion-directa-montaje",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T09:55:36.511366+00:00",
+  "duration_seconds": 0.416,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "fde3ed7009da4039440df85fe73f160d94c2f3a2b46e101333835468d4b43b2e",
+  "candidate_after": "fde3ed7009da4039440df85fe73f160d94c2f3a2b46e101333835468d4b43b2e",
+  "local_log": ".sdlc/local/834b8732-16eb-4ca8-9340-fb7f48f7f8c9.log",
+  "type": "generic"
+}

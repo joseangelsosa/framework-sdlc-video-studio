@@ -1,0 +1,19 @@
+{
+  "change": "paquete-entrada-ia",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T09:56:13.664369+00:00",
+  "duration_seconds": 0.33,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "fde3ed7009da4039440df85fe73f160d94c2f3a2b46e101333835468d4b43b2e",
+  "candidate_after": "fde3ed7009da4039440df85fe73f160d94c2f3a2b46e101333835468d4b43b2e",
+  "local_log": ".sdlc/local/36dbb086-e336-4e10-9b6b-b9605f963b5c.log",
+  "type": "generic"
+}

@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Informar del avance de la compresión y bloquear las acciones mientras se prepara el vídeo.",
+    "alcance": "Modal de preparación de sesiones, seguimiento de FFmpeg y ayuda contextual.",
+    "actores": "Persona que sube un vídeo original.",
+    "reglas": "Mostrar actividad desde la preparación y porcentaje durante la compresión. Impedir cerrar o usar el modal durante el proceso.",
+    "datos": "Fracción del tiempo procesado comunicada por FFmpeg.",
+    "excepciones": "Cerrar el diálogo y comunicar el error si falla la preparación.",
+    "escenarios": "Preparación en curso, finalización y error.",
+    "fuentes": "Petición actual y flujo de preparación de sesiones existente."
+  },
+  "preguntas": []
+}

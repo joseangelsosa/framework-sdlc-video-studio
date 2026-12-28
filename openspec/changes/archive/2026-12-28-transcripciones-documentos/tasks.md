@@ -1,0 +1,3 @@
+- [x] 1. Incorporar lectura de VTT, DOC y DOCX con límites y errores claros.
+- [x] 2. Integrar la carga opcional y el texto en el prompt de sesión.
+- [x] 3. Actualizar la ayuda y revisar los escenarios. La comprobación en escritorio queda pendiente.

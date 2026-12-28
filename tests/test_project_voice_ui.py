@@ -158,10 +158,10 @@ async def voice_and_preview_flow():
                                 if isinstance(e, ui.html) and "data-live-plan" in e.content)
 
                 player = live_player()
-                assert "data-live-toggle" in player.content
+                assert "data-live-action" in player.content
                 button("Ampliar zoom").click()
                 await wait_for(lambda: live_player().id != player.id)
-                assert "data-live-toggle" in live_player().content
+                assert "data-live-action" in live_player().content
 
                 # Simula una eliminación mientras Kokoro trabaja y antes del siguiente bloque.
                 from video_studio import narration

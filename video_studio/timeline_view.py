@@ -11,12 +11,13 @@ STYLE_AND_SCRIPT = r"""
 html, body, #q-app {min-height:100%; overflow:auto}
 body {background:#0b101a}
 body.body--light {background:#dbe3ee}
-.nicegui-content {--vs-frame-width:max(1100px, min(100vw, 177.7778dvh));
- width:var(--vs-frame-width); height:calc(var(--vs-frame-width) * .5625); min-height:0;
- max-height:none; margin:0 auto; padding:10px 16px; gap:8px; overflow:hidden; flex-wrap:nowrap}
+.nicegui-content {--vs-frame-width:100%;
+ width:100%; max-width:none; height:auto; min-height:100dvh;
+ margin:0 auto; padding:10px 16px; gap:8px; overflow:visible; flex-wrap:nowrap}
 .vs-header {display:grid; grid-template-columns:1fr auto 1fr; align-items:center; width:100%; flex:none}
 .vs-header > :last-child {justify-self:end}
 .vs-editor {flex:1; min-height:0; width:100%; display:flex; flex-direction:column; align-items:stretch; gap:8px}
+.vs-editor > nicegui-refreshable {display:contents}
 .vs-top {display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr) minmax(0, 1.4fr);
  align-items:start; width:100%; gap:16px; flex:none}
 .vs-section {border:1px solid #64748b55; border-radius:8px; padding:8px; min-width:0}
@@ -24,7 +25,7 @@ body.body--light {background:#dbe3ee}
 .vs-inactive {opacity:.6; pointer-events:none}
 .vs-project-panel {display:flex; flex-direction:column; gap:8px; min-width:0}
 .vs-player-panel {display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0}
-.vs-preview {width:100%; max-width:clamp(280px, calc(var(--vs-frame-width) * .275), 440px); aspect-ratio:16/9; background:#111827; overflow:hidden;
+.vs-preview {width:100%; max-width:clamp(220px, min(27vw, 46dvh), 440px); aspect-ratio:16/9; background:#111827; overflow:hidden;
  border:1px solid #64748b66; border-radius:8px; display:flex; align-items:center; justify-content:center}
 .vs-preview img, .vs-preview video {width:100%; height:100%; object-fit:contain}
 .vs-output-actions {display:flex; justify-content:center; gap:8px; width:100%}
@@ -34,7 +35,7 @@ body.body--light {background:#dbe3ee}
 .vs-toolbar .q-btn .q-icon {font-size:17px !important}
 .vs-toolbar .q-btn__content {gap:0}
 
-.vs-timeline-area {flex:1; min-height:0; min-width:0; width:100%; display:flex; gap:8px; overflow:hidden}
+.vs-timeline-area {flex:1 0 auto; height:clamp(410px, 48dvh, 760px); min-height:410px; min-width:0; width:100%; display:flex; gap:8px}
 .vs-track-panel {flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:3px}
 .vs-history {flex:0 0 210px; min-height:0; display:flex; flex-direction:column; gap:4px;
  border:1px solid #64748b55; border-radius:8px; padding:6px; overflow:hidden}
@@ -46,6 +47,27 @@ body.body--light {background:#dbe3ee}
 .vs-history-current {background:#2563eb44}
 .vs-range-tools {display:flex; align-items:center; gap:5px; padding-left:126px; min-height:28px; flex:none}
 .vs-timeline {flex:1; min-height:0; width:100%; overflow:hidden; border:1px solid #64748b55; border-radius:8px}
+.vs-timeline > nicegui-refreshable, .vs-timeline .nicegui-html {display:block; height:100%; min-height:0}
+.vs-transport {display:flex; align-items:center; justify-content:center; gap:4px; margin:4px 0}
+.vs-transport-button {display:inline-flex; align-items:center; justify-content:center; width:34px; height:32px;
+ border:1px solid #64748b66; border-radius:6px; background:transparent; color:inherit; cursor:pointer}
+.vs-transport-button:disabled {opacity:.4; cursor:default}
+.vs-transport-button:focus-visible {outline:2px solid #60a5fa}
+@media (max-width:900px) {
+ .vs-top {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+ .vs-player-panel {grid-column:1 / -1}
+ .vs-preview {max-width:clamp(220px, 45vw, 380px)}
+ .vs-history {flex-basis:160px}
+}
+@media (max-width:600px) {
+ .nicegui-content {padding:8px}
+ .vs-top {grid-template-columns:minmax(0,1fr)}
+ .vs-player-panel {grid-column:auto}
+ .vs-timeline-area {height:auto; flex-direction:column}
+ .vs-track-panel {flex:0 0 380px}
+ .vs-history {flex:0 0 auto; max-height:130px}
+ .vs-range-tools {padding-left:0}
+}
 .vs-modal {width:min(640px, 94vw); max-height:90dvh; overflow-y:auto}
 .vs-scroll {overflow-x:auto; overflow-y:auto; height:100%; width:100%; padding:8px 0 16px}
 .vs-canvas {position:relative; min-width:100%; min-height:100%; user-select:none; font:13px sans-serif; outline:none; touch-action:pan-x}

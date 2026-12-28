@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Mantener las pistas accesibles y mejorar la reproducción de imágenes.",
+    "alcance": "Distribución del editor, transporte y caché de vista previa.",
+    "actores": "Persona que edita un montaje.",
+    "reglas": "La caché se prepara sin bloquear y el original sigue disponible.",
+    "datos": "Recursos del proyecto y posición temporal.",
+    "excepciones": "Si falla la caché se usa la imagen original.",
+    "escenarios": "Ventana pequeña, transporte y carga de imágenes.",
+    "fuentes": "Petición actual y visor en vivo existente."
+  },
+  "preguntas": []
+}

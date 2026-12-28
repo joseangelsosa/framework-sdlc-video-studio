@@ -7,7 +7,12 @@ from video_studio.video_clips import inspect_video
 
 VIDEO_EXTENSIONS = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
 MAX_ORIGINAL = 8 * 1024 ** 3
-PROXY_NAME = "sesion_analisis.mp4"
+
+
+def proxy_filename(original_name):
+    """Conserva el nombre base del original para la descarga de la copia."""
+    name = Path(original_name.replace("\\", "/")).stem
+    return f"VideoStudio-Light-{name or 'video'}.mp4"
 
 
 def prepare_proxy(source, destination, ffmpeg="ffmpeg", ffprobe="ffprobe", progress=None):

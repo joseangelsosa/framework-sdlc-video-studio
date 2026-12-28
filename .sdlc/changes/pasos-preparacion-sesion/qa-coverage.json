@@ -1,0 +1,32 @@
+{
+  "refinement": "ff485077263929ba6d29d73b2fed4a523ebd6270f7e3688e9032eeea1bbed8ca",
+  "scenarios": {
+    "sequential-session-preparation::Nombre de la copia ligera::Descargar copia": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_proxy_name"
+        }
+      ]
+    },
+    "sequential-session-preparation::Pasos de preparación progresivos::Cambiar perfil": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_progressive_steps"
+        }
+      ]
+    },
+    "sequential-session-preparation::Pasos de preparación progresivos::Preparar sesión": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_progressive_steps"
+        }
+      ]
+    }
+  }
+}

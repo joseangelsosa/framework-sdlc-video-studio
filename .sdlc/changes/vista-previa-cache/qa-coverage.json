@@ -1,0 +1,32 @@
+{
+  "refinement": "6972aed30654cb943981d76646d8bff05e6e04aa7b0a0c6b65033d82afe375d5",
+  "scenarios": {
+    "preview-cache::Montaje visible::Pantalla pequeña": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_responsive_and_transport"
+        }
+      ]
+    },
+    "preview-cache::Controles de reproducción::Navegación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_responsive_and_transport"
+        }
+      ]
+    },
+    "preview-cache::Preparación de imágenes::Imagen nueva": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_image_cache_and_fallback"
+        }
+      ]
+    }
+  }
+}

@@ -50,7 +50,11 @@ class OperationCatalogTests(unittest.TestCase):
         source = (ROOT / "video_studio/ui.py").read_text()
         self.assertEqual(RENDER_OPERATIONS["cancel_render"].icon, "stop_circle")
         self.assertIn('RENDER_OPERATIONS["cancel_render"].icon', source)
-        self.assertIn('RENDER_OPERATIONS["preview"].icon', source)
+        self.assertIn('spec = RENDER_OPERATIONS[operation]', source)
+        for action, key in (("start", "preview_start"), ("play", "preview"),
+                            ("pause", "preview_pause"), ("end", "preview_end")):
+            self.assertIn(key, RENDER_OPERATIONS)
+            self.assertIn(f'("{action}", "{key}")', source)
         self.assertIn("regenerar narraciones", OPERATIONS["project_voice"].template)
 
     def test_editor_save_operations_are_registered(self):

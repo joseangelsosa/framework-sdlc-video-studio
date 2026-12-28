@@ -1,0 +1,3 @@
+- [x] 1. Adaptar el tamaño del editor y las pistas.
+- [x] 2. Incorporar controles de transporte.
+- [x] 3. Preparar caché de imágenes y actualizar la ayuda.

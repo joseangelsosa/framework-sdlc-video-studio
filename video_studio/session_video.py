@@ -82,15 +82,17 @@ Ejemplo de contrato
 """ + json.dumps(metadata_example(source_id, source_frames), ensure_ascii=False, indent=2)
 
 
-def mixed_example(source_id, source_frames):
+def mixed_example(source_id, source_frames, visual_policy="original"):
     data = metadata_example(source_id, source_frames)
     data["version"] = 3
     for segment in data["segments"]:
         segment["visual"] = {"kind": "video"}
+    if visual_policy == "generated" and data["segments"]:
+        data["segments"][0]["visual"] = {"kind": "image", "image": "ILUSTRACION_01.png"}
     return data
 
 
-def mixed_prompt(source_id, source_frames):
+def mixed_prompt(source_id, source_frames, visual_policy="original"):
     return """Analiza la copia ligera completa que adjuntaré. Puedo aportar una transcripción.
 Detecta el idioma original y pregúntame el idioma de salida, el público, el objetivo y la duración.
 Espera mis respuestas. Selecciona momentos importantes según el perfil de comportamiento.
@@ -98,22 +100,25 @@ Espera mis respuestas. Selecciona momentos importantes según el perfil de compo
 Ordena los segmentos para contar una historia clara. start_seconds y end_seconds
 son tiempos en segundos de la grabación completa, con fin exclusivo. Conserva frases completas.
 Para cada segmento elige visual.kind entre video, capture e image.
-Usa video cuando el movimiento, una demostración o una reacción sean importantes.
-Usa capture con at_seconds para congelar un fotograma estable del original.
-Usa image con image para una ilustración nueva cuando la grabación no muestre lo necesario.
-Incluye las imágenes generadas en el ZIP con el nombre exacto de visual.image.
+Usa capture con at_seconds para fotogramas del original y video para intervalos de la grabación.
+Usa image con image para archivos de imagen incluidos en la respuesta.
+Aplica la prioridad visual indicada en el prompt.
+Incluye las imágenes elegidas en el ZIP con el nombre exacto de visual.image.
 Las capturas las extrae Video Studio del original. No incluyas vídeos en el ZIP.
 
 Si los idiomas coinciden puedes usar audio original o script según claridad y relevancia.
 Si difieren traduce al idioma de salida y usa script. Nunca superpongas voces.
 En script escribe la narración exacta o la transcripción literal si audio es original.
 La voz local admite es, en-US y en-GB. Ajusta la narración al intervalo.
-Genera INICIO.png y FIN.png como cortinillas horizontales sin texto.
-Entrega session.json, las cortinillas y las imágenes generadas. No incluyas audio ni vídeo.
+Entrega INICIO.png y FIN.png como cortinillas horizontales sin texto añadido.
+Para las cortinillas aplica la prioridad visual elegida. Puedes reutilizar un fotograma pertinente o una referencia.
+Si necesitas generar una imagen y la prioridad es el vídeo original, solicita mi autorización antes de hacerlo.
+Si corresponde, incorpora el logo validado según las instrucciones generales.
+Entrega session.json, las cortinillas y las imágenes elegidas. No incluyas audio ni vídeo.
 Conserva source_id y source_frames exactamente. Si no puedes generar un recurso, avísame.
 
-Ejemplo de contrato
-""" + json.dumps(mixed_example(source_id, source_frames), ensure_ascii=False, indent=2)
+Ejemplo de contrato. Adapta los segmentos y recursos al vídeo real.
+""" + json.dumps(mixed_example(source_id, source_frames, visual_policy), ensure_ascii=False, indent=2)
 
 
 def language_group(value):

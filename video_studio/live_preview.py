@@ -1,12 +1,45 @@
 """Plan de reproducción del montaje en fotogramas, independiente del visor."""
 from dataclasses import asdict
+import hashlib
 from pathlib import Path
+from uuid import uuid4
 
 from video_studio.project import asset_path
 from video_studio.render import FADE_SECONDS
 from video_studio.subtitles import timeline_cues
 from video_studio.timeline import FPS, subtitle_clips
 from video_studio.video_clips import dissolve_enabled
+
+
+def image_preview_path(directory, reference):
+    """Identifica la caché por el contenido identificado del recurso y su formato."""
+    source = asset_path(directory, reference)
+    stat = source.stat()
+    key = hashlib.sha256(f"image-preview-v1:{source}:{stat.st_mtime_ns}:{stat.st_size}".encode()).hexdigest()
+    return Path(directory) / "preview-media" / (key + "-image.mp4")
+
+
+def prepare_image_preview(directory, reference, ffmpeg):
+    """Prepara un fotograma reproducible sin modificar la imagen del montaje."""
+    from video_studio.render import run
+
+    source = asset_path(directory, reference)
+    target = image_preview_path(directory, reference)
+    if target.is_file():
+        return target
+    target.parent.mkdir(exist_ok=True)
+    temporary = target.parent / (uuid4().hex + ".mp4")
+    try:
+        run([ffmpeg, "-v", "error", "-y", "-loop", "1", "-i", str(source), "-t", "1",
+             "-filter_threads", "1", "-vf",
+             "scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2,"
+             "pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1",
+             "-r", "24", "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28",
+             "-pix_fmt", "yuv420p", "-threads", "2", "-movflags", "+faststart", str(temporary)])
+        temporary.replace(target)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return target
 
 
 def playback_end(project):
@@ -35,6 +68,13 @@ def playback_plan(project, directory, url_for, token, revision):
         item = {"id": clip.id, "start": clip.start, "end": clip.end, "offset": clip.offset}
         if clip.kind in ("image", "video"):
             item.update(kind=clip.kind, url=resource(getattr(scene, clip.kind, "")), fade=0)
+            if clip.kind == "image" and scene and scene.image:
+                try:
+                    cached = image_preview_path(directory, scene.image)
+                    item.update(preview_key=cached.stem,
+                                preview_url=url_for(str(cached)) if cached.is_file() else None)
+                except (ValueError, OSError):
+                    pass
             if visual:
                 previous = visual[-1]
                 previous_clip = next(c for c in clips if c.id == previous["id"])
@@ -63,7 +103,6 @@ def playback_plan(project, directory, url_for, token, revision):
 
 def prepare_media(project, directory, clip_id, ffmpeg):
     """Convierte únicamente el recurso que el navegador no puede decodificar."""
-    import hashlib
     from video_studio.render import run
 
     clip = next((c for c in project.clips or [] if c.id == clip_id), None)
@@ -82,7 +121,6 @@ def prepare_media(project, directory, clip_id, ffmpeg):
     target = folder / (key + (".mp4" if clip.kind == "video" else ".m4a"))
     if target.is_file():
         return target
-    from uuid import uuid4
     temporary = folder / (uuid4().hex + target.suffix)
     try:
         options = (["-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast"]

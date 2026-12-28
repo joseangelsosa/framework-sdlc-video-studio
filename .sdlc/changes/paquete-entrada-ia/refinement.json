@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Agrupar el material para IA y explicar las instrucciones que recibe.",
+    "alcance": "Preparación de sesiones, composición de prompts, selección visual y marca.",
+    "actores": "Persona que prepara una sesión e IA externa.",
+    "reglas": "La descarga contiene vídeo ligero y excluye el original pesado. Una marca incierta requiere validación.",
+    "datos": "Vídeo ligero, transcripción y logo opcionales, perfil y contrato.",
+    "excepciones": "La IA debe solicitar o buscar un logo verificable y esperar aprobación si la marca no está clara.",
+    "escenarios": "Paquete con y sin adjuntos, vista del prompt y tratamiento de marca.",
+    "fuentes": "Peticiones actuales y flujo de sesión existente."
+  },
+  "preguntas": []
+}
