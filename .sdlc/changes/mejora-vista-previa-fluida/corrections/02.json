@@ -1,0 +1,7 @@
+{
+  "change": "mejora-vista-previa-fluida",
+  "number": 2,
+  "reason": "La persona observó reproducción entrecortada en macOS. La optimización en segundo plano bloqueaba el visor y los bloques de audio usaban elementos multimedia independientes.",
+  "candidate": "902a5fc973c8a61f6db4a6ff5b4d804bef6dbe2e9101c3cf98b119732e416d47",
+  "date": "2026-12-28T10:16:01.248893+00:00"
+}

@@ -1,0 +1,3 @@
+- [x] 1. Corregir el transporte y la recuperación de vídeos en el visor.
+- [x] 2. Ajustar las instrucciones de selección visual y esquemas.
+- [x] 3. Actualizar ayuda y verificar ambos comportamientos.

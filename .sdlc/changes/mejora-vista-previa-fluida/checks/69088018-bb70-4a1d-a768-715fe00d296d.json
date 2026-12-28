@@ -1,0 +1,19 @@
+{
+  "change": "mejora-vista-previa-fluida",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T10:19:03.146929+00:00",
+  "duration_seconds": 0.416,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "c60a2ba3e70b780e52af1cb994c4b639644fa0bf4165668eca17c87c6b6fbf47",
+  "candidate_after": "c60a2ba3e70b780e52af1cb994c4b639644fa0bf4165668eca17c87c6b6fbf47",
+  "local_log": ".sdlc/local/69088018-bb70-4a1d-a768-715fe00d296d.log",
+  "type": "generic"
+}

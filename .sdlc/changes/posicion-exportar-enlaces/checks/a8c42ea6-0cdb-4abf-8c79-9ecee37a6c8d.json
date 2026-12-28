@@ -1,0 +1,19 @@
+{
+  "change": "posicion-exportar-enlaces",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T18:31:52.329110+00:00",
+  "duration_seconds": 0.369,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
+  "candidate_after": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
+  "local_log": ".sdlc/local/a8c42ea6-0cdb-4abf-8c79-9ecee37a6c8d.log",
+  "type": "generic"
+}

@@ -68,3 +68,97 @@ La vista previa en vivo SHALL indicar la espera o fallo de un recurso necesario 
 #### Scenario: Abrir otro proyecto
 - **WHEN** se abre otro proyecto durante la reproducción
 - **THEN** se detienen sus medios anteriores y el visor queda preparado en la posición del cursor del nuevo proyecto
+
+### Requirement: Reproducción de vídeo en el visor
+El visor SHALL servir vídeos y audio mediante transporte compatible con rangos y mostrar el vídeo directamente en el área de vista previa. SHALL intentar una copia compatible cuando falle un medio y comunicar la espera o el fallo.
+
+#### Scenario: Vídeo recortado
+- **WHEN** se inspecciona o reproduce un vídeo desde un desplazamiento de fuente
+- **THEN** el visor muestra el fotograma correspondiente y permite continuar la reproducción
+
+#### Scenario: Vídeo incompatible
+- **WHEN** el navegador no puede cargar o reproducir el vídeo original
+- **THEN** el visor solicita una copia compatible una sola vez y muestra la espera o el fallo
+
+### Requirement: Reutilización de recursos del visor
+El visor SHALL conservar los recursos válidos al actualizar el montaje de la misma sesión y preparar los próximos tramos sin esperar un vídeo completo.
+
+#### Scenario: Edición sin cambiar recursos
+- **WHEN** se modifica una posición o un subtítulo
+- **THEN** el visor reutiliza los medios que mantienen su identidad y refleja el plan actualizado
+
+#### Scenario: Cambio de sesión
+- **WHEN** se abre otro proyecto o llega una preparación de la sesión anterior
+- **THEN** se liberan los medios anteriores y se ignoran los resultados obsoletos
+
+### Requirement: Volumen maestro de vista previa
+El visor SHALL ofrecer un volumen maestro independiente de las pistas y la exportación y mostrar el nivel de la mezcla cuando esté disponible.
+
+#### Scenario: Ajuste de volumen
+- **WHEN** la persona cambia el volumen durante la reproducción
+- **THEN** la mezcla cambia inmediatamente y el medidor refleja la señal resultante
+
+#### Scenario: Medidor no disponible
+- **WHEN** el navegador carece de análisis de audio
+- **THEN** el visor permite ajustar el volumen compatible e indica que el medidor no está disponible
+
+### Requirement: Detención desde el botón principal
+El visor SHALL alternar el botón principal entre reproducir y detener.
+
+#### Scenario: Detener y reanudar
+- **WHEN** la persona pulsa Stop durante la reproducción
+- **THEN** se detienen las fuentes y el cursor se conserva para reanudar
+
+### Requirement: Reproducción mixta sincronizada y recuperable
+El visor SHALL sincronizar las pistas activas con el reloj de audio y recuperar búsquedas de vídeo bloqueadas con una copia del intervalo utilizado.
+
+#### Scenario: Transición de vídeo con audio a narración
+- **WHEN** la reproducción cruza una frontera entre vídeo con audio y vídeo con narración
+- **THEN** el visor continúa con las pistas activas y sus ganancias sin duplicar audio
+
+#### Scenario: Búsqueda bloqueada
+- **WHEN** un vídeo no termina de buscar su posición de origen
+- **THEN** el visor intenta una copia ligera del intervalo y comunica un fallo si tampoco puede prepararla
+
+#### Scenario: Audio no disponible
+- **WHEN** el navegador rechaza iniciar el audio o un recurso no se puede preparar
+- **THEN** el visor comunica el problema y permite reintentar o navegar
+
+### Requirement: Transiciones con audio de vídeo
+El visor SHALL atravesar imágenes y vídeos con audio activado o desactivado sin detenerse por la preparación de un recurso disponible. El audio de vídeo SHALL respetar el recorte de fuente y el volumen.
+
+#### Scenario: Imagen a vídeo con audio
+- **WHEN** la reproducción pasa de una imagen a un vídeo con audio activo y recortado
+- **THEN** el visor muestra el vídeo y reproduce el intervalo de audio correspondiente sin duplicarlo
+
+#### Scenario: Vídeo sin audio a imagen
+- **WHEN** un vídeo tiene el audio desactivado o carece de pista y le sigue una imagen
+- **THEN** el visor continúa con las demás pistas activas sin solicitar audio inexistente
+
+#### Scenario: Error durante una transición
+- **WHEN** falla un recurso necesario o el navegador rechaza reproducir vídeo silenciado
+- **THEN** el visor intenta una recuperación compatible o identifica el recurso afectado y permite navegar
+
+### Requirement: Salida nativa en Safari
+El visor SHALL reproducir las pistas mediante elementos de audio nativos en Safari sin duplicar la salida Web Audio.
+#### Scenario: Reproducción mixta
+- **WHEN** se reproduce voz, música y audio de vídeo
+- **THEN** cada pista activa conserva su volumen y posición
+#### Scenario: Bloqueo del navegador
+- **WHEN** Safari impide iniciar el audio nativo
+- **THEN** el visor informa del fallo y permite reintentar
+#### Scenario: Detención
+- **WHEN** se detiene o se busca otra posición
+- **THEN** se detienen los elementos anteriores y se conserva la posición elegida
+
+### Requirement: Continuidad del audio nativo
+El visor SHALL mantener las pistas nativas activas sin buscar ni pausar repetidamente durante la reproducción.
+#### Scenario: Imágenes y narración
+- **WHEN** se reproduce un montaje de imágenes con narración y música
+- **THEN** los retrasos del elemento de audio no provocan búsquedas ni pausas repetidas
+#### Scenario: Búsqueda y reanudación
+- **WHEN** se busca otra posición o se reanuda después de detener
+- **THEN** las pistas se posicionan antes de continuar
+#### Scenario: Bloqueo de salida
+- **WHEN** Safari rechaza el inicio de una pista
+- **THEN** el visor informa del fallo y permite reintentar

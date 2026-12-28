@@ -1,0 +1,3 @@
+- [x] 1. Corregir el posicionamiento y las transiciones de espera.
+- [x] 2. Probar continuidad, búsqueda y bloqueo, y actualizar ayuda.
+- [x] 3. Ejecutar verificaciones y revisar la candidata.

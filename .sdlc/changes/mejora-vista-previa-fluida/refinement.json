@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Reducir esperas y cortes de la vista previa durante la edición.",
+    "alcance": "Reproducción directa, reutilización de recursos y preparación selectiva de medios ligeros. Medición reproducible de preparación.",
+    "actores": "Persona que edita un montaje local.",
+    "reglas": "Conservar reloj, recortes, pistas y exportación con originales. Mostrar imágenes sin codificar vídeo. Reutilizar medios válidos y priorizar el cursor.",
+    "datos": "Recursos del proyecto, identidad de sesión, revisión y posiciones en fotogramas.",
+    "excepciones": "Si falla una preparación, usar el original cuando sea posible e indicar recursos ausentes.",
+    "escenarios": "Imagen inmediata, edición con recursos cargados, búsqueda, vídeo incompatible, cambio de proyecto y exportación.",
+    "fuentes": "Petición aceptada, live_preview.py y js, especificaciones vigentes y documentación consultada de Kdenlive y Adobe."
+  },
+  "preguntas": []
+}

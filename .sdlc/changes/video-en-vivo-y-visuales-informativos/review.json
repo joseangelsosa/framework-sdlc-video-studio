@@ -1,0 +1,7 @@
+{
+  "candidate": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
+  "reviewer": "principal",
+  "findings": [],
+  "qa_coverage": "fb545afd18df0a5c4f728f3f7a1365c8460d857a2d57ac7462768690bd16d53c",
+  "qa_notes": "El principal contrastó los cinco escenarios con las pruebas del transporte y los prompts. Se verificaron también rangos HTTP y reproducción en navegador con vídeo sintético. Revisión integrada para 1.3.0 con comprobaciones unitarias y OpenSpec vigentes."
+}

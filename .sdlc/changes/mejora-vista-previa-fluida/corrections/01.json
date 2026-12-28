@@ -1,0 +1,7 @@
+{
+  "change": "mejora-vista-previa-fluida",
+  "number": 1,
+  "reason": "La prueba de mezcla asumía el orden anterior de pistas tras ordenar por inicio; se identificaron las pistas por recurso y se repitió la prueba.",
+  "candidate": "a5fd462eb368853c3da650a7aff248bdd96500ecfe63701ac91a0be0289b92aa",
+  "date": "2026-12-28T10:08:28.411253+00:00"
+}

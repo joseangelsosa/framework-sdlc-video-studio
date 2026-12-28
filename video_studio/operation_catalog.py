@@ -29,10 +29,10 @@ OPERATIONS = {
     "move": Operation("open_with", "Desplazar · {target}"),
     "trim": Operation("content_cut", "Recortar · {target}"),
     "delete": Operation("delete", "Eliminar · {target}"),
-    "link_pair": Operation("link", "Enlace de voz · {target}"),
-    "unlink_pair": Operation("link_off", "Separar voz · {target}"),
-    "link_subtitle": Operation("link", "Enlazar subtítulos · {target}"),
-    "unlink_subtitle": Operation("link_off", "Separar subtítulos · {target}"),
+    "link_pair": Operation("link", "Enlazar visual y voz · {target}"),
+    "unlink_pair": Operation("link_off", "Separar visual y voz · {target}"),
+    "link_subtitle": Operation("link", "Enlazar voz y subtítulos · {target}"),
+    "unlink_subtitle": Operation("link_off", "Separar voz y subtítulos · {target}"),
     "link_blocks": Operation("link", "Enlace · {target}"),
     "unlink_blocks": Operation("link_off", "Separar · {target}"),
     "script": Operation("edit", "Guion · {target}"),
@@ -58,6 +58,9 @@ OPERATIONS = {
 # Las operaciones de archivo pertenecen a la sesión y no al historial reversible.
 FILE_OPERATIONS = {
     "create_guided_images": Operation("folder_zip", "Crear vídeo desde imágenes y guion"),
+    "download_ai_bundle": Operation("folder_zip", "Descargar paquetes para IA"),
+    "download_ai_full": Operation("download", "Descargar ZIP con vídeo"),
+    "download_ai_text": Operation("download", "Descargar ZIP sin vídeo"),
     "open_project": Operation("folder_open", "Abrir proyecto"),
     "save_project": Operation("save", "Guardar proyecto"),
 }
@@ -66,6 +69,8 @@ RENDER_OPERATIONS = {
     "preview": Operation("play_arrow", "Reproducir el montaje"),
     "preview_start": Operation("first_page", "Ir al inicio del montaje"),
     "preview_pause": Operation("pause", "Pausar el montaje"),
+    "preview_stop": Operation("stop", "Detener el montaje"),
+    "preview_volume": Operation("volume_up", "Volumen de vista previa"),
     "preview_end": Operation("last_page", "Ir al final del montaje"),
     "cancel_render": Operation("stop_circle", "Cancelar generación de vídeo"),
 }

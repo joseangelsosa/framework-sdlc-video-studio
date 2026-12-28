@@ -1,0 +1,4 @@
+- [x] 1. Mostrar imágenes directamente y retirar su preparación de vídeo.
+- [x] 2. Reutilizar recursos del visor y anticipar tramos con límites.
+- [x] 3. Reducir y almacenar conversiones necesarias de vídeo.
+- [x] 4. Actualizar ayuda y ejecutar pruebas de transporte, caché y OpenSpec.

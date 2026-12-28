@@ -1,0 +1,13 @@
+{
+  "huella": "25b8a42b6a55609086fed130e418b346866aca6af868621691cb4c3ec05f0c55",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Visor y preparación de intervalos, sin modificar exportación.",
+    "reglas": "Reloj compartido y ganancias existentes.",
+    "escenarios": "Cruces de vídeo con audio y narración.",
+    "excepciones": "Recuperación acotada y aviso de audio no disponible.",
+    "coherencia": "Se preservan recortes y formato del proyecto."
+  }
+}

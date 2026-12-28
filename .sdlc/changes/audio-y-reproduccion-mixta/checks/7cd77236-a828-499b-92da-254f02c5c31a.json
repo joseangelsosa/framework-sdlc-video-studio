@@ -1,0 +1,19 @@
+{
+  "change": "audio-y-reproduccion-mixta",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T12:18:45.752742+00:00",
+  "duration_seconds": 0.349,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "1b943cd2c50116b2f1aecbadb104c7b6f699eaf294168f818b0fec5c646f4678",
+  "candidate_after": "1b943cd2c50116b2f1aecbadb104c7b6f699eaf294168f818b0fec5c646f4678",
+  "local_log": ".sdlc/local/7cd77236-a828-499b-92da-254f02c5c31a.log",
+  "type": "generic"
+}

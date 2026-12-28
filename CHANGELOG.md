@@ -1,5 +1,13 @@
 # Historial de versiones
 
+## 1.3.0
+
+- Vista previa en vivo de imágenes, vídeo, narración y música, con salida nativa continua en Safari.
+- Controles de volumen, silencio y detención de la vista previa.
+- Preparación de sesiones con versiones de entrada con y sin vídeo comprimido.
+- Prioridad de capturas informativas y esquemas en los perfiles de reunión.
+- Exportar junto a los controles de reproducción y enlaces visibles entre pistas.
+
 ## 1.3.0-rc.2
 
 Candidata validada en escritorio.

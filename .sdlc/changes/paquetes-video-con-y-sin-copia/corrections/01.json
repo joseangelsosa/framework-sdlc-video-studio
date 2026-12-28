@@ -1,0 +1,7 @@
+{
+  "change": "paquetes-video-con-y-sin-copia",
+  "number": 1,
+  "reason": "Actualizar la prueba de integración que esperaba la llamada directa de compresión tras extraer la selección de copia.",
+  "candidate": "5de57949b20ffb9ac02600e927b1b0ef6c564a951a30958f16513c9a8016f3d7",
+  "date": "2026-12-28T11:14:45.422019+00:00"
+}

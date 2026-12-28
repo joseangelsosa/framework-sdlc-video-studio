@@ -1,6 +1,6 @@
 {
-  "candidate": "109f4733199a263ed00d9d9d3f722345e5dc91a3e540cb204dda9ce40c75ad9d",
+  "candidate": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
   "findings": [],
   "qa_coverage": "d840dad00504f14ed4cf67ac682901ddda9245b7e484bc497b83cd8fd8ec55fe",
-  "qa_notes": "Se verificaron selección, persistencia de copias y restauración en pruebas. Chrome mostró las tarjetas del centro y del paso 2. Se pulsó Copiar con un catálogo temporal y se comprobó el perfil nuevo guardado. Se verificó de nuevo la candidata 1.3.0rc1. La aceptación en escritorio sigue pendiente."
+  "qa_notes": "Se verificaron selección, persistencia de copias y restauración en pruebas. Chrome mostró las tarjetas del centro y del paso 2. Se pulsó Copiar con un catálogo temporal y se comprobó el perfil nuevo guardado. Se verificó de nuevo la candidata 1.3.0rc1. La aceptación en escritorio sigue pendiente. Revisión integrada para 1.3.0 con comprobaciones unitarias y OpenSpec vigentes."
 }

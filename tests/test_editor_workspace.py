@@ -71,8 +71,10 @@ class WorkspaceTests(unittest.TestCase):
         self.assertIn("on_click=dark.toggle", source)
         self.assertIn('data-live-plan', source)
         self.assertIn('data-live-action', source)
-        for action in ("start", "play", "pause", "end"):
+        for action in ("start", "play", "end"):
             self.assertIn(f'("{action}",', source)
+        self.assertIn('data-live-volume', source)
+        self.assertIn('data-live-meter', source)
         self.assertIn('ui.button("Exportar"', source)
         self.assertIn("set_automatic(project)", source)
 

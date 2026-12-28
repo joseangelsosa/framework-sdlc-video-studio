@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Reproducir el montaje mixto con audio y evitar esperas indefinidas al entrar en vídeo con narración.",
+    "alcance": "Reloj, preparación y recuperación del visor en vivo.",
+    "actores": "Persona que reproduce o inspecciona el montaje.",
+    "reglas": "Respetar pistas y ganancias activas, sincronizar audio y visual, conservar el proyecto y la exportación.",
+    "datos": "Recortes, offsets, narración, música y audio de vídeo.",
+    "excepciones": "Recuperar búsquedas bloqueadas mediante una copia ligera del intervalo; informar si falla o el navegador impide el audio.",
+    "escenarios": "Reproducir música y voz, pasar de vídeo con audio a vídeo con narración, buscar y pausar durante la carga.",
+    "fuentes": "Proyecto de prueba local, mediciones del mezclador de Safari y código del visor."
+  },
+  "preguntas": []
+}

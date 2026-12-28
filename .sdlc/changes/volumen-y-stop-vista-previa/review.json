@@ -1,0 +1,7 @@
+{
+  "candidate": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
+  "reviewer": "principal",
+  "findings": [],
+  "qa_coverage": "d297e5e2dbf350f045d72c23bd1c757f50b79ea3c255e0e1b218290cc17814b4",
+  "qa_notes": "Se contrastaron ganancia maestra, señal medida, silencio, restauración y detención en Safari y pruebas automatizadas. La salida física no se pudo comprobar. Revisión integrada para 1.3.0 con comprobaciones unitarias y OpenSpec vigentes."
+}

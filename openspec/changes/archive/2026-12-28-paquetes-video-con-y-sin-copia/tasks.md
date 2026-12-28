@@ -1,0 +1,3 @@
+- [x] 1. Añadir la opción de omitir compresión y conservar el archivo validado.
+- [x] 2. Crear los dos ZIP, el contenedor y las descargas individuales.
+- [x] 3. Actualizar ayuda y verificar compatibilidad y escenarios.

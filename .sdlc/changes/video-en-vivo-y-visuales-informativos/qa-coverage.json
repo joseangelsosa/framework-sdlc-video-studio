@@ -1,0 +1,50 @@
+{
+  "refinement": "67434c8997513c7ca0d0fb0652a49985839353fa79b39dee898974acd8f18e17",
+  "scenarios": {
+    "ai-preparation-package::Visuales informativos en reuniones::Demostración con movimiento": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prompt_hub.PromptHubTests.test_informative_visual_guidance_applies_to_profiles_and_policies"
+        }
+      ]
+    },
+    "ai-preparation-package::Visuales informativos en reuniones::Información verbal de reunión": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prompt_hub.PromptHubTests.test_informative_visual_guidance_applies_to_profiles_and_policies"
+        }
+      ]
+    },
+    "ai-preparation-package::Visuales informativos en reuniones::Pantalla compartida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prompt_hub.PromptHubTests.test_informative_visual_guidance_applies_to_profiles_and_policies"
+        }
+      ]
+    },
+    "live-editor-preview::Reproducción de vídeo en el visor::Vídeo incompatible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ]
+    },
+    "live-editor-preview::Reproducción de vídeo en el visor::Vídeo recortado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ]
+    }
+  }
+}

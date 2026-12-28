@@ -1,0 +1,13 @@
+{
+  "huella": "a223f4f3d385156fbc4943be3296c52162d13abeba17f72753d51c3d8480886d",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Omitir compresión y descargar dos versiones.",
+    "reglas": "Se valida el vídeo en ambos modos y se conserva la identidad.",
+    "escenarios": "Se cubren compresión, omisión, cambio de perfil y paquetes.",
+    "excepciones": "La versión sin vídeo exige la grabación previa en la IA.",
+    "coherencia": "Se mantiene la importación de respuestas y la compresión por defecto."
+  }
+}

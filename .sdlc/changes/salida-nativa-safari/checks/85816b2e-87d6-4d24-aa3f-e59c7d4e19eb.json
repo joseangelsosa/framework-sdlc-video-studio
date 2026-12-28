@@ -1,0 +1,19 @@
+{
+  "change": "salida-nativa-safari",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T17:22:05.556420+00:00",
+  "duration_seconds": 0.444,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "36d6ad8c3dbbd78f942a655e6c5c3d4b4182304f72f5a3b6a42a0031b6ce4481",
+  "candidate_after": "36d6ad8c3dbbd78f942a655e6c5c3d4b4182304f72f5a3b6a42a0031b6ce4481",
+  "local_log": ".sdlc/local/85816b2e-87d6-4d24-aa3f-e59c7d4e19eb.log",
+  "type": "generic"
+}

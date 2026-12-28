@@ -2,6 +2,7 @@
 from dataclasses import asdict
 import hashlib
 from pathlib import Path
+from threading import Lock
 from uuid import uuid4
 
 from video_studio.project import asset_path
@@ -10,36 +11,7 @@ from video_studio.subtitles import timeline_cues
 from video_studio.timeline import FPS, subtitle_clips
 from video_studio.video_clips import dissolve_enabled
 
-
-def image_preview_path(directory, reference):
-    """Identifica la caché por el contenido identificado del recurso y su formato."""
-    source = asset_path(directory, reference)
-    stat = source.stat()
-    key = hashlib.sha256(f"image-preview-v1:{source}:{stat.st_mtime_ns}:{stat.st_size}".encode()).hexdigest()
-    return Path(directory) / "preview-media" / (key + "-image.mp4")
-
-
-def prepare_image_preview(directory, reference, ffmpeg):
-    """Prepara un fotograma reproducible sin modificar la imagen del montaje."""
-    from video_studio.render import run
-
-    source = asset_path(directory, reference)
-    target = image_preview_path(directory, reference)
-    if target.is_file():
-        return target
-    target.parent.mkdir(exist_ok=True)
-    temporary = target.parent / (uuid4().hex + ".mp4")
-    try:
-        run([ffmpeg, "-v", "error", "-y", "-loop", "1", "-i", str(source), "-t", "1",
-             "-filter_threads", "1", "-vf",
-             "scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2,"
-             "pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1",
-             "-r", "24", "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "28",
-             "-pix_fmt", "yuv420p", "-threads", "2", "-movflags", "+faststart", str(temporary)])
-        temporary.replace(target)
-    finally:
-        temporary.unlink(missing_ok=True)
-    return target
+_PREVIEW_LOCKS = tuple(Lock() for _ in range(32))
 
 
 def playback_end(project):
@@ -52,14 +24,22 @@ def playback_plan(project, directory, url_for, token, revision):
     """Resuelve recursos, recortes y ganancias sin aplicar ajustes de exportación."""
     scenes = {scene.id: scene for scene in project.scenes}
     clips = project.clips or []
+    clips_by_id = {clip.id: clip for clip in clips}
+    resources = {}
     visual, audio = [], []
 
     def resource(reference):
         if not reference:
             return None
+        if reference in resources:
+            return resources[reference]
         try:
             path = asset_path(directory, reference)
-            return url_for(str(path)) if path.is_file() else None
+            if not path.is_file():
+                return None
+            stat = path.stat()
+            resources[reference] = f"{url_for(str(path))}?v={stat.st_mtime_ns}-{stat.st_size}"
+            return resources[reference]
         except (ValueError, OSError):
             return None
 
@@ -68,16 +48,9 @@ def playback_plan(project, directory, url_for, token, revision):
         item = {"id": clip.id, "start": clip.start, "end": clip.end, "offset": clip.offset}
         if clip.kind in ("image", "video"):
             item.update(kind=clip.kind, url=resource(getattr(scene, clip.kind, "")), fade=0)
-            if clip.kind == "image" and scene and scene.image:
-                try:
-                    cached = image_preview_path(directory, scene.image)
-                    item.update(preview_key=cached.stem,
-                                preview_url=url_for(str(cached)) if cached.is_file() else None)
-                except (ValueError, OSError):
-                    pass
             if visual:
                 previous = visual[-1]
-                previous_clip = next(c for c in clips if c.id == previous["id"])
+                previous_clip = clips_by_id[previous["id"]]
                 if previous["end"] == clip.start and dissolve_enabled(project, previous_clip, clip):
                     item["fade"] = min(round(FADE_SECONDS * FPS), (clip.end - clip.start) // 2,
                                        (previous["end"] - previous["start"]) // 2)
@@ -102,7 +75,7 @@ def playback_plan(project, directory, url_for, token, revision):
 
 
 def prepare_media(project, directory, clip_id, ffmpeg):
-    """Convierte únicamente el recurso que el navegador no puede decodificar."""
+    """Prepara una copia ligera para medios incompatibles o de alta resolución."""
     from video_studio.render import run
 
     clip = next((c for c in project.clips or [] if c.id == clip_id), None)
@@ -115,18 +88,35 @@ def prepare_media(project, directory, clip_id, ffmpeg):
         raise ValueError("Recurso de reproducción ausente")
     source = asset_path(directory, ref)
     stat = source.stat()
-    key = hashlib.sha256(f"{source}:{stat.st_mtime_ns}:{stat.st_size}:{clip.kind == 'video'}".encode()).hexdigest()
+    segment = (clip.offset, clip.end - clip.start) if clip.kind in ("video", "video_audio") else None
+    key = hashlib.sha256(f"preview-v4:{source}:{stat.st_mtime_ns}:{stat.st_size}:{clip.kind}:{segment}".encode()).hexdigest()
     folder = Path(directory) / "preview-media"
     folder.mkdir(exist_ok=True)
-    target = folder / (key + (".mp4" if clip.kind == "video" else ".m4a"))
-    if target.is_file():
-        return target
-    temporary = folder / (uuid4().hex + target.suffix)
-    try:
-        options = (["-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast"]
-                   if clip.kind == "video" else ["-vn", "-c:a", "aac"])
-        run([ffmpeg, "-v", "error", "-y", "-i", str(source), *options, "-movflags", "+faststart", str(temporary)])
-        temporary.replace(target)
-    finally:
-        temporary.unlink(missing_ok=True)
+    suffix = ".mp4" if clip.kind == "video" else ".wav" if clip.kind == "video_audio" else ".m4a"
+    target = folder / (key + suffix)
+    with _PREVIEW_LOCKS[int(key[:8], 16) % len(_PREVIEW_LOCKS)]:
+        if target.is_file():
+            return target
+        temporary = folder / (uuid4().hex + target.suffix)
+        try:
+            if clip.kind == "video_audio":
+                # Extraer solo el intervalo usado evita decodificar toda la grabación en el navegador.
+                offset, length = segment
+                args = [ffmpeg, "-v", "error", "-y", "-ss", str(offset / FPS), "-i", str(source),
+                        "-t", str(length / FPS), "-map", "0:a:0", "-vn",
+                        "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le", str(temporary)]
+            elif clip.kind == "video":
+                offset, length = segment
+                args = [ffmpeg, "-v", "error", "-y", "-ss", str(offset / FPS), "-i", str(source),
+                        "-t", str(length / FPS), "-map", "0:V:0", "-an", "-vf",
+                        "scale=w='min(960,iw)':h='min(540,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "ultrafast", "-crf", "28",
+                        "-threads", "2", "-movflags", "+faststart", str(temporary)]
+            else:
+                args = [ffmpeg, "-v", "error", "-y", "-i", str(source), "-vn", "-c:a", "aac",
+                        "-movflags", "+faststart", str(temporary)]
+            run(args)
+            temporary.replace(target)
+        finally:
+            temporary.unlink(missing_ok=True)
     return target

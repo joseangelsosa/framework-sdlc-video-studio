@@ -1,0 +1,41 @@
+{
+  "refinement": "db83d30b2ed3798ebbf2cc08fa4f32d839c466a7112122fa057b87ba61891b5d",
+  "scenarios": {
+    "editor-workspace::Marco de edición::Acciones de salida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline_link_geometry.TimelineLinkGeometryTests.test_export_is_on_right_of_transport"
+        }
+      ]
+    },
+    "editor-workspace::Marco de edición::Cambiar tamaño": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline_link_geometry.TimelineLinkGeometryTests.test_export_is_on_right_of_transport"
+        }
+      ]
+    },
+    "timeline-editor::Conexiones visibles entre pistas::Desplazar una pareja": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline_link_geometry.TimelineLinkGeometryTests.test_drag_geometry_matches_initial_render"
+        }
+      ]
+    },
+    "timeline-editor::Conexiones visibles entre pistas::Parejas y estados": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_timeline_link_geometry.TimelineLinkGeometryTests.test_connections_identify_endpoints_and_states"
+        }
+      ]
+    }
+  }
+}

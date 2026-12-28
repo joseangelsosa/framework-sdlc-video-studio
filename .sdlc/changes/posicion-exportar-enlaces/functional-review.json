@@ -1,0 +1,13 @@
+{
+  "huella": "db83d30b2ed3798ebbf2cc08fa4f32d839c466a7112122fa057b87ba61891b5d",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Ubicación del botón junto al transporte y conexiones de tres pistas.",
+    "reglas": "Las acciones existentes siguen activando y desactivando los enlaces.",
+    "escenarios": "Se contempla el movimiento de extremos y el estado de cada enlace.",
+    "excepciones": "Exportar sigue deshabilitado sin proyecto; enlaces separados conservan su estado.",
+    "coherencia": "Se conserva el orden de pistas y el contrato de datos."
+  }
+}

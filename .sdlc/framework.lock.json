@@ -1,5 +1,5 @@
 {
-  "commit": "0c20d50da79d182e2bbd632c9e400cb75abf903f",
+  "commit": "63fc983043132f13d59b1caa35f2118314a297e4",
   "files": {
     ".agents/skills/sdlc-cerrar/SKILL.md": "3e93eaa0a220dcda5aaf7c2196b8005587daf8a3e64281122252a9c4f68a204a",
     ".agents/skills/sdlc-definir/SKILL.md": "8ef3424f83fe884006f9224e5b3ee17e95653eba9c38a0fb26aaee10942c90f7",
@@ -8,14 +8,14 @@
     ".agents/skills/sdlc-publicar/SKILL.md": "68ac0ee06b47ed3a3b6bdabec5af2d21c956fd0347c0a7b175ed423cc83a607e",
     ".agents/skills/sdlc-revisar-funcional/SKILL.md": "d3796c3ab1e4ad31ec3cddbe0926f604c54877e0c2434b5815593353abb96dd3",
     ".agents/skills/sdlc-revisar/SKILL.md": "2ba048123d84144db5e998fd85f86951a0946ff58f1dfd6d1cf68995453ae68c",
-    ".agents/skills/sdlc/SKILL.md": "8115138104227bcf1d379ccde553fc60a8f862aa1f8c5b68fc8f65d4d675cdf1",
+    ".agents/skills/sdlc/SKILL.md": "ec5366e8fbfbc498068043770907ca4377720376aff0ab0af7e47c46cf18b421",
     ".agents/skills/sync/SKILL.md": "943489deddd1f31b02c27befb364b73eeabadcbc3b6ce99bb88d06e9b123b2b1",
     ".codex/agents/sdlc-analista-funcional.toml": "571e8b957f71218bfda4b7dad11b0c01484e0dd10dc8f6f288134e892f212819",
     ".codex/agents/sdlc-qa.toml": "84718a9e335d2f0ba1afc9fcd8365661d0375a1210f7b41db15c48d467093cd5",
     ".codex/agents/sdlc-revisor.toml": "bd7e85696d492a841534eb248a7606e5ce8ae26dd9ba4137b2d4b64e974d9de8",
     ".codex/config.toml": "9a114ac95212c9390e49871ce6ed7eef0a5aa0d74ebc912b8b1c78dcddce6edb",
     "templates/codex/hooks.json": "efb6d638dbaa95fee5115fed190e5eb79327d9071d0f00f60ca60f9b3bebd52e",
-    "tools/sdlc/activity.py": "a213ac6e3ef25fa22dc57b915b60977b8b6a6fc87dd89787ded82a0e97a4cb1a",
+    "tools/sdlc/activity.py": "ebaf5e7b69b477100ac6341e562740b7197128d70ca7b9dd3c303974f1a83cb8",
     "tools/sdlc/framework-manifest.json": "06370b029023c399462bfdd60b390ee40322c5a1e0b29312e7c21a89e04d3dd1",
     "tools/sdlc/hook.py": "62edf66e82f477d546ba434a81f68bcfba263d49e7b0a8ed86fdf7c86e4647b8",
     "tools/sdlc/model-policy.json": "0cfd4eb921b33c563d01f4a168d27e6c56b08b157b0b1bd776e1e43fb908a6d8",
@@ -38,5 +38,5 @@
   "source_model_files": {
     ".codex/agents/sdlc-revisor.toml": "29ea5740f34f08f06c973894343332b7ffa0ced82a53e3e4507d811a01d71577"
   },
-  "version": "v1.9.0"
+  "version": "v1.10.0"
 }

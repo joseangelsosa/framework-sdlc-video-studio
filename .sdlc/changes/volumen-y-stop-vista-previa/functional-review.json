@@ -1,0 +1,13 @@
+{
+  "huella": "e9780329e653a00c068f1530b3559c817d7c1a12ce013dbe6480440a1b47edd7",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Visor de ambos tipos de proyecto.",
+    "reglas": "Ganancia independiente del proyecto y posición conservada al detener.",
+    "escenarios": "Ajuste, medición y detención.",
+    "excepciones": "Alternativa sin analizador Web Audio.",
+    "coherencia": "Exportación sin cambios."
+  }
+}

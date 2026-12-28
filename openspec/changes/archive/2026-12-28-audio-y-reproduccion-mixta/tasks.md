@@ -1,0 +1,3 @@
+- [x] 1. Ajustar reloj y programación de audio, con manejo de errores.
+- [x] 2. Anticipar búsquedas y preparar copias de intervalos de vídeo bloqueados.
+- [x] 3. Añadir pruebas, actualizar ayuda y verificar la transición mixta.

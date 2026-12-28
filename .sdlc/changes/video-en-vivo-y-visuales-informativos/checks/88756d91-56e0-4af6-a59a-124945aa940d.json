@@ -1,0 +1,19 @@
+{
+  "change": "video-en-vivo-y-visuales-informativos",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T11:05:51.554310+00:00",
+  "duration_seconds": 0.332,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "c2c123dd2eea950e03708c023f9f5687e0db9c787efd37a08b0a3e3d2547e3fb",
+  "candidate_after": "c2c123dd2eea950e03708c023f9f5687e0db9c787efd37a08b0a3e3d2547e3fb",
+  "local_log": ".sdlc/local/88756d91-56e0-4af6-a59a-124945aa940d.log",
+  "type": "generic"
+}

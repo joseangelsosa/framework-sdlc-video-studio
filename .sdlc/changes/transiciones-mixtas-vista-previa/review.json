@@ -1,0 +1,7 @@
+{
+  "candidate": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
+  "reviewer": "principal",
+  "findings": [],
+  "qa_coverage": "8465840426c3e03239a1ed54b04a055647abb49b18245c47da33a408795934b0",
+  "qa_notes": "Se contrastaron los tres escenarios con pruebas de medios reales, transporte y planificación. La copia del proyecto se verificó en Safari. Revisión integrada para 1.3.0 con comprobaciones unitarias y OpenSpec vigentes."
+}

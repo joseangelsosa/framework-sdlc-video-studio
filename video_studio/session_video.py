@@ -14,6 +14,7 @@ from video_studio.timeline import Clip, FPS, frames, validate_clips
 from video_studio.video_clips import inspect_video
 from video_studio.video_preparation import compatible_original, VIDEO_EXTENSIONS
 from video_studio.session_visuals import visual_reference, capture_frame
+from video_studio.prompt_profiles import VISUAL_GUIDANCE
 
 MAX_SESSION_ZIP = 1024 * MIB
 MAX_SESSION_TOTAL = 2 * 1024 * MIB
@@ -45,7 +46,7 @@ Si el idioma de salida coincide con el original, decide para cada intervalo si c
 Genera dos imágenes horizontales 16:9 sin texto para apertura y cierre. Entrega un ZIP descargable con session.json, el vídeo original y las dos imágenes en la misma carpeta. El JSON debe indicar el idioma original y el idioma de salida elegido. Usa audio original solo cuando los idiomas coincidan. Los intervalos pueden estar en otro orden o repetirse. Los segundos de inicio y fin pertenecen al archivo original, con fin exclusivo. Las cortinillas no llevan voz. Si no puedes analizar el vídeo o entregar alguno de los archivos, indícalo y no inventes resultados.
 
 Este es un ejemplo de formato. Adapta todos los valores al vídeo real.
-""" + json.dumps(example(), ensure_ascii=False, indent=2)
+""" + VISUAL_GUIDANCE + "\n\n" + json.dumps(example(), ensure_ascii=False, indent=2)
 
 
 def metadata_example(source_id, source_frames):
@@ -78,8 +79,7 @@ Conserva exactamente source_id y source_frames del ejemplo. Los tiempos se
 refieren a la grabación completa desde su inicio. El fin es exclusivo.
 Si no puedes analizar la copia o generar los archivos, indícalo.
 
-Ejemplo de contrato
-""" + json.dumps(metadata_example(source_id, source_frames), ensure_ascii=False, indent=2)
+""" + VISUAL_GUIDANCE + "\n\nEjemplo de contrato\n" + json.dumps(metadata_example(source_id, source_frames), ensure_ascii=False, indent=2)
 
 
 def mixed_example(source_id, source_frames, visual_policy="original"):
@@ -112,13 +112,14 @@ En script escribe la narración exacta o la transcripción literal si audio es o
 La voz local admite es, en-US y en-GB. Ajusta la narración al intervalo.
 Entrega INICIO.png y FIN.png como cortinillas horizontales sin texto añadido.
 Para las cortinillas aplica la prioridad visual elegida. Puedes reutilizar un fotograma pertinente o una referencia.
-Si necesitas generar una imagen y la prioridad es el vídeo original, solicita mi autorización antes de hacerlo.
+Si necesitas generar una imagen y la prioridad es el vídeo original, solicita mi autorización antes de hacerlo,
+salvo los esquemas informativos solicitados para resúmenes de reuniones o información a compartir.
 Si corresponde, incorpora el logo validado según las instrucciones generales.
 Entrega session.json, las cortinillas y las imágenes elegidas. No incluyas audio ni vídeo.
 Conserva source_id y source_frames exactamente. Si no puedes generar un recurso, avísame.
 
 Ejemplo de contrato. Adapta los segmentos y recursos al vídeo real.
-""" + json.dumps(mixed_example(source_id, source_frames, visual_policy), ensure_ascii=False, indent=2)
+""" + VISUAL_GUIDANCE + "\n\n" + json.dumps(mixed_example(source_id, source_frames, visual_policy), ensure_ascii=False, indent=2)
 
 
 def language_group(value):

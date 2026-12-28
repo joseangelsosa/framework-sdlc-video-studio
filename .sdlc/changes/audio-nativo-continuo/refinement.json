@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Eliminar interrupciones de audio durante la vista previa nativa de Safari.",
+    "alcance": "Transporte de audio de vista previa en Safari; conservar el resto del editor.",
+    "actores": "Persona que reproduce proyectos con imágenes y narración.",
+    "reglas": "Reproducir pistas continuamente tras su activación; buscar al iniciar o cambiar posición, conservar volumen y sincronización.",
+    "datos": "Posición de montaje, recortes y pistas de voz, música y audio de vídeo.",
+    "excepciones": "Conservar avisos de bloqueo y preparación de medios; detener y buscar siguen disponibles.",
+    "escenarios": "Reproducción prolongada, cambios de clip y búsqueda explícita.",
+    "fuentes": "Informe del usuario y revisión de native_audio.js y live_preview.js."
+  },
+  "preguntas": []
+}

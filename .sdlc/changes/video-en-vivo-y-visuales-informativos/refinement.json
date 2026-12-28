@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Reproducir vídeos en el visor y priorizar visuales informativos en los prompts.",
+    "alcance": "Vista previa en vivo y preparación de prompts de sesiones.",
+    "actores": "Editor de vídeo y persona que prepara resúmenes con IA.",
+    "reglas": "Mantener sincronización y contratos; priorizar capturas útiles y esquemas fieles para reuniones.",
+    "datos": "Clips, desplazamientos, grabación, transcripción y perfiles.",
+    "excepciones": "Copia compatible ante error; informar si falla. Respetar peticiones explícitas sobre visuales.",
+    "escenarios": "Vídeo recortado, vídeo incompatible, pantalla compartida, información verbal y movimiento.",
+    "fuentes": "Petición actual, código y especificaciones vigentes."
+  },
+  "preguntas": []
+}

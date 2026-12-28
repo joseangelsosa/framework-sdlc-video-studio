@@ -1,0 +1,36 @@
+{
+  "refinement": "80157de031bc31a002f1ce131fbdd276acbdf0c3cd4e9b594f18ea0102800924",
+  "scenarios": {
+    "live-editor-preview::Transiciones con audio de vídeo::Error durante una transición": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ]
+    },
+    "live-editor-preview::Transiciones con audio de vídeo::Imagen a vídeo con audio": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_video_audio_proxy_contains_only_the_trimmed_interval"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_audio_schedule"
+        }
+      ]
+    },
+    "live-editor-preview::Transiciones con audio de vídeo::Vídeo sin audio a imagen": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_mixed_visual_transitions_with_and_without_video_audio"
+        }
+      ]
+    }
+  }
+}

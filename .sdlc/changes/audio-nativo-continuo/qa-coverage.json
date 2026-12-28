@@ -1,0 +1,32 @@
+{
+  "refinement": "7360d7ebed88b571c4c7815b7105e75fee16c328e01caf36d7045259385ac3b5",
+  "scenarios": {
+    "live-editor-preview::Continuidad del audio nativo::Bloqueo de salida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_native_audio_output"
+        }
+      ]
+    },
+    "live-editor-preview::Continuidad del audio nativo::Búsqueda y reanudación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_native_audio_output"
+        }
+      ]
+    },
+    "live-editor-preview::Continuidad del audio nativo::Imágenes y narración": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_native_audio_output"
+        }
+      ]
+    }
+  }
+}

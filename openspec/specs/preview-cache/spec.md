@@ -20,8 +20,8 @@ La vista previa SHALL ofrecer inicio, reproducir, pausa y fin.
 - **THEN** el visor y el cursor se sitúan en la posición o estado solicitado
 
 ### Requirement: Preparación de imágenes
-La aplicación SHALL preparar la caché en segundo plano y mostrar la imagen original mientras tanto.
+La aplicación SHALL mostrar imágenes directamente sin convertirlas a vídeo para la vista previa.
 
 #### Scenario: Imagen nueva
-- **WHEN** se incorpora una imagen
-- **THEN** se prepara su recurso de vista previa sin bloquear el montaje
+- **WHEN** se incorpora una imagen válida
+- **THEN** el visor puede mostrarla sin esperar una conversión de vídeo

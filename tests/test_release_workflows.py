@@ -7,7 +7,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from video_studio import ai_package, prompt_profiles, transcriptions
-from video_studio.live_preview import image_preview_path, prepare_image_preview, playback_plan
+from video_studio.live_preview import playback_plan
 from video_studio.project import Project
 from video_studio.timeline import Clip
 from video_studio.video_preparation import proxy_filename
@@ -23,7 +23,8 @@ class ReleaseWorkflowTests(unittest.TestCase):
 
     def test_compression_success(self):
         self.assertIn('await worker\n        compression_status("Comprobando', UI)
-        self.assertIn('await compress_with_progress(source, output)', UI)
+        self.assertIn('await video_preparation.prepare_analysis_copy(', UI)
+        self.assertIn('already_compressed, compress_with_progress)', UI)
         self.assertIn('compression_dialog.close()', UI)
 
     def test_compression_error(self):
@@ -105,8 +106,10 @@ class ReleaseWorkflowTests(unittest.TestCase):
         from video_studio.timeline_view import STYLE_AND_SCRIPT
         self.assertIn("overflow:auto", STYLE_AND_SCRIPT)
         self.assertIn("@media (max-width:600px)", STYLE_AND_SCRIPT)
-        for action in ("start", "play", "pause", "end"):
+        for action in ("start", "play", "end"):
             self.assertIn(f'("{action}",', UI)
+        self.assertIn('data-live-volume', UI)
+        self.assertIn('RENDER_OPERATIONS["preview_stop"]', UI)
 
     def test_image_cache_and_fallback(self):
         with tempfile.TemporaryDirectory() as d:
@@ -118,13 +121,8 @@ class ReleaseWorkflowTests(unittest.TestCase):
             project.clips = [Clip("image", scene.id, "image", 0, 60)]
             def plan():
                 return playback_plan(project, root, lambda p: Path(p).name, "t", "r")["visual"][0]
-            target = image_preview_path(root, scene.image)
-            self.assertIsNone(plan()["preview_url"])
-            def encode(args):
-                Path(args[-1]).write_bytes(b"cache")
-            with patch("video_studio.render.run", side_effect=encode) as run:
-                self.assertEqual(prepare_image_preview(root, scene.image, "ffmpeg"), target)
-                self.assertEqual(prepare_image_preview(root, scene.image, "ffmpeg"), target)
-                self.assertEqual(run.call_count, 1)
-            self.assertEqual(plan()["preview_url"], target.name)
+            with patch("video_studio.render.run") as run:
+                self.assertEqual(plan()["url"], f"image.png?v={(root / 'image.png').stat().st_mtime_ns}-8")
+                self.assertNotIn("preview_url", plan())
+                run.assert_not_called()
             self.assertEqual((root / "image.png").read_bytes(), b"original")

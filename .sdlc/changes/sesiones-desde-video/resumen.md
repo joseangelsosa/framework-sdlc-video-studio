@@ -16,3 +16,6 @@ El primer intento con Python global carecía de NiceGUI y httpx. Una prueba de i
 
 ## Revisión
 Se contrastaron las reglas de audio, tiempos, persistencia y errores con el código. Las pruebas nuevas de importación usan una consulta de vídeo controlada. No se ejecutó una IA externa ni una síntesis real de Kokoro. La candidata queda preparada para aceptación humana.
+
+## Cierre 1.3.0
+Aceptación explícita de la entrega tras probar imágenes y vídeo. Especificación archivada en `openspec/changes/archive/2026-12-28-sesiones-desde-video`.

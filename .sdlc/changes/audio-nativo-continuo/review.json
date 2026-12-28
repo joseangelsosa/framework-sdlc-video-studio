@@ -1,0 +1,7 @@
+{
+  "candidate": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
+  "reviewer": "principal",
+  "findings": [],
+  "qa_coverage": "c9b5235e14b390d778fed2166055766439f8a60fb50323d3eeb9bcaa739eaf72",
+  "qa_notes": "Pruebas de audio simulan retraso y cambios de readyState sin búsquedas ni pausas durante 300 fotogramas. Safari reprodujo una copia de imágenes y narración durante unos ocho segundos con una sola llamada play por pista y sin pausas durante la muestra. No se verificó la salida audible de esta candidata por escucha humana. Revisión integrada para 1.3.0 con comprobaciones unitarias y OpenSpec vigentes."
+}

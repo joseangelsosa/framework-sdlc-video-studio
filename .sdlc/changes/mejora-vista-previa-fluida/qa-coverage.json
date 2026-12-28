@@ -1,0 +1,40 @@
+{
+  "refinement": "8cd90b8f5b8f55921a900cf5db455fdba69776e6cc4be2bd6bd136781a5ce6be",
+  "scenarios": {
+    "live-editor-preview::Reutilización de recursos del visor::Cambio de sesión": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_audio_schedule"
+        }
+      ]
+    },
+    "live-editor-preview::Reutilización de recursos del visor::Edición sin cambiar recursos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_audio_schedule"
+        }
+      ]
+    },
+    "preview-cache::Preparación de imágenes::Imagen nueva": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_release_workflows.ReleaseWorkflowTests.test_image_cache_and_fallback"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "huella": "f26bb621512c509a9cad12bbd035db3f7d3af66d15c94070d77c384571664bb9",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Salida Safari del visor.",
+    "reglas": "Pistas y ganancias conservadas.",
+    "escenarios": "Reproducción, bloqueo y detención.",
+    "excepciones": "Aviso si el navegador rechaza la salida.",
+    "coherencia": "Exportación intacta."
+  }
+}

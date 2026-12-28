@@ -1,0 +1,40 @@
+{
+  "refinement": "f26bb621512c509a9cad12bbd035db3f7d3af66d15c94070d77c384571664bb9",
+  "scenarios": {
+    "live-editor-preview::Salida nativa en Safari::Bloqueo del navegador": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_native_audio_output"
+        }
+      ]
+    },
+    "live-editor-preview::Salida nativa en Safari::Detención": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_native_audio_output"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_audio_clock"
+        }
+      ]
+    },
+    "live-editor-preview::Salida nativa en Safari::Reproducción mixta": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_native_audio_output"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ]
+    }
+  }
+}

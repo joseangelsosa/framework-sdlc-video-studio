@@ -24,11 +24,17 @@ body.body--light {background:#dbe3ee}
 .vs-section-title {font-weight:600; font-size:15px}
 .vs-inactive {opacity:.6; pointer-events:none}
 .vs-project-panel {display:flex; flex-direction:column; gap:8px; min-width:0}
-.vs-player-panel {display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0}
+.vs-player-panel {display:grid; grid-template-columns:minmax(0,1fr) auto;
+ align-items:center; gap:6px; min-width:0; container-type:inline-size}
+.vs-player-panel > .vs-section-title {grid-column:1 / -1; grid-row:1; text-align:center}
+.vs-player-panel > nicegui-refreshable, .vs-player-content, .vs-player-content > [data-live-plan] {display:contents}
+.vs-player-panel .vs-live-stage, .vs-player-empty {grid-column:1 / -1; grid-row:2; justify-self:center}
 .vs-preview {width:100%; max-width:clamp(220px, min(27vw, 46dvh), 440px); aspect-ratio:16/9; background:#111827; overflow:hidden;
  border:1px solid #64748b66; border-radius:8px; display:flex; align-items:center; justify-content:center}
 .vs-preview img, .vs-preview video {width:100%; height:100%; object-fit:contain}
-.vs-output-actions {display:flex; justify-content:center; gap:8px; width:100%}
+.vs-output-actions {display:flex; grid-column:2; grid-row:3; justify-self:start; align-items:center}
+.vs-output-actions .q-btn {padding:0 8px; min-height:32px; white-space:nowrap}
+.vs-output-actions .q-btn__content {flex-wrap:nowrap}
 .vs-toolbar {display:flex; align-items:center; flex-wrap:wrap; gap:8px; width:100%; flex:none}
 .vs-toolbar .q-btn {width:25px; height:25px; min-width:25px !important; min-height:25px !important;
  padding:0 !important; border-radius:50%}
@@ -48,7 +54,26 @@ body.body--light {background:#dbe3ee}
 .vs-range-tools {display:flex; align-items:center; gap:5px; padding-left:126px; min-height:28px; flex:none}
 .vs-timeline {flex:1; min-height:0; width:100%; overflow:hidden; border:1px solid #64748b55; border-radius:8px}
 .vs-timeline > nicegui-refreshable, .vs-timeline .nicegui-html {display:block; height:100%; min-height:0}
-.vs-transport {display:flex; align-items:center; justify-content:center; gap:4px; margin:4px 0}
+.vs-transport {display:flex; grid-column:1; grid-row:3; align-items:center; justify-self:end; gap:4px; margin:4px 0; min-width:0}
+.vs-master-volume {display:flex; align-items:center; gap:2px; min-width:0}
+.vs-volume-mute {display:inline-flex; align-items:center; justify-content:center; background:transparent; color:inherit;
+ border:0; cursor:pointer; padding:2px}
+.vs-volume-mute .material-icons {font-size:20px}
+.vs-volume-slider {display:flex; flex-direction:column; justify-content:center; width:clamp(48px, 8vw, 90px); min-width:0}
+.vs-volume-slider input {width:100%; min-width:0; height:18px; margin:0; accent-color:#60a5fa; cursor:pointer}
+.vs-volume-meter {height:3px; border-radius:2px; background:#64748b55; overflow:hidden}
+.vs-volume-meter span {display:block; height:100%; width:0; background:#34d399}
+.vs-meter-unavailable {opacity:.3}
+.vs-volume-value {font-size:10px; line-height:11px; text-align:center; font-variant-numeric:tabular-nums}
+@container (max-width:360px) {
+ .vs-transport {gap:2px}
+ .vs-transport-button {width:28px !important}
+ .vs-volume-slider {width:48px}
+}
+@container (max-width:330px) {
+ .vs-output-actions .q-btn .block {display:none}
+ .vs-output-actions .q-btn {min-width:36px; padding:0 6px}
+}
 .vs-transport-button {display:inline-flex; align-items:center; justify-content:center; width:34px; height:32px;
  border:1px solid #64748b66; border-radius:6px; background:transparent; color:inherit; cursor:pointer}
 .vs-transport-button:disabled {opacity:.4; cursor:default}
@@ -120,9 +145,17 @@ body.body--light {background:#dbe3ee}
  font-size:10px; white-space:nowrap; padding:1px 3px}
 .vs-range-mark.end {background:#fb923c}
 .vs-range-mark.end span {background:#9a3412; left:auto; right:2px}
-.vs-link {position:absolute; top:32px; width:20px; height:18px; padding:1px; border:1px solid #94a3b8;
- border-radius:4px; background:#334155; color:white; cursor:pointer; z-index:3; display:flex; align-items:center}
-.vs-link.off {background:#475569; color:#cbd5e1}
+.vs-pair-line {position:absolute; pointer-events:none; z-index:5; overflow:visible; color:#38bdf8;
+ filter:drop-shadow(0 1px 2px #0f172a)}
+.vs-pair-line.pair-subtitle, .vs-link.pair-subtitle {color:#fbbf24}
+.vs-pair-line.pair-video, .vs-link.pair-video {color:#2dd4bf}
+.vs-pair-line path {fill:none; stroke:currentColor; stroke-width:2}
+.vs-pair-line circle {fill:currentColor; stroke:#0f172a; stroke-width:1}
+.vs-pair-line.off path {stroke-dasharray:3 3}
+.vs-pair-line.off, .vs-link.off {opacity:.65}
+.vs-link {position:absolute; width:20px; height:20px; padding:1px; border:1px solid currentColor;
+ border-radius:50%; background:#172033; color:#38bdf8; cursor:pointer; z-index:7; display:flex; align-items:center}
+.vs-link:focus-visible {outline:2px solid #fbbf24}
 .vs-link svg {width:16px; height:16px}
 .vs-block-link {position:absolute; top:77px; width:20px; height:20px; padding:2px; z-index:6;
  border:1px solid #94a3b8; border-radius:50%; background:#334155; color:white; cursor:pointer}
@@ -187,6 +220,13 @@ body.body--light {background:#dbe3ee}
    if (!layouts.has(canvas)) layouts.set(canvas, JSON.parse(canvas.dataset.layout));
    return layouts.get(canvas);
  };
+ function pairGeometry(a, b, y1, y2, scale) {
+   const anchor=c=>126+c.start*scale+Math.min(28,(c.end-c.start)*scale/2);
+   const x1=anchor(a), x2=anchor(b);
+   const left=Math.min(x1,x2)-3, width=Math.abs(x1-x2)+6, height=y2-y1+6;
+   return {left, width, height, x1:x1-left, x2:x2-left, button:(x1+x2)/2-10,
+     path:'M'+(x1-left)+' 3 V'+height/2+' H'+(x2-left)+' V'+(height-3)};
+ }
  function draw(canvas, positions) {
    const scale = +canvas.dataset.scale / 30;
    const byId = new Map(positions.map(c=>[c.id,c]));
@@ -214,9 +254,22 @@ body.body--light {background:#dbe3ee}
        cue.style.width=Math.max(0,end-start)*scale+'px';
      }
    }
-   for (const el of canvas.querySelectorAll('.vs-link')) {
-     const c=byId.get(el.dataset.clip);
-     if (c) el.style.left=c.start*scale+3+'px';
+   for (const el of canvas.querySelectorAll('.vs-pair-line, .vs-link')) {
+     const a=byId.get(el.dataset.source), b=byId.get(el.dataset.target);
+     if (!a || !b) continue;
+     const y1=+el.dataset.y1, y2=+el.dataset.y2;
+     const g=pairGeometry(a,b,y1,y2,scale);
+     if (el.classList.contains('vs-link')) {
+       el.style.left=g.button+'px';
+       continue;
+     }
+     el.style.left=g.left+'px';
+     el.style.width=g.width+'px';
+     el.setAttribute('viewBox','0 0 '+g.width+' '+g.height);
+     el.querySelector('path').setAttribute('d',g.path);
+     const circles=el.querySelectorAll('circle');
+     circles[0].setAttribute('cx',g.x1);
+     circles[1].setAttribute('cx',g.x2);
    }
    for (const el of canvas.querySelectorAll('.vs-dissolve-boundary')) {
      const a=byId.get(el.dataset.left), b=byId.get(el.dataset.right);
@@ -522,6 +575,64 @@ body.body--light {background:#dbe3ee}
 """.replace("__RIPPLE_SCRIPT__", Path(__file__).with_name("timeline_ripple.js").read_text(encoding="utf-8"))
 
 
+def link_geometry(source, target, y1, y2, scale):
+    """Conecta puntos interiores de dos clips en las filas fijas del editor."""
+    def anchor(clip):
+        return 126 + clip.start * scale / FPS + min(28, (clip.end - clip.start) * scale / FPS / 2)
+
+    a, b = anchor(source), anchor(target)
+    left = min(a, b) - 3
+    width = abs(a - b) + 6
+    height = y2 - y1 + 6
+    middle = height / 2
+    path = f"M{a - left:g} 3 V{middle:g} H{b - left:g} V{height - 3:g}"
+    return left, y1 - 3, width, height, path, a - left, b - left, (a + b) / 2
+
+
+def timeline_links(clips, scenes, subtitle_ids):
+    """Resuelve parejas por identidad de escena y de voz, incluso si están separadas."""
+    visuals = {}
+    for clip in clips:
+        if clip.kind in ("image", "video"):
+            visuals.setdefault(clip.scene_id, []).append(clip)
+    sounds = {}
+    for clip in clips:
+        if clip.kind in ("audio", "video_audio"):
+            sounds.setdefault(clip.scene_id, []).append(clip)
+    pairs = set()
+    distance = lambda a, b: (abs(a.offset - b.offset), abs(a.start - b.start))
+    for scene, group in visuals.items():
+        related = sounds.get(scene, [])
+        if not related:
+            continue
+        # Cada visual tiene un control aunque una voz abarque varios fragmentos.
+        matches = [(visual, min(related, key=lambda sound: distance(visual, sound))) for visual in group]
+        matched = {sound.id for _, sound in matches}
+        matches.extend((min(group, key=lambda visual: distance(visual, sound)), sound)
+                       for sound in related if sound.id not in matched)
+        for visual, clip in matches:
+            if (visual.id, clip.id) in pairs:
+                continue
+            pairs.add((visual.id, clip.id))
+            yield visual_sound_link(visual, clip, scenes)
+    by_id = {clip.id: clip for clip in clips}
+    for clip in clips:
+        subtitle = by_id.get("subtitle:" + clip.id)
+        if clip.kind == "audio" and clip.scene_id in subtitle_ids and subtitle:
+            linked = clip.subtitle_linked
+            title = "Romper enlace con los subtítulos" if linked else "Enlazar voz y subtítulos"
+            yield clip, subtitle, "subtitle", linked, title, 188, 214
+
+
+def visual_sound_link(visual, clip, scenes):
+    linked = scenes[clip.scene_id].linked
+    pair = "image" if clip.kind == "audio" else "video"
+    title = "Romper enlace con la voz" if linked else "Enlazar imagen y voz"
+    if pair == "video":
+        title = "Romper enlace con el audio del vídeo" if linked else "Enlazar vídeo y su audio"
+    return visual, clip, pair, linked, title, 72, 156 if pair == "image" else 96
+
+
 def timeline_html(project, selected, scale=70, generating=None, selected_ids=(), root=None, ffmpeg="ffmpeg",
                   controls=True, image_url=None, upload_token="", upload_url=""):
     from video_studio.narration import narration_status
@@ -663,25 +774,27 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
                 text = "Fin del audio" if kind == "audio" else "Fin del audio original"
                 out.append(f'<div class="vs-audio-limit" data-id="{escape(clip.id, quote=True)}" '
                            f'style="left:{limit * scale / FPS}px"><span>{text}</span></div>')
-            pair = None
-            if (kind == "image" and any(c.scene_id == clip.scene_id and c.kind in ("audio", "video_audio") for c in clips)):
-                pair = "image"
-                linked = scenes[clip.scene_id].linked
-                title = "Romper enlace con la voz" if linked else "Enlazar imagen y voz"
-            elif kind == "audio" and clip.scene_id in subtitle_ids and any(c.id == "subtitle:" + clip.id for c in clips):
-                pair = "subtitle"
-                linked = clip.subtitle_linked
-                title = "Romper enlace con los subtítulos" if linked else "Enlazar voz y subtítulos"
-            if pair:
-                icon = ('<path d="M10 6l2-2a3 3 0 0 1 4 4l-2 2M8 10l-2 2a3 3 0 0 0 4 4l2-2M7 13l6-6"/>'
-                        + ('' if linked else '<path d="M3 3l14 14"/>'))
-                out.append(f'<button type="button" class="vs-link{"" if linked else " off"}" '
-                           f'data-pair="{pair}" data-clip="{escape(clip.id, quote=True)}" '
-                           f'data-scene="{escape(clip.scene_id, quote=True)}" title="{title}" aria-label="{title}" '
-                           f'style="left:{clip.start * scale / FPS + 3}px">'
-                           f'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" '
-                           f'stroke-linecap="round">{icon}</svg></button>')
         out.append('</div></div>')
+    for source, target, pair, linked, title, y1, y2 in timeline_links(clips, scenes, subtitle_ids):
+        left, top, width, height, path, ax, bx, center = link_geometry(source, target, y1, y2, scale)
+        state = "" if linked else " off"
+        src, dst = escape(source.id, quote=True), escape(target.id, quote=True)
+        names = {"image": "Visual y voz", "video": "Vídeo y su audio", "subtitle": "Voz y subtítulos"}
+        tip = escape(f"{names[pair]} · {title}", quote=True)
+        out.append(f'<svg class="vs-pair-line pair-{pair}{state}" aria-hidden="true" '
+                   f'data-source="{src}" data-target="{dst}" data-y1="{y1}" data-y2="{y2}" '
+                   f'style="left:{left:g}px;top:{top:g}px;width:{width:g}px;height:{height:g}px" '
+                   f'viewBox="0 0 {width:g} {height:g}"><path d="{path}"/>'
+                   f'<circle cx="{ax:g}" cy="3" r="3"/><circle cx="{bx:g}" cy="{height - 3:g}" r="3"/></svg>')
+        icon = ('<path d="M10 6l2-2a3 3 0 0 1 4 4l-2 2M8 10l-2 2a3 3 0 0 0 4 4l2-2M7 13l6-6"/>'
+                + ('' if linked else '<path d="M3 3l14 14"/>'))
+        out.append(f'<button type="button" class="vs-link pair-{pair}{state}" '
+                   f'data-pair="{pair}" data-clip="{src}" data-source="{src}" data-target="{dst}" '
+                   f'data-scene="{escape(source.scene_id, quote=True)}" title="{title}" data-tip="{tip}" '
+                   f'aria-label="{tip}" aria-pressed="{str(linked).lower()}" '
+                   f'style="left:{center - 10:g}px;top:{(y1 + y2) / 2 - 10:g}px">'
+                   f'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" '
+                   f'stroke-linecap="round">{icon}</svg></button>')
     if controls:
         from video_studio.video_clips import visual_boundaries, dissolve_enabled
         for left, right in visual_boundaries(project):

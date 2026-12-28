@@ -15,6 +15,16 @@ SOURCE_ID = "c" * 32
 
 
 class PromptHubTests(unittest.TestCase):
+    def test_informative_visual_guidance_applies_to_profiles_and_policies(self):
+        custom = profiles.new_profile("Resumen propio", "session", "Resume los acuerdos.")
+        for policy in profiles.VISUAL_POLICIES:
+            prompt = profiles.with_instructions(custom, session_video.mixed_prompt(SOURCE_ID, 60, policy), policy)
+            for text in ("diapositiva", "Evita las galerías", "esquema o diagrama",
+                         "movimiento", "no inventes datos"):
+                self.assertIn(text, prompt)
+        self.assertIn("Captura las pantallas informativas", profiles.defaults()["reunion"]["instructions"])
+        self.assertIn("esquema o diagrama", session_video.metadata_prompt(SOURCE_ID, 60))
+
     def test_profiles_edit_restore_and_transfer(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "profiles.json"

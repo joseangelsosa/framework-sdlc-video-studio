@@ -14,7 +14,7 @@ class Element {
   querySelectorAll(selector) { return selector === '[data-live-action]' ? buttons : []; }
   addEventListener(name, fn) { this.listeners[name] = fn; }
   fire(name) { this.listeners[name]?.(); }
-  setAttribute(name, value) { this[name] = value; }
+  setAttribute(name, value) { (this.attributes ||= {})[name] = value; }
   removeAttribute(name) { delete this[name]; }
   appendChild(el) { (this.children ||= []).push(el); }
   remove() {}
@@ -23,7 +23,7 @@ class Element {
   load() {}
 }
 let host = new Element(), stage = new Element(), message = new Element(), subtitle = new Element();
-const buttons = ['start','play','pause','end'].map(action => {
+const buttons = ['start','play','end'].map(action => {
   const button = new Element('button'); button.dataset.liveAction = action; return button;
 });
 let marker = new Element(), canvas = new Element();
@@ -99,6 +99,8 @@ assert.equal(marker.style.left, (126+10*70/30)+'px');
 window.videoStudioLive.toggle();
 tick(16);
 window.videoStudioLive.seek(119);
+load(created.filter(el => el.tagName === 'VIDEO').at(-1));
+tick(16);
 tick(100);
 assert.equal(reports.at(-1)[1].frame, 120);
 assert.equal(buttons[1].disabled, false);
@@ -106,11 +108,12 @@ assert.equal(buttons[2].disabled, true);
 window.videoStudioLive.seek(120, true);
 window.videoStudioLive.toggle();
 tick(100);
-assert.equal(buttons[1].disabled, true);
+assert.equal(buttons[1].disabled, false);
+assert.equal(buttons[1].attributes['aria-label'], 'Detener el montaje');
 window.videoStudioLive.toggle();
 window.videoStudioLive.transport?.('start');
 assert.equal(buttons[1].disabled, false);
-assert.equal(buttons[2].disabled, true);
+assert.equal(buttons[2].disabled, false);
 
 (async () => {
   await new Promise(resolve => setImmediate(resolve));
@@ -142,7 +145,7 @@ assert.equal(buttons[2].disabled, true);
   host.dataset.livePlan = JSON.stringify({...plan, token:'loading-test', frame:70});
   observer();
   const delayedVideo = created.filter(el => el.tagName === 'VIDEO').at(-1);
-  assert.equal(message.textContent, '');
+  assert.equal(message.textContent, 'Cargando medios de la vista previa…');
   window.videoStudioLive.seek(10, true);
   load(created.filter(el => el.tagName === 'IMG').at(-1));
   load(delayedVideo);
@@ -171,7 +174,8 @@ assert.equal(buttons[2].disabled, true);
   load(created.filter(el => el.tagName === 'IMG').at(-1));
   window.videoStudioLive.toggle();
   tick(16);
-  const mix = created.filter(el => el.tagName === 'AUDIO').slice(-3);
+  const loadedMix = created.filter(el => el.tagName === 'AUDIO').slice(-3);
+  const mix = ['/voice', '/music', '/sound'].map(src => loadedMix.find(el => el.src === src));
   mix.forEach(load);
   mix[0].duration = .5;
   tick(16); tick(16);
@@ -191,7 +195,8 @@ assert.equal(buttons[2].disabled, true);
       preventDefault: () => { intercepted = true; }});
     assert.equal(intercepted, false, selector);
     assert.equal(buttons[1].disabled, false);
-assert.equal(buttons[2].disabled, true);
+    assert.equal(buttons[1].attributes['aria-label'], 'Reproducir el montaje');
+    assert.equal(buttons[2].disabled, false);
   }
 
   // La disolución avanza hasta el corte y respeta su desactivación.
@@ -217,4 +222,127 @@ assert.equal(buttons[2].disabled, true);
   assert.equal(replacement.src, '/replacement');
   assert.equal(replacement.style.opacity, 1);
   assert.equal(marker.style.left, (126+75*70/30)+'px');
+
+  // Una revisión conserva el medio cargado y sustituye solo recursos cambiados.
+  const image = created.filter(el => el.tagName === 'IMG').at(-1);
+  const before = created.length;
+  host = new Element();
+  host.querySelector = edited.querySelector;
+  host.dataset.livePlan = JSON.stringify({...plan, token:'fade-test', revision:'three',
+    visual:[plan.visual[0], {...plan.visual[1], fade:0, url:'/replacement'}]});
+  observer();
+  assert.equal(created.length, before);
+  window.videoStudioLive.seek(10, true);
+  assert.equal(image.style.display, 'block');
+  host = new Element();
+  host.querySelector = edited.querySelector;
+  host.dataset.livePlan = JSON.stringify({...plan, token:'fade-test', revision:'four',
+    visual:[{...plan.visual[0], url:'/new-image'}, plan.visual[1]]});
+  observer();
+  assert.equal(created.filter(el => el.tagName === 'IMG').at(-1).src, '/new-image');
+
+  host = new Element();
+  host.querySelector = edited.querySelector;
+  host.dataset.livePlan = JSON.stringify({...plan, token:'large-video', frame:75});
+  observer();
+  const large = created.filter(el => el.tagName === 'VIDEO').at(-1);
+  large.videoWidth = 3840; large.videoHeight = 2160;
+  load(large);
+  assert.equal(reports.at(-1)[0], 'vs_live_prepare');
+  window.videoStudioLive.toggle();
+  tick(16);
+  assert.equal(large.style.display, 'block');
+  window.videoStudioLive.prepared('large-video', 'one', 'b', '/proxy');
+  assert.equal(large.src, '/b');
+  window.videoStudioLive.seek(10, true);
+  assert.equal(large.src, '/proxy');
+
+  host = new Element();
+  host.querySelector = edited.querySelector;
+  host.dataset.livePlan = JSON.stringify({...plan, token:'codec-test', frame:75, audio:[]});
+  observer();
+  const incompatible = created.filter(el => el.tagName === 'VIDEO').at(-1);
+  load(incompatible);
+  incompatible.play = () => Promise.reject(Object.assign(new Error('codec'), {name:'NotSupportedError'}));
+  window.videoStudioLive.toggle();
+  tick(16); tick(16);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(reports.at(-1)[0], 'vs_live_prepare');
+  assert.equal(reports.at(-1)[1].id, 'b');
+  window.videoStudioLive.prepared('codec-test', 'one', 'b', '/compatible');
+  tick(16);
+  assert.equal(incompatible.src, '/compatible');
+  assert.equal(message.textContent, 'Cargando medios de la vista previa…');
+  incompatible.play = () => { incompatible.paused = false; return Promise.resolve(); };
+  load(incompatible);
+  tick(16); tick(16);
+  assert.equal(incompatible.paused, false);
+  assert.equal(message.textContent, '');
+  window.videoStudioLive.toggle();
+
+  host = new Element();
+  host.querySelector = edited.querySelector;
+  host.dataset.livePlan = JSON.stringify({...plan, token:'safari-policy', frame:75, audio:[]});
+  observer();
+  const restricted = created.filter(el => el.tagName === 'VIDEO').at(-1);
+  let attempts = 0;
+  restricted.play = () => {
+    attempts++;
+    return Promise.reject(Object.assign(new Error('policy'), {name:'NotAllowedError'}));
+  };
+  load(restricted);
+  window.videoStudioLive.toggle();
+  tick(16); tick(16);
+  await new Promise(resolve => setImmediate(resolve));
+  tick(40); tick(40);
+  assert.equal(attempts, 1);
+  assert.equal(message.textContent, '');
+  assert.ok(restricted.currentTime > (30+15)/30);
+  window.videoStudioLive.toggle();
+
+  host = new Element();
+  host.querySelector = edited.querySelector;
+  host.dataset.livePlan = JSON.stringify({...plan, token:'blocked-seek', frame:75, audio:[]});
+  observer();
+  const blocked = created.filter(el => el.tagName === 'VIDEO').at(-1);
+  load(blocked);
+  blocked.seeking = true;
+  window.videoStudioLive.toggle();
+  tick(16); tick(4100);
+  assert.equal(reports.at(-1)[0], 'vs_live_prepare');
+  window.videoStudioLive.prepared('blocked-seek', 'one', 'b', '/trimmed');
+  assert.equal(blocked.src, '/trimmed');
+  blocked.seeking = false;
+  load(blocked);
+  tick(16); tick(16);
+  assert.ok(Math.abs(blocked.currentTime - .5) < .05);
+  assert.equal(message.textContent, '');
+  window.videoStudioLive.toggle();
+
+  host = new Element();
+  const slider = {value:'100', matches:s=>s === '[data-live-volume]', setAttribute() {}};
+  const icon = {}, mute = {setAttribute() {}, querySelector:()=>icon};
+  const bar = {style:{}}, meter = {setAttribute() {}, querySelector:()=>bar, classList:{toggle(){}}};
+  const readout = {textContent:'100 %'};
+  host.contains = el => [slider, mute].includes(el);
+  host.querySelector = s => ({'[data-live-volume]':slider, '[data-live-mute]':mute,
+    '[data-live-meter]':meter, '[data-live-volume-value]':readout}[s] || old.querySelector(s));
+  host.dataset.livePlan = JSON.stringify({...plan, token:'volume-test', frame:40});
+  observer();
+  load(created.filter(el => el.tagName === 'IMG').at(-1));
+  window.videoStudioLive.toggle();
+  tick(16);
+  const voice = created.filter(el => el.tagName === 'AUDIO').at(-1);
+  load(voice);
+  slider.value = '40'; events.input({target:slider});
+  tick(16);
+  assert.equal(voice.volume, .2);
+  assert.equal(meter.title, 'Medidor no disponible en este navegador');
+  assert.equal(readout.textContent, '40 %');
+  events.click({target:{closest:s=>s === '[data-live-mute]' ? mute : null}});
+  assert.equal(voice.volume, 0);
+  assert.equal(icon.textContent, 'volume_off');
+  events.click({target:{closest:s=>s === '[data-live-mute]' ? mute : null}});
+  assert.equal(voice.volume, .2);
+  window.videoStudioLive.toggle();
 })().catch(error => { console.error(error); process.exitCode = 1; });

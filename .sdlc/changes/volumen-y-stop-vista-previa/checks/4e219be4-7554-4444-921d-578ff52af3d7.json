@@ -1,0 +1,19 @@
+{
+  "change": "volumen-y-stop-vista-previa",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T16:51:06.170744+00:00",
+  "duration_seconds": 0.347,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "73bb189bda2f94cdaa37f0e3aa195f5a632d03731a3526b0e21999e473f273f5",
+  "candidate_after": "73bb189bda2f94cdaa37f0e3aa195f5a632d03731a3526b0e21999e473f273f5",
+  "local_log": ".sdlc/local/4e219be4-7554-4444-921d-578ff52af3d7.log",
+  "type": "generic"
+}

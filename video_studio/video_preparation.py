@@ -15,6 +15,14 @@ def proxy_filename(original_name):
     return f"VideoStudio-Light-{name or 'video'}.mp4"
 
 
+async def prepare_analysis_copy(source, destination, already_compressed, compress):
+    """Reutiliza el archivo recibido cuando la persona omite la compresión."""
+    if already_compressed:
+        return Path(source)
+    await compress(source, destination)
+    return Path(destination)
+
+
 def prepare_proxy(source, destination, ffmpeg="ffmpeg", ffprobe="ffprobe", progress=None):
     """Genera una copia completa con origen temporal común y conserva el audio."""
     source, destination = Path(source), Path(destination)

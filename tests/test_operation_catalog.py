@@ -39,6 +39,12 @@ class OperationCatalogTests(unittest.TestCase):
     def test_documentation_matches_catalog(self):
         self.assertEqual((ROOT / "docs/HISTORIAL-OPERACIONES.md").read_text(), markdown())
 
+    def test_link_descriptions_identify_both_tracks(self):
+        for operation in ("link_pair", "unlink_pair"):
+            self.assertIn("visual y voz", OPERATIONS[operation].template)
+        for operation in ("link_subtitle", "unlink_subtitle"):
+            self.assertIn("voz y subtítulos", OPERATIONS[operation].template)
+
     def test_file_operations_are_documented_and_wired(self):
         source = (ROOT / "video_studio/ui.py").read_text()
         self.assertEqual(FILE_OPERATIONS["open_project"].icon, "folder_open")
@@ -51,10 +57,12 @@ class OperationCatalogTests(unittest.TestCase):
         self.assertEqual(RENDER_OPERATIONS["cancel_render"].icon, "stop_circle")
         self.assertIn('RENDER_OPERATIONS["cancel_render"].icon', source)
         self.assertIn('spec = RENDER_OPERATIONS[operation]', source)
-        for action, key in (("start", "preview_start"), ("play", "preview"),
-                            ("pause", "preview_pause"), ("end", "preview_end")):
+        for action, key in (("start", "preview_start"), ("play", "preview"), ("end", "preview_end")):
             self.assertIn(key, RENDER_OPERATIONS)
             self.assertIn(f'("{action}", "{key}")', source)
+        self.assertEqual(RENDER_OPERATIONS["preview_stop"].icon, "stop")
+        self.assertIn('RENDER_OPERATIONS["preview_stop"]', source)
+        self.assertIn('RENDER_OPERATIONS["preview_volume"]', source)
         self.assertIn("regenerar narraciones", OPERATIONS["project_voice"].template)
 
     def test_editor_save_operations_are_registered(self):

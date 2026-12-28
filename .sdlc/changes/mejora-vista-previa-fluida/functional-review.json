@@ -1,0 +1,13 @@
+{
+  "huella": "8cd90b8f5b8f55921a900cf5db455fdba69776e6cc4be2bd6bd136781a5ce6be",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Reproducción directa y caché de medios, sin cambiar exportación ni contrato.",
+    "reglas": "La identidad de sesión y recurso protege la reutilización; el plan conserva posiciones y ganancias.",
+    "escenarios": "Imagen nueva, edición, cambio de sesión y preparación de vídeo incompatible.",
+    "excepciones": "Se conserva el original cuando es reproducible; las respuestas antiguas se descartan.",
+    "coherencia": "Los requisitos y tareas describen la misma estrategia. La composición simple permanece en el navegador."
+  }
+}

@@ -32,7 +32,15 @@
     "sdlc-qa": "gpt-6.2-sol",
     "sdlc-revisor": "gpt-6.2-sol"
   },
-  "publication": null,
+  "publication": {
+    "provider": "github",
+    "prefix": "",
+    "project_name": "framework-sdlc-video-studio",
+    "owner": "joseangelsosa",
+    "visibility": "private",
+    "remote": "origin",
+    "branch": "revision/vista-previa-en-vivo"
+  },
   "responsibility_mode": "single",
   "schema_version": 1
 }

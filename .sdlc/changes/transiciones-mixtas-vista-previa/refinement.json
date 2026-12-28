@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Evitar detenciones al alternar imágenes y vídeos con o sin audio.",
+    "alcance": "Vista previa en vivo y preparación de medios para reproducción.",
+    "actores": "Persona que revisa el montaje.",
+    "reglas": "Mantener tiempos, volumen y pistas activas; recuperar fallos sin duplicar audio.",
+    "datos": "Clips visuales, audio de vídeo, offsets y medios del proyecto.",
+    "excepciones": "Informar recursos realmente fallidos y permitir buscar otra posición.",
+    "escenarios": "Imagen a vídeo con audio, vídeo sin audio a imagen, error de transición.",
+    "fuentes": "Petición, proyecto de prueba y código del visor."
+  },
+  "preguntas": []
+}

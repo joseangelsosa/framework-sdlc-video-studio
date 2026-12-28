@@ -16,10 +16,10 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | move | open_with | Desplazar · {target} |
 | trim | content_cut | Recortar · {target} |
 | delete | delete | Eliminar · {target} |
-| link_pair | link | Enlace de voz · {target} |
-| unlink_pair | link_off | Separar voz · {target} |
-| link_subtitle | link | Enlazar subtítulos · {target} |
-| unlink_subtitle | link_off | Separar subtítulos · {target} |
+| link_pair | link | Enlazar visual y voz · {target} |
+| unlink_pair | link_off | Separar visual y voz · {target} |
+| link_subtitle | link | Enlazar voz y subtítulos · {target} |
+| unlink_subtitle | link_off | Separar voz y subtítulos · {target} |
 | link_blocks | link | Enlace · {target} |
 | unlink_blocks | link_off | Separar · {target} |
 | script | edit | Guion · {target} |
@@ -46,6 +46,9 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | Operación | Icono | Texto |
 |---|---|---|
 | create_guided_images | folder_zip | Crear vídeo desde imágenes y guion |
+| download_ai_bundle | folder_zip | Descargar paquetes para IA |
+| download_ai_full | download | Descargar ZIP con vídeo |
+| download_ai_text | download | Descargar ZIP sin vídeo |
 | open_project | folder_open | Abrir proyecto |
 | save_project | save | Guardar proyecto |
 
@@ -56,5 +59,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | preview | play_arrow | Reproducir el montaje |
 | preview_start | first_page | Ir al inicio del montaje |
 | preview_pause | pause | Pausar el montaje |
+| preview_stop | stop | Detener el montaje |
+| preview_volume | volume_up | Volumen de vista previa |
 | preview_end | last_page | Ir al final del montaje |
 | cancel_render | stop_circle | Cancelar generación de vídeo |

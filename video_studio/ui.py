@@ -3,6 +3,8 @@ import asyncio
 from copy import deepcopy
 import base64
 import json
+import logging
+import mimetypes
 from dataclasses import asdict
 from html import escape
 from functools import lru_cache
@@ -17,8 +19,7 @@ from nicegui import run as background, ui
 
 from video_studio import content, music, narration
 from video_studio.help_center import create_help_center
-from video_studio.live_preview import (image_preview_path, playback_end, playback_plan, prepare_image_preview,
-                                       prepare_media)
+from video_studio.live_preview import playback_end, playback_plan, prepare_media
 from video_studio.edit_history import EditHistory
 from video_studio.editor_controls import set_track_volume, zoom_scale
 from video_studio.editor_session import current_editor as session_editor, current_hash as session_hash, fingerprint, is_dirty as session_dirty, new_session
@@ -48,6 +49,16 @@ from video_studio.video_clips import (insert_video, dissolve_key, dissolve_enabl
 def image_route(path):
     from nicegui import app
     return app.add_static_file(local_file=path)
+
+
+@lru_cache(maxsize=1024)
+def preview_route(path):
+    """Sirve medios con rangos para que el navegador pueda buscar y reproducir."""
+    from nicegui import app
+    mime, _ = mimetypes.guess_type(path)
+    if mime and mime.startswith("image/"):
+        return image_route(path)
+    return app.add_media_file(local_file=path)
 
 
 def build_editor():
@@ -98,41 +109,13 @@ def build_editor():
     state = new_session()
     history = EditHistory()
     workspace = SessionWorkspace()
-    preview_tasks = {}
-    preview_failures = set()
-    preview_slots = asyncio.Semaphore(1)
+    preview_slots = asyncio.Semaphore(2)
+    preview_jobs = {}
 
-    def schedule_image_previews():
-        project, root = state["project"], state["root"]
-        if not project or state["closing"]:
-            return
-        token, executable = state["track_token"], ffmpeg.value
-
-        async def prepare(reference, target):
-            try:
-                async with preview_slots:
-                    if state["closing"] or state["project"] is not project:
-                        return
-                    result = await background.io_bound(prepare_image_preview, root, reference, executable)
-                if not state["closing"] and state["project"] is project:
-                    with client:
-                        args = json.dumps([token, target.stem, image_route(str(result))])
-                        ui.run_javascript(f"window.videoStudioLive?.imagePrepared(...{args})")
-            except (OSError, ValueError, RuntimeError):
-                # La imagen original sigue disponible si FFmpeg no está configurado.
-                preview_failures.add((target, executable))
-            finally:
-                preview_tasks.pop(target, None)
-
-        for scene in project.scenes:
-            if not scene.image:
-                continue
-            try:
-                target = image_preview_path(root, scene.image)
-            except (OSError, ValueError):
-                continue
-            if not target.is_file() and target not in preview_tasks and (target, executable) not in preview_failures:
-                preview_tasks[target] = asyncio.create_task(prepare(scene.image, target))
+    async def finish_previews(root):
+        jobs = list(preview_jobs.get(root, ()))
+        if jobs:
+            await asyncio.gather(*jobs, return_exceptions=True)
 
     async def close_session():
         state["closing"] = True
@@ -141,12 +124,13 @@ def build_editor():
             cancellation.request()
         while state["busy"]:
             await asyncio.sleep(0.1)
-        if preview_tasks:
-            await asyncio.gather(*list(preview_tasks.values()), return_exceptions=True)
+        for root in list(preview_jobs):
+            await finish_previews(root)
         await background.io_bound(workspace.close)
 
     client.on_delete(close_session)
-    live_script = Path(__file__).with_name("live_preview.js").read_text(encoding="utf-8")
+    live_script = "\n".join(Path(__file__).with_name(name).read_text(encoding="utf-8")
+                            for name in ("live_audio.js", "native_audio.js", "live_preview.js"))
     ui.add_body_html(STYLE_AND_SCRIPT + """
     <style>
     .vs-live-stage {position:relative; container-type:size; margin:0 auto; background:#000}
@@ -274,7 +258,8 @@ def build_editor():
         image_profile["id"] = "imagenes"
         open_images_dialog()
 
-    preparation = {"original": None, "original_name": None, "proxy": None, "package": None,
+    preparation = {"original": None, "original_name": None, "proxy": None, "analysis_name": None,
+                   "package": None,
                    "source_id": None, "source_frames": None, "step": 1, "visual_policy": "original",
                    "transcript": None, "transcript_name": None, "transcript_bytes": None,
                    "logo": None, "logo_name": None, "references": {}}
@@ -455,7 +440,9 @@ def build_editor():
             notify("Formato de archivo no admitido", type="negative")
             return
         state["busy"] = True
-        begin_operation("Preparando copia ligera" if kind == "proxy" else "Cargando archivo")
+        already_compressed = bool(skip_compression.value)
+        begin_operation(("Validando vídeo" if already_compressed else "Preparando copia ligera")
+                        if kind == "proxy" else "Cargando archivo")
         should_import = False
         if kind == "proxy":
             compression_title.text = "Preparando el vídeo"
@@ -468,8 +455,12 @@ def build_editor():
             source = preparation_dir / (uuid4().hex + suffix)
             await event.file.save(source)
             if kind == "proxy":
-                output = preparation_dir / uuid4().hex / video_preparation.proxy_filename(event.file.name)
-                await compress_with_progress(source, output)
+                if already_compressed:
+                    compression_status("Comprobando el vídeo sin comprimirlo…")
+                destination = preparation_dir / uuid4().hex / video_preparation.proxy_filename(event.file.name)
+                output = await video_preparation.prepare_analysis_copy(
+                    source, destination, already_compressed, compress_with_progress)
+                analysis_name = ai_package.safe_name(event.file.name) if already_compressed else output.name
                 from video_studio.video_clips import inspect_video
                 source_frames, _ = await background.io_bound(inspect_video, source, ffprobe.value)
                 clear_session_response()
@@ -477,13 +468,15 @@ def build_editor():
                 clear_session_logo()
                 clear_session_references()
                 preparation.update(original=source, original_name=event.file.name, proxy=output,
+                                   analysis_name=analysis_name,
                                    source_id=uuid4().hex, source_frames=source_frames)
                 preparation["visual_policy"] = "original"
                 visual_policy_radio.value = "original"
                 proxy_download.set_enabled(True)
                 copy_session_prompt.set_enabled(True)
                 start_ai.set_enabled(True)
-                preparation_status.text = "Original conservado. Prepara la copia y el prompt para tu IA."
+                preparation_status.text = ("Vídeo validado sin recomprimir. Elige el perfil para tu IA."
+                    if already_compressed else "Original conservado. Copia ligera preparada.")
                 show_session_step(2)
             else:
                 previous = preparation[kind]
@@ -510,7 +503,7 @@ def build_editor():
     def download_proxy():
         if preparation["proxy"] and preparation["proxy"].is_file():
             ui.download(str(preparation["proxy"]),
-                        filename=video_preparation.proxy_filename(preparation["original_name"]))
+                        filename=preparation["analysis_name"])
 
     def build_prepared_prompt():
         prompt = prompt_profiles.with_instructions(active_profile["value"],
@@ -546,26 +539,34 @@ def build_editor():
         if preparation["step"] >= 3 and not state["busy"]:
             show_session_step(4)
 
-    async def prepare_for_ai():
+    async def prepare_for_ai(variant="bundle"):
         if state["busy"] or preparation["step"] < 3 or not preparation["original"]:
             return
         prompt = build_prepared_prompt()
         proxy = preparation["proxy"]
-        name = ai_package.safe_name("VideoStudio-IA-" + proxy.stem.removeprefix("VideoStudio-Light-") + ".zip")
-        destination = preparation_dir / preparation["source_id"] / name
+        name = {"full": ai_package.FULL_PACKAGE, "text": ai_package.TEXT_PACKAGE}.get(
+            variant, ai_package.safe_name("VideoStudio-IA-" + Path(preparation["original_name"]).stem + ".zip"))
+        destination = preparation_dir / preparation["source_id"] / uuid4().hex / name
         state["busy"] = True
         begin_operation("Preparando paquete para la IA")
         compression_title.text = "Preparando el paquete"
-        compression_status("Reuniendo el vídeo ligero, el prompt y los adjuntos…")
+        compression_status("Preparando el paquete para la IA…")
         compression_dialog.open()
         try:
-            result = await background.io_bound(ai_package.write_ai_package, destination, proxy, prompt,
-                preparation["transcript_bytes"], preparation["transcript_name"],
-                preparation["logo"], preparation["logo_name"], preparation["references"])
+            attachments = (preparation["transcript_bytes"], preparation["transcript_name"],
+                           preparation["logo"], preparation["logo_name"], preparation["references"])
+            if variant == "bundle":
+                result = await background.io_bound(ai_package.write_ai_bundle, destination, proxy, prompt,
+                    *attachments, video_name=preparation["analysis_name"])
+            else:
+                result = await background.io_bound(ai_package.write_ai_package, destination,
+                    proxy if variant == "full" else None, prompt, *attachments,
+                    video_name=preparation["analysis_name"])
             if result is None:
                 raise ValueError("No se pudo preparar el paquete.")
             ui.download(str(result), filename=name)
-            package_download_status.text = "Paquete preparado. Adjunta el ZIP a tu IA y sigue las instrucciones de LEEME.txt."
+            package_download_status.text = ("Adjunta la versión completa la primera vez. Para otros perfiles, "
+                "descarga la versión sin vídeo y úsala en la misma conversación.")
             show_session_step(4)
             finish_operation("Paquete preparado")
         except (OSError, ValueError, RuntimeError) as exc:
@@ -633,6 +634,9 @@ def build_editor():
         ui.label("Preparar vídeo con tu IA").classes("text-xl font-bold")
         ui.label("1. Prepara el original").classes("text-lg font-semibold")
         ui.label("Sube la grabación. Video Studio conservará el original para editarlo.")
+        skip_compression = ui.checkbox("El vídeo ya está comprimido · omitir compresión", value=False)
+        ui.label("Elige esta opción antes de subir el archivo si ya está preparado para tu IA. "
+                 "Se usará tal cual para el análisis y la edición.").classes("text-sm")
         ui.upload(label="Subir vídeo original", auto_upload=True,
                   on_upload=lambda e: save_preparation(e, "proxy"),
                   max_file_size=video_preparation.MAX_ORIGINAL).props("accept=video/*,.mkv").classes("w-full")
@@ -686,15 +690,21 @@ def build_editor():
                 specific_instructions = ui.label("").classes("whitespace-pre-wrap")
             with ui.expansion("Ver prompt completo que recibirá la IA", icon="description").classes("w-full"):
                 prompt_preview = ui.textarea("Prompt completo").props("readonly rows=12").classes("w-full")
-            ui.label("El paquete incluye el vídeo ligero, el prompt y los adjuntos disponibles. "
-                     "El original permanece en Video Studio.")
+            ui.label("El contenedor incluye dos ZIP, con vídeo y sin vídeo. Usa el segundo en la misma "
+                     "conversación para probar otros perfiles sin volver a subir la grabación.")
             with ui.row():
-                start_ai = ui.button("Descargar paquete para la IA", icon="folder_zip", on_click=prepare_for_ai)
+                start_ai = ui.button("Descargar paquete para la IA", icon=FILE_OPERATIONS["download_ai_bundle"].icon,
+                                     on_click=lambda: prepare_for_ai())
                 start_ai.set_enabled(False)
-                proxy_download = ui.button("Descargar copia ligera", icon="download", on_click=download_proxy).props("outline")
+                proxy_download = ui.button("Descargar vídeo de análisis", icon="download", on_click=download_proxy).props("outline")
                 proxy_download.set_enabled(False)
                 copy_session_prompt = ui.button("Copiar prompt", icon="content_copy", on_click=copy_prepared_prompt).props("outline")
                 copy_session_prompt.set_enabled(False)
+            with ui.row():
+                full_download = ui.button("Descargar ZIP con vídeo", icon=FILE_OPERATIONS["download_ai_full"].icon,
+                    on_click=lambda: prepare_for_ai("full")).props("outline")
+                text_download = ui.button("Descargar ZIP sin vídeo", icon=FILE_OPERATIONS["download_ai_text"].icon,
+                    on_click=lambda: prepare_for_ai("text")).props("outline")
             package_download_status = ui.label("Descarga el paquete y adjúntalo a tu IA.")
             ui.button("Continuar con archivos separados", on_click=continue_after_manual).props("flat")
         with ui.column().classes("w-full") as session_step4:
@@ -872,7 +882,6 @@ def build_editor():
     def save(operation, **context):
         entry = operation if isinstance(operation, Description) else description(operation, **context)
         save_working()
-        schedule_image_previews()
         if history.record(state["project"], entry.text, entry.icon):
             history_panel.refresh()
         player.refresh()
@@ -909,12 +918,8 @@ def build_editor():
         open_dialog.close()
         update_dirty()
         update_status()
-        schedule_image_previews()
         if previous_root != root:
-            previous_tasks = [task for path, task in preview_tasks.items()
-                              if previous_root and path.is_relative_to(Path(previous_root))]
-            if previous_tasks:
-                await asyncio.gather(*previous_tasks, return_exceptions=True)
+            await finish_previews(previous_root)
             try:
                 await background.io_bound(workspace.release, previous_root)
             except OSError as exc:
@@ -1113,16 +1118,30 @@ def build_editor():
         project, root = state["project"], state["root"]
         data = event.args
         token, revision, clip_id = data.get("token"), data.get("revision"), data.get("id")
-        if not project or token != state["track_token"] or revision != fingerprint(project):
+        if not project or state["closing"] or token != state["track_token"] or revision != fingerprint(project):
             return
         url = None
+        snapshot = deepcopy(project)
+        async def convert():
+            async with preview_slots:
+                if state["closing"] or state["project"] is not project or revision != fingerprint(project):
+                    return None
+                return await background.io_bound(prepare_media, snapshot, root, clip_id, ffmpeg.value)
+
+        job = asyncio.create_task(convert())
+        jobs = preview_jobs.setdefault(root, set())
+        jobs.add(job)
         try:
-            path = await background.io_bound(prepare_media, deepcopy(project), root, clip_id, ffmpeg.value)
-            if state["project"] is project and revision == fingerprint(project):
-                url = image_route(str(path))
-        except (OSError, ValueError, RuntimeError):
-            pass
-        if state["project"] is project and token == state["track_token"]:
+            path = await job
+            if path and state["project"] is project and revision == fingerprint(project):
+                url = preview_route(str(path))
+        except (OSError, ValueError, RuntimeError) as exc:
+            logging.getLogger(__name__).warning("No se pudo preparar el clip de vista previa %s: %s", clip_id, exc)
+        finally:
+            jobs.discard(job)
+            if not jobs:
+                preview_jobs.pop(root, None)
+        if not state["closing"] and state["project"] is project and token == state["track_token"]:
             with client:
                 args = json.dumps([token, revision, clip_id, url])
                 ui.run_javascript(f"window.videoStudioLive?.prepared(...{args})")
@@ -1289,7 +1308,6 @@ def build_editor():
             state["selected_ids"] = []
             state["selected"] = None
             save_working()
-            schedule_image_previews()
             details_dialog.close()
             editor.refresh()
             update_status()
@@ -1627,26 +1645,40 @@ def build_editor():
     def player():
         project = state["project"]
         if not project:
-            with ui.element("div").classes("vs-preview"):
+            with ui.element("div").classes("vs-preview vs-player-empty"):
                 ui.label("Vista previa").classes("text-gray-400")
             return
-        plan = playback_plan(project, state["root"], image_route, state["track_token"], fingerprint(project))
+        plan = playback_plan(project, state["root"], preview_route, state["track_token"], fingerprint(project))
         encoded = escape(json.dumps(plan, ensure_ascii=True), quote=True)
         def transport_button(action, operation):
             spec = RENDER_OPERATIONS[operation]
             label = escape(spec.template, quote=True)
+            extra = ""
+            if action == "play":
+                stop = RENDER_OPERATIONS["preview_stop"]
+                extra = f' data-play-label="{label}" data-stop-label="{escape(stop.template, quote=True)}" data-stop-icon="{stop.icon}"'
             return (f'<button type="button" class="vs-transport-button" data-live-action="{action}" '
-                    f'aria-label="{label}" title="{label}"><span class="material-icons" '
+                    f'aria-label="{label}" title="{label}"{extra}><span class="material-icons" '
                     f'aria-hidden="true">{spec.icon}</span></button>')
         controls = "".join(transport_button(action, operation) for action, operation in (
-            ("start", "preview_start"), ("play", "preview"), ("pause", "preview_pause"), ("end", "preview_end")))
+            ("start", "preview_start"), ("play", "preview"), ("end", "preview_end")))
+        volume = RENDER_OPERATIONS["preview_volume"]
+        volume_control = (
+            '<div class="vs-master-volume" title="Volumen de vista previa">'
+            f'<button type="button" class="vs-volume-mute" data-live-mute aria-label="{volume.template}" '
+            f'title="Silenciar vista previa"><span class="material-icons" aria-hidden="true">{volume.icon}</span></button>'
+            f'<div class="vs-volume-slider"><input type="range" min="0" max="100" step="1" value="100" '
+            f'data-live-volume aria-label="{volume.template}" title="{volume.template}">'
+            '<div class="vs-volume-meter" data-live-meter role="meter" aria-label="Nivel de la mezcla" '
+            'aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>'
+            '<span class="vs-volume-value" data-live-volume-value aria-hidden="true">100 %</span></div></div>')
         ui.html(
             f'<div data-live-plan="{encoded}">'
             '<div class="vs-preview vs-live-stage" data-live-stage>'
             '<div class="vs-live-subtitle" data-live-subtitle></div>'
             '<div class="vs-live-message" data-live-message role="status"></div>'
-            f'</div><div class="vs-transport" role="group" aria-label="Controles de reproducción">{controls}</div></div>',
-            sanitize=False).classes("w-full")
+            f'</div><div class="vs-transport" role="group" aria-label="Controles de reproducción">{controls}{volume_control}</div></div>',
+            sanitize=False).classes("vs-player-content")
 
     @ui.refreshable
     def tracks():

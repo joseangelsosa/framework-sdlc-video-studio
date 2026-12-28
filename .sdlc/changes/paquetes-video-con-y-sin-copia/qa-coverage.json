@@ -1,0 +1,50 @@
+{
+  "refinement": "a223f4f3d385156fbc4943be3296c52162d13abeba17f72753d51c3d8480886d",
+  "scenarios": {
+    "ai-preparation-package::Dos versiones de entrada::Paquete completo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ai_bundle.AiBundleTests.test_bundle_contains_independent_packages_with_shared_instructions"
+        }
+      ]
+    },
+    "ai-preparation-package::Dos versiones de entrada::Reutilizar vídeo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ai_bundle.AiBundleTests.test_text_package_needs_no_video_and_bundle_requires_one"
+        }
+      ]
+    },
+    "sequential-session-preparation::Preparación de sesiones reutilizable::Cambiar de perfil": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ai_bundle.AiBundleTests.test_profile_changes_keep_the_same_source_identity"
+        }
+      ]
+    },
+    "video-compression-progress::Omisión de compresión::Compresión predeterminada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ai_bundle.AnalysisCopyTests.test_skip_and_default_compression"
+        }
+      ]
+    },
+    "video-compression-progress::Omisión de compresión::Vídeo ya comprimido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ai_bundle.AnalysisCopyTests.test_skip_and_default_compression"
+        }
+      ]
+    }
+  }
+}

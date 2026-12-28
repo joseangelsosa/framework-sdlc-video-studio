@@ -1,0 +1,3 @@
+- [x] 1. Situar Exportar junto al transporte y conservar su estado.
+- [x] 2. Dibujar enlaces entre pistas y actualizar su geometría al mover clips.
+- [x] 3. Actualizar ayuda y verificar la interfaz y las conexiones.

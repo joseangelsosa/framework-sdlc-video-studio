@@ -1,0 +1,19 @@
+{
+  "change": "paquetes-video-con-y-sin-copia",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T18:31:52.386059+00:00",
+  "duration_seconds": 0.374,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
+  "candidate_after": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
+  "local_log": ".sdlc/local/0dbe3068-dc7b-4483-abcd-9d1ea77af19d.log",
+  "type": "generic"
+}

@@ -1,0 +1,40 @@
+{
+  "refinement": "e9780329e653a00c068f1530b3559c817d7c1a12ce013dbe6480440a1b47edd7",
+  "scenarios": {
+    "live-editor-preview::Detención desde el botón principal::Detener y reanudar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        },
+        {
+          "check": "unit",
+          "id": "test_operation_catalog.OperationCatalogTests.test_render_cancel_is_documented_and_wired"
+        }
+      ]
+    },
+    "live-editor-preview::Volumen maestro de vista previa::Ajuste de volumen": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_audio_schedule"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ]
+    },
+    "live-editor-preview::Volumen maestro de vista previa::Medidor no disponible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ]
+    }
+  }
+}

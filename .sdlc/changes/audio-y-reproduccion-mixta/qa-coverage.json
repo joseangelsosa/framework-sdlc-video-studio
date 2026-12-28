@@ -1,0 +1,48 @@
+{
+  "refinement": "25b8a42b6a55609086fed130e418b346866aca6af868621691cb4c3ec05f0c55",
+  "scenarios": {
+    "live-editor-preview::Reproducción mixta sincronizada y recuperable::Audio no disponible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_audio_schedule"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        }
+      ]
+    },
+    "live-editor-preview::Reproducción mixta sincronizada y recuperable::Búsqueda bloqueada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_transport"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_video_proxy_contains_only_the_trimmed_interval"
+        }
+      ]
+    },
+    "live-editor-preview::Reproducción mixta sincronizada y recuperable::Transición de vídeo con audio a narración": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_audio_schedule"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_browser_audio_clock"
+        },
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_mixed_visual_transitions_with_and_without_video_audio"
+        }
+      ]
+    }
+  }
+}

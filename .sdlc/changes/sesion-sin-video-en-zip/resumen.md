@@ -11,3 +11,6 @@ Se generó una grabación con FFmpeg, se preparó su copia y se simuló la respu
 
 ## Verificación
 La suite completa y OpenSpec estricto pasaron. La ayuda session-video se comprobó. No se conectó un proveedor de IA externo.
+
+## Cierre 1.3.0
+Aceptación explícita de la entrega tras probar imágenes y vídeo. Especificación archivada en `openspec/changes/archive/2026-12-28-sesion-sin-video-en-zip`.

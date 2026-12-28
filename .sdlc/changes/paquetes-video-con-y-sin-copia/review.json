@@ -1,0 +1,7 @@
+{
+  "candidate": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
+  "reviewer": "principal",
+  "findings": [],
+  "qa_coverage": "a9809d81d88611aac8f89935e509e35feab0078e71d1f0955bd6f715c77fcd18",
+  "qa_notes": "Se contrastaron los cinco escenarios con las pruebas de copia, identidad y contenido de ZIP. Se verificó la interfaz con un vídeo sintético y la descarga sin vídeo. Revisión integrada para 1.3.0 con comprobaciones unitarias y OpenSpec vigentes."
+}

@@ -1,0 +1,3 @@
+- [x] 1. Corregir la preparación y sincronización del audio de vídeo recortado.
+- [x] 2. Revisar transiciones y recuperación del visor y sus mensajes.
+- [x] 3. Añadir pruebas de regresión, actualizar ayuda y verificar en Safari.

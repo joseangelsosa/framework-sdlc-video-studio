@@ -1,0 +1,3 @@
+- [x] 1. Incorporar ganancia maestra y medición al mezclador.
+- [x] 2. Integrar controles horizontales y botón Stop.
+- [x] 3. Actualizar catálogo, ayuda y pruebas, y verificar.

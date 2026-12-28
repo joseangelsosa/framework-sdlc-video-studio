@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Omitir compresión opcional y reutilizar el vídeo compartido.",
+    "alcance": "Preparación de sesiones y paquetes de entrada para IA.",
+    "actores": "Persona que prepara sesiones con una IA externa.",
+    "reglas": "Compresión predeterminada; validar vídeo; conservar identidad entre perfiles y ambas versiones.",
+    "datos": "Vídeo, duración, identificador, prompt y adjuntos.",
+    "excepciones": "Un vídeo inválido se rechaza. Sin vídeo la IA necesita acceso a la grabación previa.",
+    "escenarios": "Omitir, comprimir, cambiar perfil, paquete completo y paquete sin vídeo.",
+    "fuentes": "Petición actual, código y especificaciones vigentes."
+  },
+  "preguntas": []
+}

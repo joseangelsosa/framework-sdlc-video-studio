@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Situar Exportar junto al transporte y distinguir los enlaces entre pistas.",
+    "alcance": "Distribución del visor y representación de enlaces de imagen, narración y subtítulos.",
+    "actores": "Persona que edita la línea de tiempo.",
+    "reglas": "Exportar conserva su diálogo. Los enlaces mantienen sus acciones y siguen a sus clips, incluso separados o durante el arrastre.",
+    "datos": "Posiciones de clips, parejas existentes y orden fijo de pistas.",
+    "excepciones": "Sin proyecto Exportar permanece deshabilitado. Enlaces desactivados se distinguen visualmente.",
+    "escenarios": "Exportar junto al transporte, imagen a voz, voz a subtítulos y arrastre o desvinculación.",
+    "fuentes": "Petición actual, editor y especificaciones editor-workspace y timeline-editor."
+  },
+  "preguntas": []
+}

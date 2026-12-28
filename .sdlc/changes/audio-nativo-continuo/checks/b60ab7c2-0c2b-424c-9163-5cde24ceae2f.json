@@ -1,0 +1,19 @@
+{
+  "change": "audio-nativo-continuo",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T17:33:23.709733+00:00",
+  "duration_seconds": 0.435,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "bd2d123a32d83ca8687a624322c27ab0ee5478e45ee1764621f23b7c11a0d2e2",
+  "candidate_after": "bd2d123a32d83ca8687a624322c27ab0ee5478e45ee1764621f23b7c11a0d2e2",
+  "local_log": ".sdlc/local/b60ab7c2-0c2b-424c-9163-5cde24ceae2f.log",
+  "type": "generic"
+}

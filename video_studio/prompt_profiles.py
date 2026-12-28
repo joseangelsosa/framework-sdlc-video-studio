@@ -6,26 +6,37 @@ import tempfile
 from uuid import uuid4
 
 PROFILE_FILE = Path(__file__).resolve().parent.parent / ".video-studio" / "prompt-profiles.json"
+VISUAL_GUIDANCE = """Revisa toda la grabación disponible antes de elegir visuales. Prioriza capturas
+del vídeo original cuando una diapositiva, pantalla, documento o diagrama aporte información.
+Usa clips del original cuando el movimiento explique una acción. Evita las galerías de participantes
+y las imágenes de personas de la llamada, salvo petición expresa o valor informativo directo.
+En resúmenes de reuniones o de información para compartir, si lo hablado carece de un visual útil,
+crea un esquema o diagrama claro basado en las decisiones, relaciones o pasos realmente mencionados.
+Usa pocas etiquetas legibles y no inventes datos, acuerdos ni relaciones."""
 GENERAL_INSTRUCTIONS = """Usa recursos visuales que expliquen el contenido y tengan relación directa con cada segmento.
 Respeta los recursos aportados y las instrucciones específicas del perfil.
 Si el vídeo está vinculado a una empresa y la marca está clara, considera su logo en las cortinillas cuando encaje.
 Usa únicamente un logo aportado o identificado con claridad. Si la empresa parece relevante pero el logo es incierto,
 pídeme el logo o busca una fuente oficial si puedes navegar. Muéstrame el candidato y su fuente y espera mi validación
-antes de usarlo. Si no se valida, usa una cortinilla neutra. Evita inventar o reconstruir logotipos."""
+antes de usarlo. Si no se valida, usa una cortinilla neutra. Evita inventar o reconstruir logotipos.
+""" + VISUAL_GUIDANCE
 VISUAL_POLICIES = {
     "original": {
         "title": "Priorizar el vídeo original (recomendado)",
         "instructions": """Para cada segmento busca primero material útil en la grabación.
 Usa capture y at_seconds para pantallas, documentos y detalles estáticos. Usa video para acciones y movimiento.
 Revisa toda la grabación antes de proponer una imagen nueva. Aprovecha también las referencias aportadas.
-Si falta un visual adecuado, pregúntame si autorizo generar una imagen y espera mi respuesta.
+Para resúmenes de reunión o información a compartir, crea los esquemas informativos descritos
+en las instrucciones generales cuando no haya una captura útil. Para otras imágenes nuevas,
+pregúntame si autorizo generarlas y espera mi respuesta.
 La prioridad visual prevalece sobre sugerencias distintas del perfil.""",
     },
     "generated": {
-        "title": "Priorizar imágenes generadas",
-        "instructions": """Prioriza imágenes generadas relevantes para explicar conceptos e ilustrar segmentos.
-Genera e incluye una imagen nueva cuando aporte información al segmento. Usa las referencias aportadas como apoyo.
-Conserva video o capture cuando una pantalla real, una demostración o una evidencia sean esenciales.
+        "title": "Generar imágenes cuando aporten valor",
+        "instructions": """Genera e incluye imágenes nuevas para explicar conceptos sin un visual útil en la grabación.
+Usa las referencias aportadas como apoyo. Prioriza capture cuando una pantalla, documento o diagrama real aporte información y video
+cuando el movimiento sea necesario. Para resúmenes de reunión crea esquemas fieles cuando
+la información hablada no tenga una representación útil en la grabación.
 No inventes pantallas, datos ni logotipos. La prioridad visual prevalece sobre sugerencias distintas del perfil.""",
     },
 }
@@ -33,9 +44,9 @@ BUILTINS = (
     ("demo-corta", "Demo corta", "session", "Elige una sola tarea principal. Abre con el resultado, conserva los momentos visuales imprescindibles y elimina esperas. Usa capturas para explicar detalles estáticos."),
     ("demo-larga", "Demo larga", "session", "Organiza la demo en capítulos y conserva las acciones completas, sus resultados y las excepciones útiles. Usa vídeo para secuencias de acciones y capturas para detalles de interfaz."),
     ("formacion", "Sesión de formación", "session", "Ordena por objetivos de aprendizaje. Conserva demostraciones paso a paso, definiciones y ejemplos. Usa capturas para señalar conceptos y narración para conectar pasos."),
-    ("reunion", "Resumen de reunión", "session", "Prioriza decisiones, acuerdos, responsables, fechas y asuntos pendientes. Conserva citas claras cuando aporten contexto. Evita saludos y conversaciones repetidas. No inventes acuerdos."),
+    ("reunion", "Resumen de reunión", "session", "Prioriza decisiones, acuerdos, responsables, fechas y asuntos pendientes. Captura las pantallas informativas compartidas. Para el contenido hablado sin apoyo visual útil, crea esquemas de decisiones, relaciones o próximos pasos. Evita mostrar a los participantes, saludos y conversaciones repetidas. No inventes acuerdos."),
     ("imagenes", "Vídeo desde imágenes y guion", "images", "Construye una historia visual con escenas coherentes. Describe una imagen útil por bloque y escribe el texto exacto de la narración. Mantén un estilo visual consistente."),
-    ("grabacion", "Resumen de grabación larga", "session", "Identifica temas y momentos clave de toda la grabación. Resume cada tema con contexto y conclusiones. Usa clips para evidencias y capturas para información estable."),
+    ("grabacion", "Resumen de grabación larga", "session", "Identifica temas y momentos clave de toda la grabación. Resume cada tema con contexto y conclusiones. Usa clips para evidencias y capturas para información estable. Si se comparte información verbal sin visual útil, crea esquemas fieles al contenido."),
     ("guia", "Guía paso a paso", "session", "Identifica requisitos, acciones ordenadas y resultado de cada paso. Conserva vídeo cuando el movimiento sea necesario y captura la pantalla estable al terminar cada acción."),
 )
 

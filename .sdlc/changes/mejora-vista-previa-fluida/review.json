@@ -1,0 +1,7 @@
+{
+  "candidate": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
+  "reviewer": "principal",
+  "findings": [],
+  "qa_coverage": "a76c59554a75380e4a73f9cb865abdbf0c813dcb6b018e3a41120c6d0c69c283",
+  "qa_notes": "El principal contrastó transporte, mezcla programada, cambio de sesión y recursos directos con las pruebas vigentes. La experiencia real en macOS queda pendiente de aceptación. Revisión integrada para 1.3.0 con comprobaciones unitarias y OpenSpec vigentes."
+}

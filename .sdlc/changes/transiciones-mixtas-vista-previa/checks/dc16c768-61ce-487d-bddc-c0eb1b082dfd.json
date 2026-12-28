@@ -1,0 +1,19 @@
+{
+  "change": "transiciones-mixtas-vista-previa",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T18:33:11.672031+00:00",
+  "duration_seconds": 0.353,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
+  "candidate_after": "00a5edc732accaeaccb148d31c317413e1e963e90e6942782f7c64278b6c9b5b",
+  "local_log": ".sdlc/local/dc16c768-61ce-487d-bddc-c0eb1b082dfd.log",
+  "type": "generic"
+}

@@ -7,14 +7,12 @@ Organiza el espacio del editor y sus controles de salida de vídeo.
 
 ### Requirement: Marco de edición
 La interfaz SHALL mantener un marco centrado de 16:9 con un tamaño mínimo y desplazamiento de toda la aplicación en ventanas pequeñas.
-
 #### Scenario: Cambiar tamaño
 - **WHEN** cambia el tamaño de la ventana
 - **THEN** el marco conserva 16:9 y permite desplazarse si no cabe
-
 #### Scenario: Acciones de salida
 - **WHEN** se abre un proyecto en el editor
-- **THEN** el visor en vivo está disponible y Exportar se muestra junto al visor
+- **THEN** Exportar se muestra a la derecha del transporte del visor
 
 ### Requirement: Tema
 La interfaz SHALL iniciar en modo oscuro y permitir alternar al modo claro durante la sesión.

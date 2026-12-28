@@ -1,0 +1,3 @@
+- [x] 1. Implementar la salida nativa reutilizable.
+- [x] 2. Integrarla y cubrir sincronización y bloqueos.
+- [x] 3. Actualizar ayuda y ejecutar verificaciones.

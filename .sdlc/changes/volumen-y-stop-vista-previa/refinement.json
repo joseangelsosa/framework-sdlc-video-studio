@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Controlar y observar el sonido de la vista previa y detener su reproducción desde el botón principal.",
+    "alcance": "Controles horizontales y mezcla de la vista previa en ambos tipos de proyecto.",
+    "actores": "Persona que revisa el montaje.",
+    "reglas": "Volumen maestro inicial al 100 %, independiente de las pistas y la exportación. El botón cambia de reproducir a detener y conserva la posición.",
+    "datos": "Ganancias de pistas, volumen maestro de sesión y nivel de señal mezclada.",
+    "excepciones": "Si Web Audio no está disponible, aplicar volumen a los elementos compatibles y mostrar que el medidor no está disponible.",
+    "escenarios": "Ajustar a cero y recuperar, observar señal durante reproducción, detener y reanudar, navegar entre vistas.",
+    "fuentes": "Petición del usuario y visor actual."
+  },
+  "preguntas": []
+}

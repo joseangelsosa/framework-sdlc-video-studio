@@ -1,0 +1,13 @@
+{
+  "huella": "67434c8997513c7ca0d0fb0652a49985839353fa79b39dee898974acd8f18e17",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Visor de vídeo y prompts de sesiones.",
+    "reglas": "Se mantienen contratos y se prioriza información visual.",
+    "escenarios": "Se cubren clips recortados, incompatibles y reuniones.",
+    "excepciones": "La copia compatible se intenta una vez; se informa del fallo.",
+    "coherencia": "El transporte y las instrucciones conservan las funciones existentes."
+  }
+}

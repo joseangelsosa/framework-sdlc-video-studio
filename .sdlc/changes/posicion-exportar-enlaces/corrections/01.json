@@ -1,0 +1,7 @@
+{
+  "change": "posicion-exportar-enlaces",
+  "number": 1,
+  "reason": "La prueba de catálogo detectó que faltaba redirigir la salida del generador al documento.",
+  "candidate": "343be536718b85058e585a893d7ab99de6efa59b4a4cc8c9fcd8a1b8ba20abe2",
+  "date": "2026-12-28T10:30:42.173233+00:00"
+}

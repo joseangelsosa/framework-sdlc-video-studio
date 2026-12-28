@@ -1,0 +1,13 @@
+{
+  "huella": "7360d7ebed88b571c4c7815b7105e75fee16c328e01caf36d7045259385ac3b5",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Salida nativa en Safari.",
+    "reglas": "Posicionar al activar o reanudar, conservar volumen.",
+    "escenarios": "Continuidad, búsqueda y bloqueo.",
+    "excepciones": "Se conserva el aviso de bloqueo.",
+    "coherencia": "Sin cambios en proyectos ni exportación."
+  }
+}
