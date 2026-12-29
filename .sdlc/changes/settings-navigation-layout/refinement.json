@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Hacer legible y clara la configuración de aplicación.",
+    "alcance": "Reorganizar el diálogo existente por categorías, con menú, panel y pie de acciones.",
+    "actores": "Persona que configura Video Studio.",
+    "reglas": "Navegar conserva borradores. Guardar aplica todos los grupos; Cancelar descarta. Prompts y perfiles mantienen sus editores independientes.",
+    "datos": "Preferencias y controles existentes, etiquetas ES y EN.",
+    "excepciones": "En ventanas estrechas la navegación se coloca encima. Una validación fallida mantiene el diálogo abierto.",
+    "escenarios": "Seleccionar categoría, conservar borrador, lectura en ES y EN, ventana estrecha, guardar y cancelar.",
+    "fuentes": "Petición actual, settings_ui.py y configuración de aplicación existente."
+  },
+  "preguntas": []
+}

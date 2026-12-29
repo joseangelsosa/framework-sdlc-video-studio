@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 from video_studio.edit_history import EditHistory
-from video_studio.operation_catalog import FILE_OPERATIONS, OPERATIONS, RENDER_OPERATIONS, describe, markdown
+from video_studio.operation_catalog import FILE_OPERATIONS, OPERATIONS, PANEL_OPERATIONS, RENDER_OPERATIONS, describe, markdown
 from video_studio.project import Project
 from video_studio.timeline import append_scene
 
@@ -49,8 +49,13 @@ class OperationCatalogTests(unittest.TestCase):
         source = (ROOT / "video_studio/ui.py").read_text()
         self.assertEqual(FILE_OPERATIONS["open_project"].icon, "folder_open")
         self.assertEqual(FILE_OPERATIONS["save_project"].icon, "save")
-        for key in FILE_OPERATIONS:
+        for key in FILE_OPERATIONS.keys() - {"open_project", "save_project", "create_guided_images"}:
             self.assertIn(f'FILE_OPERATIONS["{key}"].icon', source)
+        self.assertEqual(PANEL_OPERATIONS["create_images"], FILE_OPERATIONS["create_guided_images"])
+        self.assertEqual(PANEL_OPERATIONS["open"], FILE_OPERATIONS["open_project"])
+        self.assertEqual(PANEL_OPERATIONS["save"], FILE_OPERATIONS["save_project"])
+        for key in PANEL_OPERATIONS:
+            self.assertIn(f'panel_button("{key}"', source)
 
     def test_render_cancel_is_documented_and_wired(self):
         source = (ROOT / "video_studio/ui.py").read_text()

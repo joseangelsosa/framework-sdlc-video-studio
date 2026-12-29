@@ -1,0 +1,19 @@
+{
+  "change": "compact-project-panels",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-29T11:35:01.992827+00:00",
+  "duration_seconds": 0.453,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "f3036ede0608ce5acde74c48cdc3d3a2b85d9a933f59aa47860588fc0432e367",
+  "candidate_after": "f3036ede0608ce5acde74c48cdc3d3a2b85d9a933f59aa47860588fc0432e367",
+  "local_log": ".sdlc/local/8fa8ea9e-3274-409e-b0c1-ef0e15e432b5.log",
+  "type": "generic"
+}

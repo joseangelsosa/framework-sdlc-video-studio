@@ -187,8 +187,8 @@ class ProjectFilesTests(unittest.TestCase):
 class ProjectFileEditorTests(unittest.TestCase):
     def test_direct_controls_and_dirty_confirmation(self):
         source = (Path(__file__).resolve().parents[1] / "video_studio/ui.py").read_text()
-        self.assertIn('FILE_OPERATIONS["open_project"].icon', source)
-        self.assertIn('FILE_OPERATIONS["save_project"].icon', source)
+        self.assertIn('panel_button("open",', source)
+        self.assertIn('panel_button("save",', source)
         self.assertNotIn('ui.label("Proyecto y ajustes")', source)
         self.assertNotIn('ui.button("Crear proyecto"', source)
         self.assertIn('if not is_dirty():', source)
@@ -196,7 +196,7 @@ class ProjectFileEditorTests(unittest.TestCase):
         self.assertIn("beforeunload", source)
         self.assertIn('client.on_delete(close_session)', source)
         self.assertIn('workspace.release, previous_root', source)
-        self.assertIn('reserve_export(Path.cwd() / "workspace" / "exports"', source)
+        self.assertIn('reserve_export(Path(preferences["paths"]["exports"]).expanduser()', source)
         self.assertIn('state["project"].save(state["root"], current_editor())', source)
         self.assertIn('if new:\n            schedule_narration(project)', source)
         self.assertIn('await background.io_bound(read_archive, temporary, workspace.path)', source)

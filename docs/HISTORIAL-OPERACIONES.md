@@ -10,6 +10,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | video_audio | volume_up | Audio de vídeo · {target} |
 | video_audio_toggle | visibility | Activación de audio de vídeo · {target} |
 | video_volume | volume_up | Volumen de audio de vídeo · {target} |
+| volumes | tune | Volúmenes del proyecto |
 | add_block | add_circle | Añadir bloque · {target} |
 | add_image | add_photo_alternate | Añadir imagen al track · {target} |
 | delete_block | delete | Eliminar · {target} |
@@ -45,7 +46,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 
 | Operación | Icono | Texto |
 |---|---|---|
-| create_guided_images | folder_zip | Crear vídeo desde imágenes y guion |
+| create_guided_images | collections | Crear vídeo desde imágenes y guion |
 | download_ai_bundle | folder_zip | Descargar paquetes para IA |
 | download_ai_full | download | Descargar ZIP con vídeo |
 | download_ai_text | download | Descargar ZIP sin vídeo |
@@ -63,3 +64,28 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | preview_volume | volume_up | Volumen de vista previa |
 | preview_end | last_page | Ir al final del montaje |
 | cancel_render | stop_circle | Cancelar generación de vídeo |
+
+## Operaciones de aplicación
+
+| Operación | Icono | Texto |
+|---|---|---|
+| theme | brightness_6 | Alternar tema claro y oscuro |
+| language | language | Idioma de la interfaz |
+| settings | settings | Configuración |
+| help | help_outline | Abrir ayuda de Video Studio |
+
+## Acciones de los paneles de proyecto
+
+| Acción | Icono | Texto |
+|---|---|---|
+| create_ai | auto_awesome | Editar vídeo con prompt de IA |
+| create_images | collections | Crear vídeo desde imágenes y guion |
+| create_manual | movie_edit | Crear un proyecto de edición de vídeo |
+| open | folder_open | Abrir proyecto |
+| save | save | Guardar proyecto |
+| voice | record_voice_over | Configurar voz del proyecto |
+| pronunciation | spellcheck | Configurar pronunciación del proyecto |
+| fades | gradient | Configurar colores de inicio y final |
+| subtitles | subtitles | Subtítulos |
+| music | music_note | Música de fondo |
+| volumes | tune | Configurar volúmenes del proyecto |

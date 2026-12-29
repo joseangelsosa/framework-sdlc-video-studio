@@ -1,5 +1,13 @@
 # Historial de versiones
 
+## 1.4.0
+
+- Configuración personal de aplicación con tema, idioma ES/EN, valores para proyectos nuevos y prompts editables.
+- Voces automáticas configurables por idioma y colores RGB para los fundidos de entrada y salida.
+- Tarjetas cuadradas compactas para crear y editar proyectos. Música y Volúmenes aparecen al principio del panel Proyecto.
+- Nombres y acciones de pistas alineados. Ajustes independientes de voz, música y audio de vídeo.
+- Se conservan las preferencias y proyectos anteriores. Los proyectos con colores RGB requieren esta versión o posterior.
+
 ## 1.3.0
 
 - Vista previa en vivo de imágenes, vídeo, narración y música, con salida nativa continua en Safari.

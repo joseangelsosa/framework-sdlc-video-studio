@@ -128,3 +128,13 @@ Las imágenes contiguas se disuelven durante un máximo de medio segundo. Los hu
 ### Vista previa en vivo
 
 Sitúa el cursor en Montaje para inspeccionar el fotograma. Los cuatro controles permiten ir al inicio, reproducir, pausar e ir al final. Espacio alterna reproducción y pausa. Las imágenes se preparan en segundo plano para la vista previa y siguen disponibles en su formato original si la caché falla. En ventanas pequeñas puedes desplazarte hasta las pistas. El visor incluye las disoluciones entre clips y las pistas activas. Las cortinillas de los extremos y el fundido final de música se aplican al exportar. Si un recurso falla, busca otra posición.
+
+## Configuración de la aplicación
+
+La cabecera permite alternar tema e idioma y abrir **Configuración**. La primera apertura usa tema oscuro y español. Las elecciones se guardan por usuario. Los ajustes para proyectos nuevos incluyen escala, resolución, voz, volúmenes, pistas, subtítulos y fundidos. Los proyectos existentes conservan sus propios ajustes.
+
+En Configuración también se editan rutas de herramientas y carpetas, perfiles de preparación, prioridad visual y prompts. Los perfiles tienen su propio editor. Las instrucciones editables se combinan con los contratos que genera la aplicación.
+
+Los archivos personales se guardan en `~/Library/Application Support/Video Studio` en macOS y en `$XDG_CONFIG_HOME/video-studio` (o `~/.config/video-studio`) en otros sistemas. Se puede elegir otra carpeta con `VIDEO_STUDIO_CONFIG_DIR`. Contiene `settings.json`, `prompts.json`, `prompt-profiles.json` y `languages/es.json` y `languages/en.json`. Los catálogos de idioma incluyen etiquetas y ayuda. Las etiquetas con `{0}`, `{1}` y similares conservan sus parámetros al traducirse.
+
+Al iniciar, la aplicación copia únicamente los archivos ausentes desde `video_studio/defaults/`. Si existe el antiguo `.video-studio/prompt-profiles.json` y aún no hay catálogo personal, se importa ese archivo. Los archivos personales existentes se conservan al actualizar. Las claves nuevas ausentes usan los valores incluidos. Si un archivo es inválido, corrígelo en la ruta indicada; la aplicación avisa y conserva su contenido. Reinicia la aplicación para recargar cambios externos en preferencias o perfiles.

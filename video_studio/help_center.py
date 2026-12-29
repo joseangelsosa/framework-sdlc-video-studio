@@ -46,11 +46,22 @@ def search_topics(query, items=None):
         for word in words)]
 
 
-def create_help_center():
+def create_help_center(language=lambda: "es"):
     """Devuelve open_help(topic_id=None) para la cabecera y futuros enlaces contextuales."""
     from nicegui import ui
 
-    items = topics()
+    from video_studio.app_settings import language_catalog, read_default
+
+    def localized():
+        try:
+            translations = language_catalog(language())["help"]
+        except (ValueError, KeyError):
+            translations = read_default(f"languages/{language()}.json")["help"]
+        return [{**item, **{k: v for k, v in translations.get(item["id"], {}).items()
+                            if k in ("title", "category", "body") and isinstance(v, str)}}
+                for item in topics()]
+
+    items = localized()
     by_id = {item["id"]: item for item in items}
     state = {"selected": None, "query": ""}
 
@@ -114,4 +125,12 @@ def create_help_center():
         select(topic_id)
         dialog.open()
 
+    def refresh_language():
+        items[:] = localized()
+        by_id.clear()
+        by_id.update({item["id"]: item for item in items})
+        index.refresh()
+        article.refresh()
+
+    open_help.refresh_language = refresh_language
     return open_help

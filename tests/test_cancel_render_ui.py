@@ -135,9 +135,10 @@ async def cancellation_flow():
 class CancelRenderUITests(unittest.TestCase):
     def test_interactive_cancel_button_and_retry(self):
         root = Path(__file__).resolve().parents[1]
-        result = subprocess.run([sys.executable, "-B", str(Path(__file__).resolve())],
-                                cwd=root, env=dict(os.environ, PYTHONPATH=str(root)),
-                                capture_output=True, text=True, timeout=30)
+        with tempfile.TemporaryDirectory() as config:
+            result = subprocess.run([sys.executable, "-B", str(Path(__file__).resolve())],
+                                    cwd=root, env=dict(os.environ, PYTHONPATH=str(root), VIDEO_STUDIO_CONFIG_DIR=config),
+                                    capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 

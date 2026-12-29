@@ -1,0 +1,19 @@
+{
+  "change": "aligned-track-controls",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-29T11:47:42.817473+00:00",
+  "duration_seconds": 0.325,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "d18cdf8e55b97777c5bc4d6e90379858b4f65845ce5cf2a1a385f3932e0f2fc6",
+  "candidate_after": "d18cdf8e55b97777c5bc4d6e90379858b4f65845ce5cf2a1a385f3932e0f2fc6",
+  "local_log": ".sdlc/local/85bb8c1a-c6f3-4287-b23d-81939ce9dcc1.log",
+  "type": "generic"
+}

@@ -1,0 +1,13 @@
+{
+  "huella": "612bf7e816048ea60bf08e9e8e0917d269ba770524d922f0c3f27451b3b4171e",
+  "revisor": "principal con revisión técnica",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Se simplifican tarjetas y se alinean acciones de pistas.",
+    "reglas": "Se mantienen los niveles independientes y las acciones existentes.",
+    "escenarios": "Primera fila, panel estrecho, guardar y cancelar, pistas y desplazamiento.",
+    "excepciones": "Sin proyecto los controles permanecen desactivados.",
+    "coherencia": "El ancho de cabecera debe coincidir en dibujo, gestos y reproducción."
+  }
+}

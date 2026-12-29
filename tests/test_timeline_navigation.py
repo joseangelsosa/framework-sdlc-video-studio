@@ -34,7 +34,7 @@ class NavigationTests(unittest.TestCase):
 
     def test_startup_shows_inactive_sections_until_project(self):
         source = (Path(__file__).resolve().parents[1] / "video_studio/ui.py").read_text()
-        self.assertIn('("vs-section vs-project-panel" + ("" if project else " vs-inactive"))', source)
+        self.assertIn('("vs-section vs-project-panel vs-active-panel" + ("" if project else " vs-inactive"))', source)
         self.assertIn('("vs-section vs-player-panel" + ("" if project else " vs-inactive"))', source)
         self.assertIn('inactive = "" if project else " vs-inactive"', source)
         self.assertIn('classes("vs-timeline-area" + inactive)', source)

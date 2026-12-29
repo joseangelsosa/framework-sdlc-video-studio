@@ -1,0 +1,13 @@
+{
+  "huella": "cb150d090f2fd5f3d147f7b2da7c6ddd862b03cbff856865613b6b2c5f0eb659",
+  "revisor": "principal con revisión funcional y técnica",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Menús de proyectos nuevos, voces, colores y acciones existentes del proyecto.",
+    "reglas": "La detección usa ES o EN con variante elegida. Los contratos de sesión y voces de bloque conservan prioridad.",
+    "escenarios": "Se cubren controles con y sin proyecto, valores anteriores y selección independiente de colores.",
+    "excepciones": "RGB válido y colores anteriores. Fundidos externos solo en exportación.",
+    "coherencia": "Se modifica el requisito vigente de colores. Los archivos con RGB requieren la versión nueva."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "huella": "e00faddba7d7a4ba2403790c55ebd3108058191c12420ca689f454a0668de1f7",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Preferencias de aplicación y proyecto nuevo, con delta del requisito Tema.",
+    "reglas": "Prevalece cada archivo local existente; los contratos y proyectos conservan sus datos.",
+    "escenarios": "Primera apertura, cambio en sesión, reapertura, actualización, edición y restauración.",
+    "excepciones": "Archivo inválido conservado, perfiles anteriores y claves nuevas con respaldo.",
+    "coherencia": "Etiquetas accesibles, ayuda y mensajes del visor se traducen; las instrucciones editables se combinan con contratos generados."
+  }
+}

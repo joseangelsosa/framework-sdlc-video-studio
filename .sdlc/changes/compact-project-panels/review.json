@@ -1,0 +1,29 @@
+{
+  "candidate": "0f5f2a18b32d1573d305f3c9df7f18541b139e60934ff12112db3b7675453946",
+  "qa_coverage": "15d4987259f7e6e57d672c6dd3cd4cee83a3b24d1fa84ba4978bce2ab6ada4bc",
+  "qa_notes": "Se contrastaron los cinco escenarios con las pruebas y mediciones de Chrome. Se verificaron tarjetas cuadradas, límites de tamaño, foco y reorganización entre 320 y 1920 px, proyecto activo e inactivo y etiquetas ES y EN. La comprobación de geometría en navegador fue manual mediante Chrome y complementa las pruebas estructuradas de CSS y estado.",
+  "findings": [
+    {
+      "description": "Las tarjetas crecían con las columnas. Se limitaron a 104 y 84 px y se reorganizan según el espacio.",
+      "blocking": false,
+      "resolved": true
+    },
+    {
+      "description": "Los textos podían desbordar en anchos intermedios. Se ajustaron los mínimos y el punto de reorganización.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La barra fija podía interceptar controles del montaje en ventanas bajas. Se conserva la altura mínima del editor y la barra sigue el flujo de la página.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La ayuda distribuida en los catálogos ES y EN conservaba la descripción anterior. Se actualizaron ambos catálogos sin sobrescribir preferencias personales.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "previous_candidate": "f3036ede0608ce5acde74c48cdc3d3a2b85d9a933f59aa47860588fc0432e367",
+  "release_review": "Revisión consolidada para 1.4.0. Se contrastaron los cambios posteriores de interfaz, geometría y compatibilidad con los hallazgos previos. La suite y OpenSpec se ejecutaron sobre la candidata común."
+}

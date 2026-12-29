@@ -14,7 +14,7 @@ from video_studio.timeline import Clip, FPS, frames, validate_clips
 from video_studio.video_clips import inspect_video
 from video_studio.video_preparation import compatible_original, VIDEO_EXTENSIONS
 from video_studio.session_visuals import visual_reference, capture_frame
-from video_studio.prompt_profiles import VISUAL_GUIDANCE
+from video_studio.prompt_profiles import instructions
 
 MAX_SESSION_ZIP = 1024 * MIB
 MAX_SESSION_TOTAL = 2 * 1024 * MIB
@@ -37,16 +37,9 @@ def example():
 
 
 def prompt():
-    return """Prepara un vídeo editado a partir de la grabación que adjuntaré. Puedo adjuntar también una transcripción. Recorre toda la grabación y usa la transcripción como apoyo. Si falta, transcribe el audio. Detecta el idioma original y pregúntame el idioma en el que quiero generar el vídeo. Espera mi respuesta antes de preparar el paquete. Pregunta también por público, objetivo y duración si faltan.
-
-Selecciona intervalos de la grabación original que cuenten una historia clara. Ordénalos según el montaje deseado. Usa segundos desde el inicio del archivo, con precisión de fotograma. No inventes escenas ni tiempos. Evita cortes a mitad de frase. Incluye la grabación recibida completa como un único archivo compartido, sin recodificarla ni recortarla. Si recibes una copia ligera, conserva exactamente su inicio y línea temporal.
-
-Si el idioma de salida coincide con el original, decide para cada intervalo si conviene conservar su audio por claridad y relevancia o sustituirlo por una narración. Si difieren, traduce fielmente lo que se dice al idioma de salida y usa audio script en todos los intervalos. Nunca superpongas la voz original con la narración. En cada intervalo script contiene el texto exacto que se narrará. Redáctalo para que quepa en su duración. En intervalos original escribe en script la transcripción literal como referencia. No se sintetizará. Los idiomas de voz local disponibles son es, en-US y en-GB. Si el idioma solicitado no está disponible, avísame para elegir uno compatible.
-
-Genera dos imágenes horizontales 16:9 sin texto para apertura y cierre. Entrega un ZIP descargable con session.json, el vídeo original y las dos imágenes en la misma carpeta. El JSON debe indicar el idioma original y el idioma de salida elegido. Usa audio original solo cuando los idiomas coincidan. Los intervalos pueden estar en otro orden o repetirse. Los segundos de inicio y fin pertenecen al archivo original, con fin exclusivo. Las cortinillas no llevan voz. Si no puedes analizar el vídeo o entregar alguno de los archivos, indícalo y no inventes resultados.
-
-Este es un ejemplo de formato. Adapta todos los valores al vídeo real.
-""" + VISUAL_GUIDANCE + "\n\n" + json.dumps(example(), ensure_ascii=False, indent=2)
+    texts = instructions()
+    return (texts["session_legacy"] + "\n\n" + texts["visual_guidance"] + "\n\n"
+            + json.dumps(example(), ensure_ascii=False, indent=2))
 
 
 def metadata_example(source_id, source_frames):
@@ -58,28 +51,9 @@ def metadata_example(source_id, source_frames):
 
 
 def metadata_prompt(source_id, source_frames):
-    return """Analiza la copia ligera que adjuntaré. Puedo aportar una transcripción.
-Recorre toda la grabación. Si falta la transcripción, transcribe el audio.
-Detecta el idioma original y pregúntame el idioma de salida, el público,
-el objetivo y la duración deseada. Espera mis respuestas.
-
-Selecciona intervalos desde el inicio de la copia, en segundos, y ordénalos
-para contar una historia clara. Evita cortar frases. Si los idiomas coinciden,
-elige audio original cuando sea claro y relevante, o script para narrar.
-Nunca superpongas la voz original con la narración. Si los idiomas difieren,
-traduce fielmente cada fragmento al idioma de salida y usa audio script.
-Escribe en script el texto exacto de la narración o la transcripción literal
-si audio es original. Ajusta la longitud del guion al intervalo.
-La voz local admite es, en-US y en-GB.
-
-Genera dos imágenes de cortinilla horizontales 16:9 sin texto ni voz.
-Entrega un ZIP con únicamente session.json, INICIO.png y FIN.png.
-No incluyas ningún vídeo ni audio en el ZIP. Video Studio conserva el original.
-Conserva exactamente source_id y source_frames del ejemplo. Los tiempos se
-refieren a la grabación completa desde su inicio. El fin es exclusivo.
-Si no puedes analizar la copia o generar los archivos, indícalo.
-
-""" + VISUAL_GUIDANCE + "\n\nEjemplo de contrato\n" + json.dumps(metadata_example(source_id, source_frames), ensure_ascii=False, indent=2)
+    texts = instructions()
+    return (texts["session_metadata"] + "\n\n" + texts["visual_guidance"] + "\n\nEjemplo de contrato\n"
+            + json.dumps(metadata_example(source_id, source_frames), ensure_ascii=False, indent=2))
 
 
 def mixed_example(source_id, source_frames, visual_policy="original"):
@@ -93,33 +67,12 @@ def mixed_example(source_id, source_frames, visual_policy="original"):
 
 
 def mixed_prompt(source_id, source_frames, visual_policy="original"):
-    return """Analiza la copia ligera completa que adjuntaré. Puedo aportar una transcripción.
-Detecta el idioma original y pregúntame el idioma de salida, el público, el objetivo y la duración.
-Espera mis respuestas. Selecciona momentos importantes según el perfil de comportamiento.
-
-Ordena los segmentos para contar una historia clara. start_seconds y end_seconds
-son tiempos en segundos de la grabación completa, con fin exclusivo. Conserva frases completas.
-Para cada segmento elige visual.kind entre video, capture e image.
-Usa capture con at_seconds para fotogramas del original y video para intervalos de la grabación.
-Usa image con image para archivos de imagen incluidos en la respuesta.
-Aplica la prioridad visual indicada en el prompt.
-Incluye las imágenes elegidas en el ZIP con el nombre exacto de visual.image.
-Las capturas las extrae Video Studio del original. No incluyas vídeos en el ZIP.
-
-Si los idiomas coinciden puedes usar audio original o script según claridad y relevancia.
-Si difieren traduce al idioma de salida y usa script. Nunca superpongas voces.
-En script escribe la narración exacta o la transcripción literal si audio es original.
-La voz local admite es, en-US y en-GB. Ajusta la narración al intervalo.
-Entrega INICIO.png y FIN.png como cortinillas horizontales sin texto añadido.
-Para las cortinillas aplica la prioridad visual elegida. Puedes reutilizar un fotograma pertinente o una referencia.
-Si necesitas generar una imagen y la prioridad es el vídeo original, solicita mi autorización antes de hacerlo,
-salvo los esquemas informativos solicitados para resúmenes de reuniones o información a compartir.
-Si corresponde, incorpora el logo validado según las instrucciones generales.
-Entrega session.json, las cortinillas y las imágenes elegidas. No incluyas audio ni vídeo.
-Conserva source_id y source_frames exactamente. Si no puedes generar un recurso, avísame.
-
-Ejemplo de contrato. Adapta los segmentos y recursos al vídeo real.
-""" + VISUAL_GUIDANCE + "\n\n" + json.dumps(mixed_example(source_id, source_frames, visual_policy), ensure_ascii=False, indent=2)
+    texts = instructions()
+    return (texts["session_mixed"] + "\n\n" + texts["visual_guidance"] +
+            "\n\nContrato de intercambio: entrega un ZIP con session.json, INICIO.png, FIN.png y las imágenes "
+            "referenciadas. No incluyas audio ni vídeo. Usa version 3 y conserva source_id y source_frames "
+            "del ejemplo. Los intervalos usan segundos de la grabación original con fin exclusivo.\n\n"
+            + json.dumps(mixed_example(source_id, source_frames, visual_policy), ensure_ascii=False, indent=2))
 
 
 def language_group(value):

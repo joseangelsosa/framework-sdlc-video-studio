@@ -1,0 +1,7 @@
+{
+  "change": "compact-project-panels",
+  "number": 2,
+  "reason": "Corregir distribución estrecha señalada por revisión y actualizar la comprobación de breakpoint anterior.",
+  "candidate": "6cad64c26033891acd1e200563d2dae0fe54f6620579e5a6c2583e3e04f22d18",
+  "date": "2026-12-29T11:32:13.655913+00:00"
+}

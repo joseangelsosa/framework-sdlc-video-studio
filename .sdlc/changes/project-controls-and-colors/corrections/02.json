@@ -1,0 +1,7 @@
+{
+  "change": "project-controls-and-colors",
+  "number": 2,
+  "reason": "Corregir regresión de voz automática por escena y validar configuraciones de voz incompletas y borradores tras revisión.",
+  "candidate": "a988554441ebcefbbbd84ebabf307ae8e4c52f0ea088257be72955a1073f5ccc",
+  "date": "2026-12-29T11:17:28.118321+00:00"
+}

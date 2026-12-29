@@ -1,0 +1,29 @@
+{
+  "candidate": "0f5f2a18b32d1573d305f3c9df7f18541b139e60934ff12112db3b7675453946",
+  "qa_coverage": "d3d082083795f987fd21db1cda1c675cc71a076552ce7c5dd5f5c7cb7c9ebfd3",
+  "qa_notes": "Suite completa y OpenSpec vigentes. El cliente simulado cubre navegación, borradores, validación, guardado, cancelación, edición independiente de instrucciones y selección de perfiles. En navegador se comprobaron etiquetas y nombres accesibles ES/EN, navegación lateral y superior a 600 px, desplazamiento del panel y pie visible. Se abrió y cerró el gestor real; la selección se automatizó con un gestor simulado.",
+  "findings": [
+    {
+      "description": "Los selectores necesitan etiquetas propias para nombrar el combobox accesible.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "El gestor de perfiles podía sobrescribir cambios de otra pestaña. Se conserva una instantánea del formulario y se combinan los cambios.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Un perfil ausente podía dejar un selector vacío al guardar. Se utiliza un perfil disponible de respaldo.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Los títulos de perfiles personales podían traducirse como etiquetas. Se excluyeron los valores y opciones de perfil de la traducción.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "previous_candidate": "f4ec3256d7d723df715129dd4b45b516a2953f5b3de50e300eb73006257c344b",
+  "release_review": "Revisión consolidada para 1.4.0. Se contrastaron los cambios posteriores de interfaz, geometría y compatibilidad con los hallazgos previos. La suite y OpenSpec se ejecutaron sobre la candidata común."
+}

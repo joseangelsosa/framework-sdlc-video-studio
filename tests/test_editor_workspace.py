@@ -58,7 +58,15 @@ class WorkspaceTests(unittest.TestCase):
     def test_frame_and_marks(self):
         self.assertIn("overflow:auto", STYLE_AND_SCRIPT)
         self.assertIn(".vs-timeline-area", STYLE_AND_SCRIPT)
-        self.assertIn("48dvh", STYLE_AND_SCRIPT)
+        self.assertIn("height:100dvh", STYLE_AND_SCRIPT)
+        self.assertIn("aspect-ratio:16/9", STYLE_AND_SCRIPT)
+        self.assertIn("width:104px; max-width:calc((100% - 6px)/2)", STYLE_AND_SCRIPT)
+        self.assertIn("grid-template-columns:repeat(4,minmax(0,84px))", STYLE_AND_SCRIPT)
+        self.assertIn("aspect-ratio:1", STYLE_AND_SCRIPT)
+        self.assertIn("@media (max-width:850px)", STYLE_AND_SCRIPT)
+        self.assertIn("minmax(230px,1fr) minmax(280px,1.2fr)", STYLE_AND_SCRIPT)
+        self.assertIn("@media (max-width:560px)", STYLE_AND_SCRIPT)
+        self.assertIn("@media (max-height:560px)", STYLE_AND_SCRIPT)
         self.assertIn(".vs-player-panel", STYLE_AND_SCRIPT)
         html = timeline_html(self.project, None)
         self.assertIn("vs-range-mark start", html)
@@ -67,8 +75,10 @@ class WorkspaceTests(unittest.TestCase):
     def test_theme_and_output_controls(self):
         from pathlib import Path
         source = (Path(__file__).resolve().parents[1] / "video_studio" / "ui.py").read_text()
-        self.assertIn("ui.dark_mode(True)", source)
-        self.assertIn("on_click=dark.toggle", source)
+        self.assertIn('ui.dark_mode(preferences["theme"] == "dark")', source)
+        self.assertIn("on_click=toggle_theme", source)
+        self.assertIn("on_click=toggle_language", source)
+        self.assertIn("on_click=lambda: open_settings()", source)
         self.assertIn('data-live-plan', source)
         self.assertIn('data-live-action', source)
         for action in ("start", "play", "end"):

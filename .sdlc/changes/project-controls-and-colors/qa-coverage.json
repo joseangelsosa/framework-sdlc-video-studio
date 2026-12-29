@@ -1,0 +1,171 @@
+{
+  "refinement": "cb150d090f2fd5f3d147f7b2da7c6ddd862b03cbff856865613b6b2c5f0eb659",
+  "scenarios": {
+    "project-controls::Acciones visuales::Abrir y guardar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_file_ui.ProjectFileUITests.test_open_save_and_cleanup_interactive_flow"
+        }
+      ]
+    },
+    "project-controls::Acciones visuales::Crear proyecto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_file_ui.ProjectFileUITests.test_open_save_and_cleanup_interactive_flow"
+        }
+      ]
+    },
+    "project-controls::Acciones visuales::Proyecto abierto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_file_ui.ProjectFileUITests.test_open_save_and_cleanup_interactive_flow"
+        }
+      ]
+    },
+    "project-controls::Acciones visuales::Sin proyecto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_file_ui.ProjectFileUITests.test_open_save_and_cleanup_interactive_flow"
+        }
+      ]
+    },
+    "project-controls::Colores de fundido::Colores anteriores e inválidos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_controls.ProjectControlsTests.test_colors_round_trip_and_reject_invalid_values"
+        },
+        {
+          "check": "unit",
+          "id": "test_visual_fades.VisualFadesTests.test_colors_persist_and_old_projects_default_to_black"
+        }
+      ]
+    },
+    "project-controls::Colores de fundido::Elegir colores": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_navigation_drafts_profiles_validation_and_save"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_live_preview_remains_available"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_controls.ProjectControlsTests.test_project_voice_schema_and_new_project_defaults"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_controls.ProjectControlsTests.test_rgb_fades_in_render"
+        }
+      ]
+    },
+    "project-controls::Valores de proyectos nuevos::Contrato de sesión": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_session_video.SessionTests.test_mixed_intervals_and_persistence"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_controls.ProjectControlsTests.test_project_voice_schema_and_new_project_defaults"
+        }
+      ]
+    },
+    "project-controls::Valores de proyectos nuevos::Navegar valores": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_navigation_drafts_profiles_validation_and_save"
+        }
+      ]
+    },
+    "project-controls::Valores de proyectos nuevos::Variante y prioridades": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_controls.ProjectControlsTests.test_automatic_voices_and_block_priority"
+        },
+        {
+          "check": "unit",
+          "id": "test_transitions.TransitionTests.test_project_voice_and_override"
+        }
+      ]
+    },
+    "project-controls::Valores de proyectos nuevos::Voz automática": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_navigation_drafts_profiles_validation_and_save"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_controls.ProjectControlsTests.test_automatic_voices_and_block_priority"
+        }
+      ]
+    },
+    "project-controls::Valores de proyectos nuevos::Voz fija anterior": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_transitions.TransitionTests.test_project_voice_survives_reopening"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_controls.ProjectControlsTests.test_project_voice_schema_and_new_project_defaults"
+        }
+      ]
+    },
+    "visual-editing::Colores de entrada y salida::Color inválido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_controls.ProjectControlsTests.test_colors_round_trip_and_reject_invalid_values"
+        }
+      ]
+    },
+    "visual-editing::Colores de entrada y salida::Guardar colores": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_voice_ui.ProjectVoiceUITests.test_voice_change_regenerates_and_live_preview_remains_available"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_controls.ProjectControlsTests.test_colors_round_trip_and_reject_invalid_values"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_controls.ProjectControlsTests.test_rgb_fades_in_render"
+        }
+      ]
+    },
+    "visual-editing::Colores de entrada y salida::Proyecto anterior": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visual_fades.VisualFadesTests.test_colors_persist_and_old_projects_default_to_black"
+        }
+      ]
+    }
+  }
+}

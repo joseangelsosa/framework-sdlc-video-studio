@@ -1,0 +1,86 @@
+{
+  "refinement": "95e949834357755c916a82f24d50eafcbbbaa622405d887f2faeff5634e65075",
+  "scenarios": {
+    "settings-navigation::Navegación de configuración::Seleccionar categoría": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_navigation_drafts_profiles_validation_and_save"
+        }
+      ]
+    },
+    "settings-navigation::Navegación de configuración::Conservar cambios al navegar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_navigation_drafts_profiles_validation_and_save"
+        }
+      ]
+    },
+    "settings-navigation::Navegación de configuración::Volver del gestor de perfiles": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_navigation_drafts_profiles_validation_and_save"
+        }
+      ]
+    },
+    "settings-navigation::Navegación de configuración::Editar instrucciones por separado": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_navigation_drafts_profiles_validation_and_save"
+        }
+      ]
+    },
+    "settings-navigation::Navegación de configuración::Ventana estrecha": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_responsive_styles_and_accessible_labels"
+        }
+      ]
+    },
+    "settings-navigation::Lectura y guardado::Leer campos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_responsive_styles_and_accessible_labels"
+        }
+      ]
+    },
+    "settings-navigation::Lectura y guardado::Guardar grupos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_navigation_drafts_profiles_validation_and_save"
+        }
+      ]
+    },
+    "settings-navigation::Lectura y guardado::Cancelar cambios": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_navigation_drafts_profiles_validation_and_save"
+        }
+      ]
+    },
+    "settings-navigation::Lectura y guardado::Corregir un error": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_navigation_drafts_profiles_validation_and_save"
+        }
+      ]
+    }
+  }
+}

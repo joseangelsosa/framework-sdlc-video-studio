@@ -82,7 +82,7 @@
   function cursor() {
     document.querySelectorAll('.vs-canvas').forEach(canvas => {
       const marker = canvas.querySelector('.vs-playhead');
-      if (marker) marker.style.left = (126 + frame * +canvas.dataset.scale / 30) + 'px';
+      if (marker) marker.style.left = (+canvas.dataset.headerWidth + frame * +canvas.dataset.scale / 30) + 'px';
     });
     host?.querySelectorAll('[data-live-action]').forEach(button => {
       const action = button.dataset.liveAction;

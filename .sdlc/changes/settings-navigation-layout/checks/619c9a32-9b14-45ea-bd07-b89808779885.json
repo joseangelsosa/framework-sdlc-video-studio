@@ -1,0 +1,19 @@
+{
+  "change": "settings-navigation-layout",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-29T10:23:18.612771+00:00",
+  "duration_seconds": 0.386,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "f4ec3256d7d723df715129dd4b45b516a2953f5b3de50e300eb73006257c344b",
+  "candidate_after": "f4ec3256d7d723df715129dd4b45b516a2953f5b3de50e300eb73006257c344b",
+  "local_log": ".sdlc/local/619c9a32-9b14-45ea-bd07-b89808779885.log",
+  "type": "generic"
+}

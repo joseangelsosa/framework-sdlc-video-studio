@@ -1,0 +1,19 @@
+{
+  "change": "app-user-settings",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-28T20:38:38.746101+00:00",
+  "duration_seconds": 0.396,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "49751c874fdcb9416e19960c861be116fb6175900497d7ae22104ed3dd380fd9",
+  "candidate_after": "49751c874fdcb9416e19960c861be116fb6175900497d7ae22104ed3dd380fd9",
+  "local_log": ".sdlc/local/29ed008f-75b0-444e-9e27-d99c406cb366.log",
+  "type": "generic"
+}

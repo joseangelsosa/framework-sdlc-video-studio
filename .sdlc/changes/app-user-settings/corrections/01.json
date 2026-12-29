@@ -1,0 +1,7 @@
+{
+  "change": "app-user-settings",
+  "number": 1,
+  "reason": "Revisión: preservar contenido de usuario, evitar sobrescribir preferencias de otras pestañas y aplicar perfiles predeterminados en preparaciones nuevas.",
+  "candidate": "f4a9e76cabb14a272127c3d7d7200bea0030a88be716e4d4b6b713b50158d0e1",
+  "date": "2026-12-28T20:31:33.029851+00:00"
+}

@@ -1,0 +1,13 @@
+{
+  "huella": "95e949834357755c916a82f24d50eafcbbbaa622405d887f2faeff5634e65075",
+  "revisor": "sdlc-revisor",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Categorías cubren los controles existentes.",
+    "reglas": "Conservar borradores y sincronizar perfiles elegidos en el gestor.",
+    "escenarios": "Se añadieron retorno del gestor y corrección de errores.",
+    "excepciones": "Validación fallida mantiene el borrador.",
+    "coherencia": "El editor de instrucciones guarda por separado; Cancelar descarta el formulario sin revertir cambios ya guardados por los editores."
+  }
+}

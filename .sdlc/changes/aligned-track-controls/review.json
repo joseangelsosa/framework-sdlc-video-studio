@@ -1,0 +1,34 @@
+{
+  "candidate": "0f5f2a18b32d1573d305f3c9df7f18541b139e60934ff12112db3b7675453946",
+  "qa_coverage": "60d8e78fe3006dfb323672bdceba235efbcd4be091768e007c02daeadecc82c1",
+  "qa_notes": "Los cinco escenarios se contrastaron con pruebas de interfaz, geometría y estado. Chrome midió tarjetas cuadradas y columnas alineadas entre 320 y 1920 px. La prueba de regla y la de carga simulan un desplazamiento horizontal de 80 px. Se verificaron guardar, cancelar, precisión y límites de volumen.",
+  "findings": [
+    {
+      "description": "La prueba de estilos anterior exigía la distribución sustituida. Se actualizó para comprobar la cuadrícula.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "El cambio de origen temporal requería ajustar la prueba de carga externa. Se cubre con desplazamiento horizontal.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "El volumen individual de audio de vídeo era rechazado al guardar. Se amplió el validador compartido.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "El diálogo agrupado podía redondear niveles intactos. Se conservan los valores sin modificar.",
+      "blocking": false,
+      "resolved": true
+    },
+    {
+      "description": "Las tarjetas usaban descripciones largas como nombre accesible. Ahora conservan el texto visible y las descripciones quedan en la ayuda emergente.",
+      "blocking": false,
+      "resolved": true
+    }
+  ],
+  "previous_candidate": "d18cdf8e55b97777c5bc4d6e90379858b4f65845ce5cf2a1a385f3932e0f2fc6",
+  "release_review": "Revisión consolidada para 1.4.0. Se contrastaron los cambios posteriores de interfaz, geometría y compatibilidad con los hallazgos previos. La suite y OpenSpec se ejecutaron sobre la candidata común."
+}

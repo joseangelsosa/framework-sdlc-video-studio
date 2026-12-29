@@ -1,0 +1,13 @@
+{
+  "huella": "6cf48744004cfc5b60d1aae3bbd9bef1c19757aec494bb4627b745952c64ce50",
+  "revisor": "principal con revisión técnica",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La petición y la imagen se refieren al tamaño de tarjetas y espacio del montaje.",
+    "reglas": "Se mantienen cuadrados, colores y acciones. Creación tiene mayor tamaño relativo.",
+    "escenarios": "Escritorio, ventana estrecha, proyecto activo e inactivo y altura reducida.",
+    "excepciones": "En ventanas pequeñas se permite desplazamiento y reorganización.",
+    "coherencia": "El diseño conserva el catálogo y estados existentes. El visor mantiene 16:9."
+  }
+}

@@ -27,7 +27,7 @@ const buttons = ['start','play','end'].map(action => {
   const button = new Element('button'); button.dataset.liveAction = action; return button;
 });
 let marker = new Element(), canvas = new Element();
-canvas.dataset.scale = '70'; canvas.querySelector = () => marker;
+canvas.dataset.headerWidth = '180'; canvas.dataset.scale = '70'; canvas.querySelector = () => marker;
 host.querySelector = selector => ({
   '[data-live-stage]':stage, '[data-live-message]':message, '[data-live-subtitle]':subtitle,
 }[selector]);
@@ -64,7 +64,7 @@ load(created[0]);
 assert.equal(message.textContent, '');
 window.videoStudioLive.seek(40);
 assert.equal(subtitle.textContent, 'Frase');
-assert.equal(marker.style.left, (126+40*70/30)+'px');
+assert.equal(marker.style.left, (180+40*70/30)+'px');
 let prevented = false;
 events.keydown({code:'Space', target:{closest:()=>true}, preventDefault:()=>{prevented=true;}});
 assert.equal(prevented, false);
@@ -95,7 +95,7 @@ host.dataset.livePlan = JSON.stringify({...plan,token:'other',revision:'two',fra
 observer();
 assert.equal(video.paused, true);
 window.videoStudioLive.prepared('project','one','b','/stale');
-assert.equal(marker.style.left, (126+10*70/30)+'px');
+assert.equal(marker.style.left, (180+10*70/30)+'px');
 window.videoStudioLive.toggle();
 tick(16);
 window.videoStudioLive.seek(119);
@@ -149,7 +149,7 @@ assert.equal(buttons[2].disabled, false);
   window.videoStudioLive.seek(10, true);
   load(created.filter(el => el.tagName === 'IMG').at(-1));
   load(delayedVideo);
-  assert.equal(marker.style.left, (126+10*70/30)+'px');
+  assert.equal(marker.style.left, (180+10*70/30)+'px');
   assert.equal(delayedVideo.style.display, 'none');
   assert.equal(message.textContent, '');
 
@@ -221,7 +221,7 @@ assert.equal(buttons[2].disabled, false);
   load(replacement);
   assert.equal(replacement.src, '/replacement');
   assert.equal(replacement.style.opacity, 1);
-  assert.equal(marker.style.left, (126+75*70/30)+'px');
+  assert.equal(marker.style.left, (180+75*70/30)+'px');
 
   // Una revisión conserva el medio cargado y sustituye solo recursos cambiados.
   const image = created.filter(el => el.tagName === 'IMG').at(-1);

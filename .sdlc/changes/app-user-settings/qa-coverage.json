@@ -1,0 +1,131 @@
+{
+  "refinement": "e00faddba7d7a4ba2403790c55ebd3108058191c12420ca689f454a0668de1f7",
+  "scenarios": {
+    "application-preferences::Preferencias por usuario::Primera apertura": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_initialization_and_update_preserve_each_existing_file"
+        }
+      ]
+    },
+    "application-preferences::Preferencias por usuario::Actualización": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_initialization_and_update_preserve_each_existing_file"
+        }
+      ]
+    },
+    "application-preferences::Preferencias por usuario::Cambiar valores": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_two_tabs_merge_independent_changes_and_reject_conflicts"
+        }
+      ]
+    },
+    "application-preferences::Preferencias por usuario::Cambiar idioma durante la edición": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_viewer_labels_and_user_content_are_separated"
+        }
+      ]
+    },
+    "application-preferences::Preferencias por usuario::Archivo inválido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_invalid_files_are_preserved_and_settings_rejected"
+        }
+      ]
+    },
+    "application-preferences::Preferencias por usuario::Perfiles anteriores": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_legacy_profiles_are_adopted_only_when_destination_is_missing"
+        }
+      ]
+    },
+    "application-preferences::Preferencias por usuario::Controles de cabecera": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_workspace.WorkspaceTests.test_theme_and_output_controls"
+        }
+      ]
+    },
+    "application-preferences::Preferencias por usuario::Valores iniciales": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_saved_preferences_apply_only_to_new_projects"
+        }
+      ]
+    },
+    "application-preferences::Idiomas de interfaz::Cambiar idioma": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_languages_and_help_have_matching_ids"
+        }
+      ]
+    },
+    "application-preferences::Idiomas de interfaz::Etiquetas accesibles": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_viewer_labels_and_user_content_are_separated"
+        }
+      ]
+    },
+    "application-preferences::Prompts editables::Editar prompt": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_prompt_edits_reach_both_workflows_and_keep_contract"
+        }
+      ]
+    },
+    "application-preferences::Prompts editables::Restaurar prompt": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prompt_hub.PromptHubTests.test_profiles_edit_restore_and_transfer"
+        }
+      ]
+    },
+    "editor-workspace::Tema::Cambiar tema": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_saved_preferences_apply_only_to_new_projects"
+        }
+      ]
+    },
+    "editor-workspace::Tema::Nueva sesión": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_initialization_and_update_preserve_each_existing_file"
+        }
+      ]
+    }
+  }
+}

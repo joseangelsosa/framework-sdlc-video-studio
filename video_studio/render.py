@@ -9,6 +9,7 @@ import tempfile
 import wave
 
 from .project import asset_path, validate
+from .fade_colors import ffmpeg_color, valid_color
 from .operation_progress import RenderCancellation
 from .timeline import FPS as TIMELINE_FPS, frames, validate_clips
 
@@ -20,12 +21,12 @@ FADE_SECONDS = 0.5
 
 def edge_fades(project, total):
     """Fundidos dentro del intervalo, expresados en fotogramas de salida."""
-    if total < 1 or project.start_color not in ("black", "white") or project.end_color not in ("black", "white"):
+    if total < 1 or not valid_color(project.start_color) or not valid_color(project.end_color):
         raise ValueError("Configuración de fundidos inválida")
     length = min(round(FADE_SECONDS * FPS), max(1, (total - 1) // 2))
-    filters = [f"fade=t=in:s=0:n={length}:color={project.start_color}"]
+    filters = [f"fade=t=in:s=0:n={length}:color={ffmpeg_color(project.start_color)}"]
     if total > 1:
-        filters.append(f"fade=t=out:s={total - length - 1}:n={length}:color={project.end_color}")
+        filters.append(f"fade=t=out:s={total - length - 1}:n={length}:color={ffmpeg_color(project.end_color)}")
     return ",".join(filters)
 
 

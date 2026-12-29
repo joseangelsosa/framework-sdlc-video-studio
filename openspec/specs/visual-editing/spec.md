@@ -17,7 +17,7 @@ El editor SHALL mostrar una miniatura proporcional de la imagen en cada clip vis
 - **THEN** se muestra la etiqueta del bloque y el editor sigue funcionando
 
 ### Requirement: Colores de entrada y salida
-El proyecto SHALL permitir elegir blanco o negro por separado para el inicio y el final, con negro como valor predeterminado para proyectos nuevos y existentes.
+El proyecto SHALL permitir elegir colores RGB independientes para inicio y fin. Los colores black y white anteriores siguen siendo válidos. Los proyectos sin colores guardados usan negro. Las preferencias inicializan proyectos nuevos y no cambian proyectos existentes.
 
 #### Scenario: Guardar colores
 - **WHEN** se cambia un color y se reabre el proyecto
@@ -26,6 +26,10 @@ El proyecto SHALL permitir elegir blanco o negro por separado para el inicio y e
 #### Scenario: Proyecto anterior
 - **WHEN** se abre un proyecto sin colores guardados
 - **THEN** ambos colores son negros
+
+#### Scenario: Color inválido
+- **WHEN** se recibe un valor que no es black, white o un color RGB válido
+- **THEN** se rechaza el valor
 
 ### Requirement: Disolución en los extremos
 La exportación SHALL disolver desde el color inicial y hacia el color final dentro del intervalo de salida sin alterar su duración.

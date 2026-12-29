@@ -23,6 +23,7 @@ OPERATIONS = {
     "video_audio": Operation("volume_up", "Audio de vídeo · {target}"),
     "video_audio_toggle": Operation("visibility", "Activación de audio de vídeo · {target}"),
     "video_volume": Operation("volume_up", "Volumen de audio de vídeo · {target}"),
+    "volumes": Operation("tune", "Volúmenes del proyecto"),
     "add_block": Operation("add_circle", "Añadir bloque · {target}"),
     "add_image": Operation("add_photo_alternate", "Añadir imagen al track · {target}"),
     "delete_block": Operation("delete", "Eliminar · {target}"),
@@ -57,7 +58,7 @@ OPERATIONS = {
 
 # Las operaciones de archivo pertenecen a la sesión y no al historial reversible.
 FILE_OPERATIONS = {
-    "create_guided_images": Operation("folder_zip", "Crear vídeo desde imágenes y guion"),
+    "create_guided_images": Operation("collections", "Crear vídeo desde imágenes y guion"),
     "download_ai_bundle": Operation("folder_zip", "Descargar paquetes para IA"),
     "download_ai_full": Operation("download", "Descargar ZIP con vídeo"),
     "download_ai_text": Operation("download", "Descargar ZIP sin vídeo"),
@@ -73,6 +74,27 @@ RENDER_OPERATIONS = {
     "preview_volume": Operation("volume_up", "Volumen de vista previa"),
     "preview_end": Operation("last_page", "Ir al final del montaje"),
     "cancel_render": Operation("stop_circle", "Cancelar generación de vídeo"),
+}
+
+APPLICATION_OPERATIONS = {
+    "theme": Operation("brightness_6", "Alternar tema claro y oscuro"),
+    "language": Operation("language", "Idioma de la interfaz"),
+    "settings": Operation("settings", "Configuración"),
+    "help": Operation("help_outline", "Abrir ayuda de Video Studio"),
+}
+
+PANEL_OPERATIONS = {
+    "create_ai": Operation("auto_awesome", "Editar vídeo con prompt de IA"),
+    "create_images": FILE_OPERATIONS["create_guided_images"],
+    "create_manual": Operation("movie_edit", "Crear un proyecto de edición de vídeo"),
+    "open": FILE_OPERATIONS["open_project"],
+    "save": FILE_OPERATIONS["save_project"],
+    "voice": Operation("record_voice_over", "Configurar voz del proyecto"),
+    "pronunciation": Operation("spellcheck", "Configurar pronunciación del proyecto"),
+    "fades": Operation("gradient", "Configurar colores de inicio y final"),
+    "subtitles": Operation("subtitles", "Subtítulos"),
+    "music": Operation("music_note", "Música de fondo"),
+    "volumes": Operation("tune", "Configurar volúmenes del proyecto"),
 }
 
 CLIP_NAMES = {"video": "Vídeo", "video_audio": "Audio de vídeo", "image": "Imagen", "audio": "Voz", "subtitle": "Subtítulos", "music": "Música"}
@@ -117,6 +139,10 @@ def markdown():
     lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in FILE_OPERATIONS.items())
     lines.extend(["", "## Operaciones de generación", "", "| Operación | Icono | Texto |", "|---|---|---|"])
     lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in RENDER_OPERATIONS.items())
+    lines.extend(["", "## Operaciones de aplicación", "", "| Operación | Icono | Texto |", "|---|---|---|"])
+    lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in APPLICATION_OPERATIONS.items())
+    lines.extend(["", "## Acciones de los paneles de proyecto", "", "| Acción | Icono | Texto |", "|---|---|---|"])
+    lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in PANEL_OPERATIONS.items())
     return "\n".join(lines) + "\n"
 
 

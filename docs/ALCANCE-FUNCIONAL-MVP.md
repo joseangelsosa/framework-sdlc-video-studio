@@ -59,7 +59,7 @@ El selector ofrece enlaces del catálogo de `video_studio/pixabay_music.json` y 
 
 ## Espacio de edición
 
-El editor mantiene un marco 16:9 centrado. En ventanas pequeñas conserva un tamaño mínimo y permite desplazar la aplicación. La zona superior contiene Nuevo proyecto, Proyecto y Vista previa. El bloque Proyecto se activa al cargar un proyecto válido. Editar vídeo permanece visible y deshabilitado hasta su desarrollo. Los controles de reproducción en vivo y Exportar aparecen junto al visor. Debajo se sitúan el montaje y el historial a la derecha.
+El visor mantiene una relación 16:9 centrada. El editor se adapta a la ventana y el montaje ocupa el espacio vertical restante en escritorio. En ventanas pequeñas los paneles se reorganizan y la aplicación permite desplazamiento. La zona superior contiene Nuevo proyecto, Proyecto y Vista previa. Nuevo proyecto muestra tarjetas cuadradas compactas para crear con IA, crear desde imágenes, editar manualmente o abrir un proyecto. Proyecto muestra tarjetas cuadradas de menor tamaño para guardar y configurar voz, pronunciación, fundidos, subtítulos y música. Volúmenes reúne los niveles independientes de voz, música y audio de vídeo. Los nombres de las pistas se alinean a la izquierda y sus acciones a la derecha. Estas acciones se activan al cargar un proyecto válido. Los controles de reproducción en vivo y Exportar aparecen junto al visor. Debajo se sitúan el montaje y el historial a la derecha.
 
 El montaje ofrece lupas para ajustar la escala, botones de volumen junto a las pistas y acceso a Añadir música junto a su pista. Los niveles se ajustan en modales independientes. Añadir bloque y Reintentar pendientes se encuentran en la barra de Montaje. Las descripciones de sus botones aparecen en un máximo de 500 ms.
 
@@ -71,11 +71,19 @@ Delete y Backspace eliminan los clips seleccionados sin mover los restantes, aun
 
 Cada acción del historial muestra un icono y una descripción del elemento afectado. El catálogo se mantiene en [HISTORIAL-OPERACIONES.md](HISTORIAL-OPERACIONES.md).
 
-Cada sesión comienza en modo oscuro y permite cambiar al modo claro. Las marcas automáticas siguen los límites de los clips de imagen, voz y música. Al marcar manualmente un límite se conservan ambos valores hasta recuperar el ajuste automático. La exportación usa el intervalo marcado y el fundido musical final. El visor recorre todo el montaje sin aplicar ese fundido.
+La primera apertura comienza en modo oscuro y español. La cabecera permite cambiar tema e idioma y conserva la elección por usuario. Las marcas automáticas siguen los límites de los clips de imagen, voz y música. Al marcar manualmente un límite se conservan ambos valores hasta recuperar el ajuste automático. La exportación usa el intervalo marcado y el fundido musical final. El visor recorre todo el montaje sin aplicar ese fundido.
+
+## Configuración de aplicación
+
+La cabecera ofrece configuración junto al tema y al idioma ES y EN. Cada usuario puede guardar rutas de herramientas y carpetas, valores iniciales de proyectos y preparación, y editar prompts. Los ajustes del proyecto guardado y el idioma indicado por un contrato de sesión conservan su valor.
+
+Proyectos nuevos organiza sus valores en Vídeo, Audio, Subtítulos y Narración. El idioma automático usa una voz y velocidad configurables para español y para inglés. Se puede elegir la variante estadounidense o británica.
+
+Los archivos personales se inicializan desde los incluidos cuando faltan. Una actualización conserva cada archivo existente y usa los valores incluidos para claves nuevas ausentes. Los catálogos de idioma contienen etiquetas y ayuda. Los prompts editables se combinan con los datos del contrato generado.
 
 ## Miniaturas y fundidos del vídeo
 
-Los clips de imagen muestran una miniatura proporcional. Si falta el archivo se conserva la etiqueta del bloque. Los controles Fundidos del proyecto permiten elegir blanco o negro para el inicio y el final de forma independiente. Ambos colores son negros por defecto, también al abrir proyectos anteriores.
+Los clips de imagen muestran una miniatura proporcional. Si falta el archivo se conserva la etiqueta del bloque. Los controles Fundidos permiten elegir colores RGB independientes para inicio y final, tanto en las preferencias de proyectos nuevos como en el proyecto abierto. Ambos colores son negros por defecto, también al abrir proyectos anteriores sin colores.
 
 La exportación disuelve desde el color inicial y hacia el final durante un máximo de medio segundo por extremo. Los fundidos se limitan a la mitad del intervalo disponible y conservan la duración del montaje. Una salida de un fotograma usa el color inicial.
 

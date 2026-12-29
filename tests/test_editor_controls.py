@@ -9,7 +9,7 @@ from video_studio.editor_controls import set_track_volume, zoom_scale
 from video_studio.project import Project
 from video_studio.timeline import append_scene, Clip
 from video_studio.operation_catalog import describe
-from video_studio.timeline_view import STYLE_AND_SCRIPT, timeline_html
+from video_studio.timeline_view import STYLE_AND_SCRIPT, TRACK_HEADER_WIDTH, timeline_html
 
 
 class Buttons(HTMLParser):
@@ -34,6 +34,12 @@ class EditorControlsTests(unittest.TestCase):
                          ["image_upload", "video_audio_toggle", "video_audio_volume", "voice_volume", "subtitles_toggle", "subtitles", "music_toggle", "music_volume", "music"])
         for action in parser.actions:
             self.assertEqual(action["aria-label"], action["data-tip"])
+        self.assertEqual([a["style"] for a in parser.actions],
+                         [f"grid-column:{n}" for n in (3, 2, 3, 3, 2, 3, 1, 2, 3)])
+        self.assertIn(f'data-header-width="{TRACK_HEADER_WIDTH}"', html)
+        self.assertIn('class="vs-track-name"', html)
+        self.assertIn('class="vs-track-actions"', html)
+        self.assertIn(f"margin-left:{TRACK_HEADER_WIDTH}px", STYLE_AND_SCRIPT)
         self.assertNotIn('type="range"', html)
         self.assertLess(html.index('data-action="music"'), html.index('class="vs-track"', html.index('data-action="music"')))
         self.assertIn("position:sticky", STYLE_AND_SCRIPT)
@@ -89,6 +95,8 @@ class EditorControlsTests(unittest.TestCase):
         history.record(project, "Voz")
         self.assertFalse(set_track_volume(project, "voice_volume", 45))
         self.assertTrue(set_track_volume(project, "music_volume", 0))
+        self.assertTrue(set_track_volume(project, "video_volume", 37))
+        self.assertEqual(project.video_volume, .37)
         history.record(project, "Música")
         self.assertEqual(project.voice_volume, .45)
         with tempfile.TemporaryDirectory() as root:
@@ -120,7 +128,7 @@ class EditorControlsTests(unittest.TestCase):
     def test_header_and_actions_are_wired(self):
         source = (Path(__file__).resolve().parents[1] / "video_studio/ui.py").read_text()
         for text in ('ui.label("Nuevo proyecto")', 'ui.label("Proyecto")', 'ui.label("Vista previa")',
-                     'ui.button("Editar vídeo con prompt de IA"', 'FILE_OPERATIONS["create_guided_images"]', 'ui.button("Editar vídeo"', 'choose_project(lambda: ui.timer(0.01, create_video_project, once=True))',
+                     'panel_button("create_ai"', 'panel_button("create_images"', 'panel_button("create_manual"', 'choose_project(lambda: ui.timer(0.01, create_video_project, once=True))',
                      '.set_enabled(bool(project))', '"Añadir bloque").set_enabled(bool(project))', '"Reintentar narraciones pendientes"',
                      'icon="zoom_in"', 'icon="zoom_out"', 'ui.on("vs_track_action", track_action)'):
             self.assertIn(text, source)

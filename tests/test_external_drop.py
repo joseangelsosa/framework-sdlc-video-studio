@@ -31,13 +31,13 @@ global.fetch = async (url,options)=>{
   return {ok:true};
 };
 eval(source);
-const canvas={dataset:{uploadToken:'abc',uploadUrl:'/upload'},clientWidth:826,
-  getBoundingClientRect:()=>({x:0,y:0,left:0,top:0})};
+const canvas={dataset:{uploadToken:'abc',uploadUrl:'/upload'},clientWidth:880,
+  getBoundingClientRect:()=>({x:-80,y:0,left:-80,top:0})};
 canvas.dataset.scale='70';
 const track={closest:()=>canvas,classList:{remove:()=>{}}};
 const target={closest:()=>track};
 function drop(file) {
-  for (const fn of handlers.drop) fn({target,clientX:196,clientY:0,preventDefault:()=>{},
+  for (const fn of handlers.drop) fn({target,clientX:170,clientY:0,preventDefault:()=>{},
     dataTransfer:{files:[file]}});
 }
 (async()=>{

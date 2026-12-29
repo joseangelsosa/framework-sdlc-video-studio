@@ -12,7 +12,7 @@ def zoom_scale(scale, direction):
 
 def set_track_volume(project, attribute, percentage):
     """Actualiza un nivel independiente y comunica si cambió."""
-    if attribute not in ("voice_volume", "music_volume"):
+    if attribute not in ("voice_volume", "music_volume", "video_volume"):
         raise ValueError("Pista de volumen inválida")
     if type(percentage) is not int or not 0 <= percentage <= 100:
         raise ValueError("El volumen debe estar entre 0 y 100 %")

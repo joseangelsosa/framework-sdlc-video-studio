@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Usar Video Studio como aplicación con preferencias personales.",
+    "alcance": "Cabecera, configuración persistente, idiomas ES y EN, prompts editables y valores iniciales.",
+    "actores": "Usuario local de Video Studio.",
+    "reglas": "Oscuro y ES al inicio. Cada archivo local existente se conserva al actualizar; los ausentes se inicializan desde los incluidos. Los proyectos guardados mantienen sus ajustes.",
+    "datos": "Preferencias de aplicación, catálogos de idioma y prompts por usuario.",
+    "excepciones": "Validar archivos inválidos sin sobrescribirlos. Mantener contratos de intercambio y perfiles locales anteriores.",
+    "escenarios": "Primera apertura, cambio y reapertura, actualización, edición y restauración de prompts.",
+    "fuentes": "Petición del usuario y alcance funcional aprobado."
+  },
+  "preguntas": []
+}

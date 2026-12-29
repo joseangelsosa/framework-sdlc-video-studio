@@ -15,15 +15,13 @@ La interfaz SHALL mantener un marco centrado de 16:9 con un tamaño mínimo y de
 - **THEN** Exportar se muestra a la derecha del transporte del visor
 
 ### Requirement: Tema
-La interfaz SHALL iniciar en modo oscuro y permitir alternar al modo claro durante la sesión.
-
+La interfaz SHALL iniciar en modo oscuro sin preferencia guardada y recuperar el tema elegido en aperturas posteriores.
 #### Scenario: Cambiar tema
 - **WHEN** se pulsa el selector de tema
-- **THEN** la interfaz cambia entre claro y oscuro
-
+- **THEN** la interfaz cambia entre claro y oscuro y guarda la elección
 #### Scenario: Nueva sesión
 - **WHEN** se inicia el editor
-- **THEN** el tema inicial es oscuro
+- **THEN** se usa el tema guardado o el oscuro si no existe preferencia
 
 ### Requirement: Marcas automáticas
 El intervalo automático SHALL seguir los límites de los clips activos pertinentes de imagen, vídeo, voz y música hasta una edición manual.

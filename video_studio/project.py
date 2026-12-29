@@ -7,6 +7,7 @@ import tempfile
 from uuid import uuid4
 
 from video_studio.timeline import Clip
+from video_studio.fade_colors import valid_color
 
 
 def identifier():
@@ -155,13 +156,16 @@ class Project:
                 or not 2 <= project.subtitle_size <= 8 or project.subtitle_color not in ("white", "black")
                 or type(project.subtitle_opacity) not in (int, float) or not 0 <= project.subtitle_opacity <= 1):
             raise ValueError("Configuración de subtítulos inválida")
-        if project.start_color not in ("black", "white") or project.end_color not in ("black", "white"):
+        if not valid_color(project.start_color) or not valid_color(project.end_color):
             raise ValueError("Color de fundido inválido")
         if (type(project.music_enabled) is not bool or not isinstance(project.music, dict)
                 or not isinstance(project.narration_defaults, dict)
                 or any(type(v) not in (int, float) or not 0 <= v <= 1
                 for v in (project.voice_volume, project.music_volume))):
             raise ValueError("Configuración de música o volumen inválida")
+        from .narration import valid_voice_defaults
+        if not valid_voice_defaults(project.narration_defaults):
+            raise ValueError("Configuración de voz inválida")
         if project.video_auto is not None and type(project.video_auto) is not bool:
             raise ValueError("Modo de marcas inválido")
         if (type(project.video_start) is not int or project.video_start < 0 or

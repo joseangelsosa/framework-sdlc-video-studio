@@ -1,0 +1,19 @@
+{
+  "change": "project-controls-and-colors",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-29T12:13:58.305810+00:00",
+  "duration_seconds": 0.353,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "0f5f2a18b32d1573d305f3c9df7f18541b139e60934ff12112db3b7675453946",
+  "candidate_after": "0f5f2a18b32d1573d305f3c9df7f18541b139e60934ff12112db3b7675453946",
+  "local_log": ".sdlc/local/10eaaf03-c285-4290-ba48-ab3c168ebc5e.log",
+  "type": "generic"
+}

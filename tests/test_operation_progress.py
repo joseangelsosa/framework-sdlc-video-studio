@@ -5,6 +5,8 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+import os
+from unittest.mock import patch
 
 from video_studio.operation_progress import reserve_export
 from video_studio.render import run_encoding
@@ -27,7 +29,8 @@ class OperationProgressTests(unittest.TestCase):
                 self.assertEqual(len(bars), 1)
                 self.assertFalse(bars[0].visible)
 
-        asyncio.run(inspect_editor())
+        with tempfile.TemporaryDirectory() as config, patch.dict(os.environ, {"VIDEO_STUDIO_CONFIG_DIR": config}):
+            asyncio.run(inspect_editor())
 
     def test_export_name_and_collisions(self):
         with tempfile.TemporaryDirectory() as directory:

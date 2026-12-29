@@ -96,7 +96,8 @@ async def voice_and_preview_flow():
 
                 def button(label, prop="aria-label"):
                     element = next(e for e in user.client.elements.values()
-                                   if isinstance(e, ui.button) and e.props.get(prop) == label)
+                                   if isinstance(e, ui.button) and (e.props.get(prop) == label
+                                   or prop == "aria-label" and e.props.get("data-tip") == label))
                     return UserInteraction(user, {element}, None)
 
                 def has_message(text):
@@ -119,6 +120,17 @@ async def voice_and_preview_flow():
                 assert any(isinstance(e, ui.html) and "data-live-plan" in e.content
                            for e in user.client.elements.values())
                 root = next(path for path in session.path.iterdir() if path.is_dir())
+                button("Configurar colores de inicio y final").click()
+                for label, color in (("Color de inicio", "#123456"), ("Color de final", "#654321")):
+                    control = max((e for e in user.client.elements.values() if isinstance(e, ui.color_input)
+                                   and e.props.get("label") == label), key=lambda e: e.id)
+                    control.value = color
+                save_colors = max((e for e in user.client.elements.values()
+                                   if isinstance(e, ui.button) and e.props.get("label") == "Guardar"),
+                                  key=lambda e: e.id)
+                UserInteraction(user, {save_colors}, None).click()
+                colored = Project.load(root)
+                assert (colored.start_color, colored.end_color) == ("#123456", "#654321")
                 button("Configurar voz del proyecto").click()
                 voice = max((e for e in user.client.elements.values() if isinstance(e, ui.select)
                               and e.props.get("label") == "Voz"), key=lambda e: e.id)
@@ -207,9 +219,10 @@ async def voice_and_preview_flow():
 class ProjectVoiceUITests(unittest.TestCase):
     def test_voice_change_regenerates_and_live_preview_remains_available(self):
         root = Path(__file__).resolve().parents[1]
-        result = subprocess.run([sys.executable, "-B", str(Path(__file__).resolve())],
-                                cwd=root, env=dict(os.environ, PYTHONPATH=str(root)), capture_output=True,
-                                text=True, timeout=40)
+        with tempfile.TemporaryDirectory() as config:
+            result = subprocess.run([sys.executable, "-B", str(Path(__file__).resolve())],
+                                    cwd=root, env=dict(os.environ, PYTHONPATH=str(root), VIDEO_STUDIO_CONFIG_DIR=config),
+                                    capture_output=True, text=True, timeout=40)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 

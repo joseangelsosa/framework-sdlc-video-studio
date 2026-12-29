@@ -1,0 +1,7 @@
+{
+  "change": "project-controls-and-colors",
+  "number": 1,
+  "reason": "Prueba RGB: el proyecto de prueba carecía de guion y el render lo rechazó. Completar fixture antes de verificar.",
+  "candidate": "148690f7eed47daf49e17eb7d2d5509acb7946bda7dd1e4a89c9efbe42c13004",
+  "date": "2026-12-29T11:13:01.670979+00:00"
+}

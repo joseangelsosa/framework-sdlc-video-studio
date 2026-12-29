@@ -1,0 +1,44 @@
+[
+  {
+    "id": "demo-corta",
+    "title": "Demo corta",
+    "mode": "session",
+    "instructions": "Elige una sola tarea principal. Abre con el resultado, conserva los momentos visuales imprescindibles y elimina esperas. Usa capturas para explicar detalles estáticos."
+  },
+  {
+    "id": "demo-larga",
+    "title": "Demo larga",
+    "mode": "session",
+    "instructions": "Organiza la demo en capítulos y conserva las acciones completas, sus resultados y las excepciones útiles. Usa vídeo para secuencias de acciones y capturas para detalles de interfaz."
+  },
+  {
+    "id": "formacion",
+    "title": "Sesión de formación",
+    "mode": "session",
+    "instructions": "Ordena por objetivos de aprendizaje. Conserva demostraciones paso a paso, definiciones y ejemplos. Usa capturas para señalar conceptos y narración para conectar pasos."
+  },
+  {
+    "id": "reunion",
+    "title": "Resumen de reunión",
+    "mode": "session",
+    "instructions": "Prioriza decisiones, acuerdos, responsables, fechas y asuntos pendientes. Captura las pantallas informativas compartidas. Para el contenido hablado sin apoyo visual útil, crea esquemas de decisiones, relaciones o próximos pasos. Evita mostrar a los participantes, saludos y conversaciones repetidas. No inventes acuerdos."
+  },
+  {
+    "id": "imagenes",
+    "title": "Vídeo desde imágenes y guion",
+    "mode": "images",
+    "instructions": "Construye una historia visual con escenas coherentes. Describe una imagen útil por bloque y escribe el texto exacto de la narración. Mantén un estilo visual consistente."
+  },
+  {
+    "id": "grabacion",
+    "title": "Resumen de grabación larga",
+    "mode": "session",
+    "instructions": "Identifica temas y momentos clave de toda la grabación. Resume cada tema con contexto y conclusiones. Usa clips para evidencias y capturas para información estable. Si se comparte información verbal sin visual útil, crea esquemas fieles al contenido."
+  },
+  {
+    "id": "guia",
+    "title": "Guía paso a paso",
+    "mode": "session",
+    "instructions": "Identifica requisitos, acciones ordenadas y resultado de cada paso. Conserva vídeo cuando el movimiento sea necesario y captura la pantalla estable al terminar cada acción."
+  }
+]

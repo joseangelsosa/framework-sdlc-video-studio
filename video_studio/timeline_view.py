@@ -6,30 +6,62 @@ from pathlib import Path
 
 from video_studio.timeline import FPS, editor_clips
 
+TRACK_HEADER_WIDTH = 180
+
 STYLE_AND_SCRIPT = r"""
 <style>
 html, body, #q-app {min-height:100%; overflow:auto}
 body {background:#0b101a}
 body.body--light {background:#dbe3ee}
-.nicegui-content {--vs-frame-width:100%;
- width:100%; max-width:none; height:auto; min-height:100dvh;
- margin:0 auto; padding:10px 16px; gap:8px; overflow:visible; flex-wrap:nowrap}
+.nicegui-content {width:100%; max-width:none; height:100dvh; min-height:0;
+ margin:0 auto; padding:10px 16px; gap:8px; overflow:auto; flex-wrap:nowrap}
 .vs-header {display:grid; grid-template-columns:1fr auto 1fr; align-items:center; width:100%; flex:none}
 .vs-header > :last-child {justify-self:end}
-.vs-editor {flex:1; min-height:0; width:100%; display:flex; flex-direction:column; align-items:stretch; gap:8px}
+.vs-editor {flex:1 0 0; min-height:min-content; width:100%; display:flex; flex-direction:column; align-items:stretch; gap:8px}
 .vs-editor > nicegui-refreshable {display:contents}
-.vs-top {display:grid; grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr) minmax(0, 1.4fr);
- align-items:start; width:100%; gap:16px; flex:none}
+.vs-top {display:grid; grid-template-columns:minmax(230px, 1fr) minmax(280px, 1.2fr) minmax(260px, 1.35fr);
+ align-items:start; width:100%; gap:12px; flex:none}
 .vs-section {border:1px solid #64748b55; border-radius:8px; padding:8px; min-width:0}
 .vs-section-title {font-weight:600; font-size:15px}
 .vs-inactive {opacity:.6; pointer-events:none}
 .vs-project-panel {display:flex; flex-direction:column; gap:8px; min-width:0}
+.vs-create-actions {display:flex; flex-wrap:wrap; gap:6px; width:100%; min-width:0;
+ justify-content:center; margin-inline:auto}
+.vs-create-actions {max-width:214px}
+.vs-active-actions {display:grid; grid-template-columns:repeat(3,minmax(0,84px)); gap:6px;
+ width:100%; max-width:264px; min-width:0; margin-inline:auto; justify-content:start}
+.vs-create-actions .vs-panel-card {width:104px; max-width:calc((100% - 6px)/2)}
+.vs-active-actions .vs-panel-card {width:100%}
+.vs-project-panel {container-type:inline-size}
+@container (min-width:434px) {
+ .vs-create-actions {max-width:434px}
+}
+@container (min-width:354px) {
+ .vs-active-actions {max-width:354px; grid-template-columns:repeat(4,minmax(0,84px))}
+}
+.vs-panel-card.q-btn {flex:0 0 auto; aspect-ratio:1; min-width:0; min-height:0 !important;
+ padding:4px; border-radius:10px; text-transform:none; white-space:normal;
+ border:1px solid #64748b66; box-shadow:0 2px 5px #0003}
+.vs-panel-card .q-btn__content {display:flex; flex-direction:column; flex-wrap:nowrap;
+ gap:4px; width:100%; min-width:0; text-align:center; line-height:1.15}
+.vs-panel-card .q-icon {font-size:24px; margin:0 !important}
+.vs-panel-card .block {white-space:normal; max-width:100%; font-size:12px}
+.vs-active-panel .vs-panel-card .block {font-size:11.5px}
+.vs-create-panel .vs-panel-card .q-icon {font-size:28px}
+.vs-create-panel .vs-panel-card .block {font-size:12px}
+.vs-create-panel .vs-panel-card.q-btn {background:#194a79 !important; color:#f1f7ff !important;
+ border-color:#548bc2; box-shadow:0 4px 9px #0004; font-weight:600}
+.vs-active-panel .vs-panel-card.q-btn {background:#293848 !important; color:#e2e8f0 !important;
+ border-color:#526578}
+.vs-panel-card:focus-visible {outline:2px solid #60a5fa; outline-offset:2px}
+body.body--light .vs-create-panel .vs-panel-card.q-btn {background:#dbeafe !important; color:#173b74 !important}
+body.body--light .vs-active-panel .vs-panel-card.q-btn {background:#eef2f7 !important; color:#26374b !important}
 .vs-player-panel {display:grid; grid-template-columns:minmax(0,1fr) auto;
  align-items:center; gap:6px; min-width:0; container-type:inline-size}
 .vs-player-panel > .vs-section-title {grid-column:1 / -1; grid-row:1; text-align:center}
 .vs-player-panel > nicegui-refreshable, .vs-player-content, .vs-player-content > [data-live-plan] {display:contents}
 .vs-player-panel .vs-live-stage, .vs-player-empty {grid-column:1 / -1; grid-row:2; justify-self:center}
-.vs-preview {width:100%; max-width:clamp(220px, min(27vw, 46dvh), 440px); aspect-ratio:16/9; background:#111827; overflow:hidden;
+.vs-preview {width:100%; max-width:min(360px, 58dvh); aspect-ratio:16/9; background:#111827; overflow:hidden;
  border:1px solid #64748b66; border-radius:8px; display:flex; align-items:center; justify-content:center}
 .vs-preview img, .vs-preview video {width:100%; height:100%; object-fit:contain}
 .vs-output-actions {display:flex; grid-column:2; grid-row:3; justify-self:start; align-items:center}
@@ -41,7 +73,7 @@ body.body--light {background:#dbe3ee}
 .vs-toolbar .q-btn .q-icon {font-size:17px !important}
 .vs-toolbar .q-btn__content {gap:0}
 
-.vs-timeline-area {flex:1 0 auto; height:clamp(410px, 48dvh, 760px); min-height:410px; min-width:0; width:100%; display:flex; gap:8px}
+.vs-timeline-area {flex:1 0 200px; min-height:200px; min-width:0; width:100%; display:flex; gap:8px}
 .vs-track-panel {flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:3px}
 .vs-history {flex:0 0 210px; min-height:0; display:flex; flex-direction:column; gap:4px;
  border:1px solid #64748b55; border-radius:8px; padding:6px; overflow:hidden}
@@ -51,7 +83,7 @@ body.body--light {background:#dbe3ee}
 .vs-history-entry .q-icon {font-size:16px !important; margin-right:4px}
 .vs-history-entry .q-btn__content {flex-wrap:nowrap; justify-content:flex-start; overflow:hidden}
 .vs-history-current {background:#2563eb44}
-.vs-range-tools {display:flex; align-items:center; gap:5px; padding-left:126px; min-height:28px; flex:none}
+.vs-range-tools {display:flex; align-items:center; gap:5px; padding-left:__TRACK_WIDTH__px; min-height:28px; flex:none}
 .vs-timeline {flex:1; min-height:0; width:100%; overflow:hidden; border:1px solid #64748b55; border-radius:8px}
 .vs-timeline > nicegui-refreshable, .vs-timeline .nicegui-html {display:block; height:100%; min-height:0}
 .vs-transport {display:flex; grid-column:1; grid-row:3; align-items:center; justify-self:end; gap:4px; margin:4px 0; min-width:0}
@@ -78,32 +110,41 @@ body.body--light {background:#dbe3ee}
  border:1px solid #64748b66; border-radius:6px; background:transparent; color:inherit; cursor:pointer}
 .vs-transport-button:disabled {opacity:.4; cursor:default}
 .vs-transport-button:focus-visible {outline:2px solid #60a5fa}
-@media (max-width:900px) {
- .vs-top {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+@media (max-width:850px) {
+ .vs-top {grid-template-columns:minmax(230px,1fr) minmax(280px,1.2fr); gap:8px}
  .vs-player-panel {grid-column:1 / -1}
- .vs-preview {max-width:clamp(220px, 45vw, 380px)}
  .vs-history {flex-basis:160px}
+ .nicegui-content {height:auto; min-height:100dvh}
+ .vs-editor {flex:1 0 auto}
+ .vs-timeline-area {flex:1 0 300px; min-height:300px}
 }
-@media (max-width:600px) {
+@media (max-width:560px) {
  .nicegui-content {padding:8px}
  .vs-top {grid-template-columns:minmax(0,1fr)}
  .vs-player-panel {grid-column:auto}
  .vs-timeline-area {height:auto; flex-direction:column}
- .vs-track-panel {flex:0 0 380px}
+ .vs-track-panel {flex:0 0 300px}
  .vs-history {flex:0 0 auto; max-height:130px}
  .vs-range-tools {padding-left:0}
+}
+@media (max-height:560px) and (min-width:851px) {
+ .nicegui-content {height:auto; min-height:100dvh}
+ .vs-editor {flex:1 0 auto}
+ .vs-timeline-area {flex:1 0 200px}
 }
 .vs-modal {width:min(640px, 94vw); max-height:90dvh; overflow-y:auto}
 .vs-scroll {overflow-x:auto; overflow-y:auto; height:100%; width:100%; padding:8px 0 16px}
 .vs-canvas {position:relative; min-width:100%; min-height:100%; user-select:none; font:13px sans-serif; outline:none; touch-action:pan-x}
 .vs-ruler,.vs-track {position:relative;
  background:repeating-linear-gradient(to right,#64748b55 0px,#64748b55 1px,transparent 1px,transparent var(--vs-scale))}
-.vs-ruler {margin-left:126px; height:28px; color:#94a3b8}
+.vs-ruler {margin-left:__TRACK_WIDTH__px; height:28px; color:#94a3b8}
 .vs-tick {position:absolute; top:4px; padding-left:3px; pointer-events:none}
 .vs-track-row {display:flex; width:max-content; height:58px}
 .vs-track {height:58px; border-bottom:1px solid #64748b; background-color:#64748b18}
-.vs-name {position:sticky; left:0; z-index:8; width:126px; flex:0 0 126px; display:flex;
- align-items:center; gap:2px; padding:3px; font-weight:600; background:#253044; border-bottom:1px solid #64748b}
+.vs-name {position:sticky; left:0; z-index:8; width:__TRACK_WIDTH__px; flex:0 0 __TRACK_WIDTH__px; display:flex;
+ align-items:center; gap:4px; padding:3px 4px; font-weight:600; background:#253044; border-bottom:1px solid #64748b}
+.vs-track-name {flex:1; min-width:0; text-align:left}
+.vs-track-actions {display:grid; grid-template-columns:repeat(3,25px); gap:1px; flex:none; margin-left:auto}
 .body--light .vs-name {background:#dbe3ee}
 .vs-track-action {border:0; border-radius:50%; background:transparent; color:inherit; width:25px; height:25px;
  display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0}
@@ -221,7 +262,7 @@ body.body--light {background:#dbe3ee}
    return layouts.get(canvas);
  };
  function pairGeometry(a, b, y1, y2, scale) {
-   const anchor=c=>126+c.start*scale+Math.min(28,(c.end-c.start)*scale/2);
+   const anchor=c=>__TRACK_WIDTH__+c.start*scale+Math.min(28,(c.end-c.start)*scale/2);
    const x1=anchor(a), x2=anchor(b);
    const left=Math.min(x1,x2)-3, width=Math.abs(x1-x2)+6, height=y2-y1+6;
    return {left, width, height, x1:x1-left, x2:x2-left, button:(x1+x2)/2-10,
@@ -274,11 +315,11 @@ body.body--light {background:#dbe3ee}
    for (const el of canvas.querySelectorAll('.vs-dissolve-boundary')) {
      const a=byId.get(el.dataset.left), b=byId.get(el.dataset.right);
      el.style.display=a && b && a.end===b.start ? '' : 'none';
-     if (b) el.style.left=126+b.start*scale-8+'px';
+     if (b) el.style.left=__TRACK_WIDTH__+b.start*scale-8+'px';
    }
    for (const el of canvas.querySelectorAll('.vs-block-link, .vs-boundary')) {
      const starts=positions.filter(c=>c.scene===el.dataset.right && ['image','audio'].includes(c.kind)).map(c=>c.start);
-     if (starts.length) el.style.left=126+Math.min(...starts)*scale-(el.matches('.vs-block-link') ? 10 : 1)+'px';
+     if (starts.length) el.style.left=__TRACK_WIDTH__+Math.min(...starts)*scale-(el.matches('.vs-block-link') ? 10 : 1)+'px';
    }
  }
  const clips = canvas => [...canvas.querySelectorAll('.vs-clip')];
@@ -296,8 +337,8 @@ body.body--light {background:#dbe3ee}
    const r = canvas.getBoundingClientRect();
    return {x:e.clientX-r.left, y:e.clientY-r.top};
  };
- const frameAt = (canvas, x) => Math.max(0, Math.min(Math.floor((canvas.clientWidth-126)*30 / +canvas.dataset.scale),
-   Math.round((x-126) * 30 / +canvas.dataset.scale)));
+ const frameAt = (canvas, x) => Math.max(0, Math.min(Math.floor((canvas.clientWidth-__TRACK_WIDTH__)*30 / +canvas.dataset.scale),
+   Math.round((x-__TRACK_WIDTH__) * 30 / +canvas.dataset.scale)));
  const sendImage = async (canvas, file, frame, video=false) => {
    if (!file || !canvas.dataset.uploadUrl || !canvas.dataset.uploadToken) {
      emitEvent('vs_drop_error', {message:'No está disponible la carga de esta sesión'}); return;
@@ -333,7 +374,7 @@ body.body--light {background:#dbe3ee}
    sendImage(canvas, file, frameAt(canvas, position(canvas, e).x), !image);
  });
  const marker = (canvas, frame, commit = true) => {
-   canvas.querySelector('.vs-playhead').style.left = (126 + frame * +canvas.dataset.scale / 30)+'px';
+   canvas.querySelector('.vs-playhead').style.left = (__TRACK_WIDTH__ + frame * +canvas.dataset.scale / 30)+'px';
    const stamp = window.videoStudioLive?.seek(frame, true);
    if (commit) emitEvent('vs_mark', {...stamp, frame});
  };
@@ -367,8 +408,8 @@ body.body--light {background:#dbe3ee}
    if (!canvas) return;
    const p = position(canvas, e);
    const hover = canvas.querySelector('.vs-hover');
-   hover.style.left = (126 + frameAt(canvas, p.x) * +canvas.dataset.scale / 30)+'px';
-   hover.style.display = p.x >= 126 && p.x <= canvas.clientWidth ? 'block' : 'none';
+   hover.style.left = (__TRACK_WIDTH__ + frameAt(canvas, p.x) * +canvas.dataset.scale / 30)+'px';
+   hover.style.display = p.x >= __TRACK_WIDTH__ && p.x <= canvas.clientWidth ? 'block' : 'none';
    if (!gesture || gesture.pointer !== e.pointerId) return;
    const g = gesture;
    if (g.mode === 'scrub') {
@@ -401,7 +442,7 @@ body.body--light {background:#dbe3ee}
    draw(canvas,plan.clips);
    const guide=canvas.querySelector('.vs-snap-guide');
    guide.style.display=plan.snap===null ? 'none' : 'block';
-   if (plan.snap!==null) guide.style.left=(126+plan.snap * +canvas.dataset.scale/30)+'px';
+   if (plan.snap!==null) guide.style.left=(__TRACK_WIDTH__+plan.snap * +canvas.dataset.scale/30)+'px';
  }
  let scrollFrame = 0, lastPointer = null, lastScrollTime = 0;
  function scrollDuringDrag(time) {
@@ -410,7 +451,7 @@ body.body--light {background:#dbe3ee}
    const scroller = gesture.canvas.closest('.vs-scroll');
    if (!scroller) return;
    const bounds = scroller.getBoundingClientRect();
-   const left = Math.max(0, bounds.left + 126), right = Math.min(window.innerWidth, bounds.right);
+   const left = Math.max(0, bounds.left + __TRACK_WIDTH__), right = Math.min(window.innerWidth, bounds.right);
    const margin = Math.min(64, (right-left)/3);
    if (margin <= 0) return;
    const x = lastPointer.clientX;
@@ -436,7 +477,7 @@ body.body--light {background:#dbe3ee}
    if (!canvas || e.button !== 0 || gesture) return;
    if (e.target.closest('button, .vs-name')) return;
    const p = position(canvas,e);
-   if (p.x < 126 || p.x > canvas.clientWidth) return;
+   if (p.x < __TRACK_WIDTH__ || p.x > canvas.clientWidth) return;
    e.preventDefault();
    restoreFocus = false;
    canvas.focus({preventScroll:true});
@@ -461,7 +502,7 @@ body.body--light {background:#dbe3ee}
    }
    gesture = {canvas, pointer:e.pointerId, x:p.x, y:p.y, mode, items, base, el,
               shift:e.shiftKey, moved:false, delta:0,
-              previous:frameAt(canvas, parseFloat(canvas.querySelector('.vs-playhead').style.left) || 126)};
+              previous:frameAt(canvas, parseFloat(canvas.querySelector('.vs-playhead').style.left) || __TRACK_WIDTH__)};
    if (mode === 'scrub') marker(canvas, frameAt(canvas, p.x), false);
    canvas.setPointerCapture(e.pointerId);
  });
@@ -508,7 +549,7 @@ body.body--light {background:#dbe3ee}
      e.preventDefault();
      if (action.dataset.action === 'image_upload') {
        const canvas = action.closest('.vs-canvas');
-       const frame = frameAt(canvas, parseFloat(canvas.querySelector('.vs-playhead').style.left) || 126);
+       const frame = frameAt(canvas, parseFloat(canvas.querySelector('.vs-playhead').style.left) || __TRACK_WIDTH__);
        const input = canvas.querySelector('.vs-image-picker');
        input.value = '';
        input.onchange = () => sendImage(canvas, input.files[0], frame);
@@ -572,13 +613,13 @@ body.body--light {background:#dbe3ee}
  });
 })();
 </script>
-""".replace("__RIPPLE_SCRIPT__", Path(__file__).with_name("timeline_ripple.js").read_text(encoding="utf-8"))
+""".replace("__RIPPLE_SCRIPT__", Path(__file__).with_name("timeline_ripple.js").read_text(encoding="utf-8")).replace("__TRACK_WIDTH__", str(TRACK_HEADER_WIDTH))
 
 
 def link_geometry(source, target, y1, y2, scale):
     """Conecta puntos interiores de dos clips en las filas fijas del editor."""
     def anchor(clip):
-        return 126 + clip.start * scale / FPS + min(28, (clip.end - clip.start) * scale / FPS / 2)
+        return TRACK_HEADER_WIDTH + clip.start * scale / FPS + min(28, (clip.end - clip.start) * scale / FPS / 2)
 
     a, b = anchor(source), anchor(target)
     left = min(a, b) - 3
@@ -662,11 +703,11 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
         "links": project.block_links,
     }
     layout_json = escape(json.dumps(layout, separators=(",", ":")), quote=True)
-    out = [f'<div class="vs-scroll"><div class="vs-canvas" tabindex="0" data-scale="{scale}" '
+    out = [f'<div class="vs-scroll"><div class="vs-canvas" tabindex="0" data-header-width="{TRACK_HEADER_WIDTH}" data-scale="{scale}" '
            f'data-upload-token="{escape(upload_token, quote=True)}" '
            f'data-upload-url="{escape(upload_url, quote=True)}" '
            f'data-width="{width}" data-max-frame="{seconds * FPS}" data-layout="{layout_json}" '
-           f'style="width:{width + 126}px;--vs-scale:{scale}px">',
+           f'style="width:{width + TRACK_HEADER_WIDTH}px;--vs-scale:{scale}px">',
            f'<input type="file" class="vs-image-picker" accept=".png,.jpg,.jpeg,.webp" hidden>'
            f'<div class="vs-ruler" style="width:{width}px">']
     tick = max(1, ceil(55 / scale))
@@ -693,10 +734,11 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
         if not controls:
             actions = []
         buttons = "".join(
-            f'<button type="button" class="vs-track-action" data-action="{action}" '
+            f'<button type="button" class="vs-track-action" style="grid-column:{4 - len(actions) + index}" data-action="{action}" '
             f'data-tip="{label}" aria-label="{label}"><i class="material-icons" aria-hidden="true">{icon}</i></button>'
-            for action, icon, label in actions)
-        out.append(f'<div class="vs-track-row"><div class="vs-name"><span>{name}</span>{buttons}</div>'
+            for index, (action, icon, label) in enumerate(actions))
+        out.append(f'<div class="vs-track-row"><div class="vs-name"><span class="vs-track-name">{name}</span>'
+                   f'<div class="vs-track-actions">{buttons}</div></div>'
                    f'<div class="vs-track" data-kind="{kind}" style="width:{width}px">')
         for clip in clips:
             if (not (clip.kind == kind or kind == "image" and clip.kind == "video") or (kind == "audio" and clip.scene_id not in audio_ids)
@@ -729,7 +771,7 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
                     start = max(cue.start, clip.offset)
                     end = min(cue.end, clip.offset + clip.end - clip.start)
                     text = escape(cue.text, quote=True)
-                    captions += (f'<span class="vs-caption" data-start="{cue.start}" data-end="{cue.end}" title="{text}" '
+                    captions += (f'<span class="vs-caption" data-vs-user data-start="{cue.start}" data-end="{cue.end}" title="{text}" '
                                  f'style="display:{"block" if end > start else "none"};'
                                  f'left:{(start - clip.offset) * scale / FPS}px;'
                                  f'width:{max(0, end - start) * scale / FPS}px">{text}</span>')
@@ -762,7 +804,8 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
                                 clip.offset, clip.end - clip.start, repeat=kind == "music")
             if thumbnail:
                 css += " has-thumbnail"
-            out.append(f'<div class="vs-clip {clip.kind}{css}" data-id="{escape(clip.id, quote=True)}" '
+            user_label = ' data-vs-user' if kind == "music" else ''
+            out.append(f'<div class="vs-clip {clip.kind}{css}"{user_label} data-id="{escape(clip.id, quote=True)}" '
                        f'data-start="{clip.start}" data-end="{clip.end}" data-offset="{clip.offset}" '
                        f'title="{label}" style="left:{clip.start * scale / FPS}px;'
                        f'width:{(clip.end - clip.start) * scale / FPS}px">'
@@ -800,7 +843,7 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
         for left, right in visual_boundaries(project):
             enabled = dissolve_enabled(project, left, right)
             label = "Desactivar disolución" if enabled else "Activar disolución"
-            x = 126 + right.start * scale / FPS
+            x = TRACK_HEADER_WIDTH + right.start * scale / FPS
             out.append(f'<button type="button" class="vs-dissolve-boundary{"" if enabled else " off"}" '
                        f'data-left="{escape(left.id, quote=True)}" data-right="{escape(right.id, quote=True)}" '
                        f'data-tip="{label}" aria-label="{label}" aria-pressed="{str(enabled).lower()}" '
@@ -808,7 +851,7 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
     spans = block_spans(project)
     for left, right in neighboring_blocks(project):
         linked = [left, right] in (project.block_links or [])
-        x = 126 + spans[right][0] * scale / FPS
+        x = TRACK_HEADER_WIDTH + spans[right][0] * scale / FPS
         if linked:
             out.append(f'<div class="vs-boundary" data-right="{escape(right, quote=True)}" style="left:{x - 1}px"></div>')
         title = "Romper enlace entre bloques" if linked else "Unir con el bloque anterior"
@@ -823,9 +866,9 @@ def timeline_html(project, selected, scale=70, generating=None, selected_ids=(),
     start, end = current_bounds(project)
     if end > start:
         for frame, label, css in ((start, "Inicio", "start"), (end, "Fin", "end")):
-            out.append(f'<div class="vs-range-mark {css}" style="left:{126 + frame * scale / FPS}px">'
+            out.append(f'<div class="vs-range-mark {css}" style="left:{TRACK_HEADER_WIDTH + frame * scale / FPS}px">'
                        f'<span>{label}</span></div>')
     out.append(f'<div class="vs-hover"></div><div class="vs-snap-guide"></div><div class="vs-playhead" '
-               f'style="left:{126 + project.playhead_frame * scale / FPS}px"></div>'
+               f'style="left:{TRACK_HEADER_WIDTH + project.playhead_frame * scale / FPS}px"></div>'
                '<div class="vs-marquee"></div></div></div>')
     return "".join(out)

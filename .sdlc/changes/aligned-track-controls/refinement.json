@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Uniformar tarjetas de proyecto y cabeceras de pistas.",
+    "alcance": "Agrupar niveles y alinear acciones existentes.",
+    "actores": "Personas que editan vídeos.",
+    "reglas": "Conservar música y niveles individuales. Mantener cuadrados y posiciones alineadas.",
+    "datos": "Volúmenes de voz, música y audio de vídeo entre 0 y 100.",
+    "excepciones": "Sin proyecto las acciones están desactivadas. En paneles estrechos se redistribuyen.",
+    "escenarios": "Primera fila, guardar y cancelar, ancho reducido y geometría de pistas.",
+    "fuentes": "Petición actual, timeline_view.py, live_preview.js, ui.py y catálogo."
+  },
+  "preguntas": []
+}

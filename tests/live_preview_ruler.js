@@ -3,10 +3,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const events = {}, marks = [], seeks = [];
-const marker = {style:{left:'126px'}}, hover = {style:{}}, other = {style:{}};
+const marker = {style:{left:'180px'}}, hover = {style:{}}, other = {style:{}};
 const canvas = {
   dataset:{scale:'30', layout:'{"clips":[]}'}, clientWidth:500,
-  getBoundingClientRect:()=>({left:0,top:0}),
+  getBoundingClientRect:()=>({left:-80,top:0}),
   querySelector:s=>s==='.vs-playhead' ? marker : s==='.vs-hover' ? hover : other,
   querySelectorAll:()=>[], focus(){}, setPointerCapture(){}
 };
@@ -20,17 +20,17 @@ vm.runInNewContext(fs.readFileSync(0,'utf8'), context);
 function pointer(x) {
   return {target:ruler, clientX:x, clientY:10, pointerId:1, button:0, shiftKey:false, preventDefault(){}};
 }
-events.pointerdown(pointer(156));
+events.pointerdown(pointer(130));
 assert.equal(seeks.at(-1)[0],30);
-events.pointermove(pointer(186));
+events.pointermove(pointer(160));
 assert.equal(seeks.at(-1)[0],60);
 assert.equal(seeks.at(-1)[1],true);
 assert.equal(marks.length,0);
-events.pointerup(pointer(196));
+events.pointerup(pointer(170));
 assert.equal(marks.at(-1).frame,70);
-assert.equal(marker.style.left,'196px');
-events.pointerdown(pointer(166));
-events.pointermove(pointer(176));
-events.pointercancel(pointer(176));
+assert.equal(marker.style.left,'250px');
+events.pointerdown(pointer(140));
+events.pointermove(pointer(150));
+events.pointercancel(pointer(150));
 assert.equal(marks.at(-1).frame,70);
-assert.equal(marker.style.left,'196px');
+assert.equal(marker.style.left,'250px');

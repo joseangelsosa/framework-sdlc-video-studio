@@ -1,0 +1,34 @@
+{
+  "theme": "dark",
+  "language": "es",
+  "tools": {
+    "ffmpeg": "ffmpeg",
+    "ffprobe": "ffprobe",
+    "kokoro_python": "~/Projects/tts-evaluation/.venv/bin/python"
+  },
+  "new_project": {
+    "resolution": "720p",
+    "scale": 70,
+    "voice_volume": 1.0,
+    "music_volume": 0.2,
+    "video_volume": 1.0,
+    "music_enabled": true,
+    "subtitles_enabled": true,
+    "video_enabled": true,
+    "start_color": "black",
+    "end_color": "black",
+    "subtitle_size": 4.5,
+    "subtitle_color": "white",
+    "subtitle_opacity": 0.68,
+    "narration_defaults": {}
+  },
+  "preparation": {
+    "image_profile": "imagenes",
+    "session_profile": "demo-corta",
+    "visual_policy": "original"
+  },
+  "paths": {
+    "projects": "~/Documents/Video Studio",
+    "exports": "workspace/exports"
+  }
+}

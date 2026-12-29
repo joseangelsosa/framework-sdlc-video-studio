@@ -19,11 +19,60 @@ DEFAULT_SPEED = {"es": 0.9, "en-US": 1.0, "en-GB": 1.0}
 DEFAULT_PYTHON = str(Path.home() / "Projects/tts-evaluation/.venv/bin/python")
 
 
+def voice_preferences(defaults=None):
+    """Normaliza preferencias antiguas y voces por idioma para el editor."""
+    defaults = defaults or {}
+    voices = {lang: {"voice": values[0], "speed": DEFAULT_SPEED[lang]} for lang, values in VOICES.items()}
+    for lang, item in defaults.get("voices", {}).items():
+        if lang in voices:
+            voices[lang] = dict(item)
+    lang = defaults.get("language")
+    if lang in VOICES and "voice" in defaults:
+        voices[lang] = {"voice": defaults["voice"], "speed": defaults.get("speed", DEFAULT_SPEED[lang])}
+    return {"language": lang if lang in VOICES else "auto",
+            "english_variant": defaults.get("english_variant", "en-US"), "voices": voices}
+
+
+def valid_voice_defaults(defaults):
+    if not isinstance(defaults, dict):
+        return False
+    if not defaults:
+        return True
+    lang = defaults.get("language")
+    if lang not in (*VOICES, "auto") or defaults.get("english_variant", "en-US") not in ("en-US", "en-GB"):
+        return False
+
+    def valid_entry(language, entry):
+        return (isinstance(entry, dict) and entry.get("voice") in VOICES[language]
+                and type(entry.get("speed")) in (int, float) and 0.5 <= entry["speed"] <= 2)
+
+    if lang != "auto" and not valid_entry(lang, defaults):
+        return False
+    voices = defaults.get("voices", {})
+    return isinstance(voices, dict) and all(k in VOICES and valid_entry(k, v) for k, v in voices.items())
+
+
+def make_voice_defaults(language, voice, speed, automatic):
+    """Conserva las elecciones por idioma al cambiar entre modo fijo y automático."""
+    base = voice_preferences()
+    result = {"language": language, "english_variant": automatic["english_variant"],
+              "voices": automatic["voices"]}
+    if language != "auto":
+        result.update(voice=voice, speed=speed)
+        result["voices"] = {**result["voices"], language: {"voice": voice, "speed": speed}}
+    if language == "auto" and result == base:
+        return {}
+    if language != "auto" and result["english_variant"] == "en-US" and all(
+            result["voices"][key] == base["voices"][key] for key in VOICES if key != language):
+        return {"language": language, "voice": voice, "speed": speed}
+    return result
+
+
 def detect_language(text):
     """Detecta español e inglés con palabras frecuentes; usa español si hay empate."""
     words = re.findall(r"[^\W\d_]+", text.lower(), re.UNICODE)
     spanish = set("el la los las un una unos unas de del que y en es por para con se al su sus como más pero este esta estos estas sobre una son está están".split())
-    english = set("the a an of and in is for with to on this that these those are as but from by it its be was were".split())
+    english = set("the a an of and in is for with to on this that these those are as but from by it its be was were hello world".split())
     es = sum(word in spanish for word in words) + sum(bool(re.search(r"[ñáéíóúü¿¡]", word)) for word in words)
     en = sum(word in english for word in words)
     return "en-US" if en > es else "es"
@@ -32,15 +81,22 @@ def detect_language(text):
 def voice_config(scene, defaults=None):
     """Resuelve las preferencias guardadas o la voz automática del guion."""
     settings = scene.voice_settings
-    if not settings or settings.get("inherit"):
+    if settings.get("automatic") and not settings.get("inherit"):
+        settings = {}
+    elif not settings or settings.get("inherit") or not settings.get("language"):
         settings = defaults or {}
-    language = settings.get("language") or detect_language(scene.script)
+    language = settings.get("language")
+    if not language or language == "auto":
+        language = detect_language(scene.script)
+        if language == "en-US":
+            language = settings.get("english_variant", "en-US")
     if language not in VOICES:
         language = detect_language(scene.script)
-    voice = settings.get("voice")
+    entry = settings.get("voices", {}).get(language, settings)
+    voice = entry.get("voice")
     if voice not in VOICES[language]:
         voice = VOICES[language][0]
-    speed = settings.get("speed", DEFAULT_SPEED[language])
+    speed = entry.get("speed", DEFAULT_SPEED[language])
     return language, voice, speed
 
 

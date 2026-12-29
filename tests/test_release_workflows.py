@@ -39,9 +39,9 @@ class ReleaseWorkflowTests(unittest.TestCase):
             self.assertFalse(dst.exists())
 
     def test_separate_entries(self):
-        self.assertIn('ui.button("Editar vídeo con prompt de IA"', UI)
-        self.assertIn('FILE_OPERATIONS["create_guided_images"]', UI)
-        self.assertIn('on_click=lambda: choose_project(open_default_guided)', UI)
+        self.assertIn('panel_button("create_ai"', UI)
+        self.assertIn('panel_button("create_images"', UI)
+        self.assertIn('choose_project(open_default_guided)', UI)
 
     def test_visual_policies(self):
         profiles = prompt_profiles.defaults()
@@ -105,7 +105,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
     def test_responsive_and_transport(self):
         from video_studio.timeline_view import STYLE_AND_SCRIPT
         self.assertIn("overflow:auto", STYLE_AND_SCRIPT)
-        self.assertIn("@media (max-width:600px)", STYLE_AND_SCRIPT)
+        self.assertIn("@media (max-width:560px)", STYLE_AND_SCRIPT)
         for action in ("start", "play", "end"):
             self.assertIn(f'("{action}",', UI)
         self.assertIn('data-live-volume', UI)

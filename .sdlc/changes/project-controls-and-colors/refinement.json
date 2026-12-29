@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Mejorar navegación, voces, colores y acciones del proyecto.",
+    "alcance": "Preferencias de proyectos nuevos y panel de proyecto activo.",
+    "actores": "Persona que crea y edita vídeos.",
+    "reglas": "La detección automática usa la voz del idioma detectado. Los proyectos anteriores siguen siendo legibles. Las acciones de proyecto requieren un proyecto abierto.",
+    "datos": "Voces ES y EN, velocidades, colores RGB, valores de proyecto y preferencias.",
+    "excepciones": "Colores inválidos se rechazan. Se aceptan black y white anteriores.",
+    "escenarios": "Navegación, voces automáticas y fijas, colores nuevos y anteriores, acciones con y sin proyecto.",
+    "fuentes": "Petición actual, settings_ui.py, narration.py, project.py y render.py."
+  },
+  "preguntas": []
+}

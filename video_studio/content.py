@@ -66,27 +66,10 @@ def add_content_scene(project):
 
 
 def prompt():
-    return ("Ayúdame a preparar un vídeo para Video Studio. Antes de crear el contenido, hazme las "
-            "preguntas funcionales necesarias para entender qué quiero construir. Pregunta por el objetivo, "
-            "el público, el tema, la duración y el estilo. Averigua qué imágenes y qué guion tengo ya, "
-            "y qué partes necesito que prepares. Espera mis respuestas y aclara las dudas pendientes.\n\n"
-            "Con esa información, organiza el guion en bloques ordenados. Escribe en script el texto exacto "
-            "que se narrará. Asocia una imagen horizontal 16:9 sin texto añadido a cada bloque y "
-            "describe la imagen en image_prompt. Prioriza las imágenes que aporte y genera las que hagan falta. "
-            "Añade una cortinilla de apertura al principio y otra de cierre al final. Decide si conviene "
-            "usar la misma imagen en ambas cortinillas o generar dos distintas, según el tema y el estilo del vídeo. "
-            "Si corresponde, incorpora un logo validado según las instrucciones generales. "
-            "Si usas la misma imagen, indica el mismo nombre de archivo en image para ambas. Cada una dura dos segundos, "
-            "tiene visual_only true y script vacío. Usa role opening para la primera y closing para la última. "
-            "Los bloques centrales usan role content y contienen imagen y texto narrado. "
-            "Usa identificadores alfanuméricos únicos.\n\n"
-            "Entrega un único ZIP descargable con AIDT_Video.json y todas las imágenes en la misma carpeta. "
-            "El JSON debe ser válido, con version igual a 2, title y blocks en orden. Cada bloque requiere "
-            "id, role, script e image. Incluye las imágenes de ambas cortinillas en el ZIP. "
-            "Los nombres de archivo deben coincidir exactamente con image. "
-            "duration_seconds es opcional y debe ser positivo. No incluyas comentarios en el JSON. "
-            "Si no puedes generar imágenes o un ZIP, indícalo y entrega el JSON y los prompts de imagen "
-            "para que pueda preparar el paquete.\n\n"
+    from video_studio.prompt_profiles import instructions
+    return (instructions()["images"] + "\n\nContrato de intercambio: entrega un ZIP con AIDT_Video.json "
+            "y las imágenes referenciadas. Usa version 2, title y blocks ordenados con id, role, script e image. "
+            "Los nombres de archivo deben coincidir con image. No añadas comentarios al JSON.\n\n"
             "Ejemplo del formato esperado\n" + example_json() +
             "\n\nTema e instrucciones del vídeo\n[Escribe aquí tu tema o responde a las preguntas]")
 

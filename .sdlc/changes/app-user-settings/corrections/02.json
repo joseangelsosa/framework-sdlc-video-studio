@@ -1,0 +1,7 @@
+{
+  "change": "app-user-settings",
+  "number": 2,
+  "reason": "La simulación de guardado selecciona el botón Guardar del editor de prompts; distinguir las acciones y completar nombres accesibles del visor.",
+  "candidate": "3133f8fbabc7e429652335af0fccf11b4bb311d45a6accbf37c5c44780531303",
+  "date": "2026-12-28T20:36:08.692813+00:00"
+}

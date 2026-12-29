@@ -1,0 +1,29 @@
+{
+  "candidate": "0f5f2a18b32d1573d305f3c9df7f18541b139e60934ff12112db3b7675453946",
+  "qa_coverage": "f6321105214b29adae8a89ceee43bab857f40f426eda68e0c44949740c728f3a",
+  "qa_notes": "Suite unitaria vigente y matriz de escenarios. Se revisó la interfaz local en ES y EN con un montaje abierto, el diálogo de configuración, el editor de prompts y el gestor de perfiles. Las pruebas de restauración automatizadas cubren perfiles incluidos; la restauración de instrucciones generales se revisó en el código y en el diálogo.",
+  "findings": [
+    {
+      "description": "La traducción podía modificar guiones y subtítulos coincidentes con etiquetas. Se marcaron contenidos de usuario y se añadieron comprobaciones.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Las pestañas podían sobrescribir preferencias ajenas. Se combinan cambios independientes y se rechazan conflictos.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Se corrigió la selección inicial de perfil y se conserva vacío el proyecto de edición manual.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Se completaron etiquetas del visor y se distinguió Guardar instrucción del guardado de proyecto.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "previous_candidate": "8ea98609c19dd0bd55f669426a1e340d63b34e510df1ea960c79cc77b0c0ed5e",
+  "release_review": "Revisión consolidada para 1.4.0. Se contrastaron los cambios posteriores de interfaz, geometría y compatibilidad con los hallazgos previos. La suite y OpenSpec se ejecutaron sobre la candidata común."
+}

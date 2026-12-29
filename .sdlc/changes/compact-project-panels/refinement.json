@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Reducir tarjetas y recuperar espacio para el montaje.",
+    "alcance": "Distribución de paneles y visor en escritorio y ventanas estrechas.",
+    "actores": "Personas que editan vídeos.",
+    "reglas": "Conservar tarjetas cuadradas, colores, iconos y jerarquía de tamaños.",
+    "datos": "Ancho y alto de la ventana, estado del proyecto.",
+    "excepciones": "En ventanas pequeñas se permite desplazamiento.",
+    "escenarios": "Ventana amplia, estrecha, proyecto activo e inactivo y altura reducida.",
+    "fuentes": "Petición e imagen del usuario, timeline_view.py y acciones de ui.py."
+  },
+  "preguntas": []
+}

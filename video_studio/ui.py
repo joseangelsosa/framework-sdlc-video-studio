@@ -17,21 +17,23 @@ from uuid import uuid4
 
 from nicegui import run as background, ui
 
-from video_studio import content, music, narration
+from video_studio import app_settings, content, music, narration, settings_ui
+from video_studio.fade_colors import picker_color, stored_color
+from video_studio.voice_settings_ui import AutomaticVoices, FixedVoiceDraft
 from video_studio.help_center import create_help_center
 from video_studio.live_preview import playback_end, playback_plan, prepare_media
 from video_studio.edit_history import EditHistory
 from video_studio.editor_controls import set_track_volume, zoom_scale
 from video_studio.editor_session import current_editor as session_editor, current_hash as session_hash, fingerprint, is_dirty as session_dirty, new_session
 from video_studio.image_track import MAX_IMAGE, add_curtain
-from video_studio.operation_catalog import Description, FILE_OPERATIONS, RENDER_OPERATIONS, describe
+from video_studio.operation_catalog import APPLICATION_OPERATIONS, Description, FILE_OPERATIONS, PANEL_OPERATIONS, RENDER_OPERATIONS, describe
 from video_studio.operation_progress import RenderCancellation, RenderCancelled, reserve_export
 from video_studio.pronunciation import from_rows, spoken_text
 from video_studio.ripple import toggle_link, toggle_subtitle_link, validate_links
 from video_studio.package_import import MAX_ZIP, create_from_package, image_matches
 from video_studio import ai_package, session_video, video_preparation, prompt_profiles, profile_cards, transcriptions
 from video_studio.project import Project, asset_path, store_asset
-from video_studio.project_files import (SessionWorkspace, copy_legacy, default_project_directory, editor_state, project_filename,
+from video_studio.project_files import (SessionWorkspace, copy_legacy, editor_state, project_filename,
                                         read_archive, write_archive, new_root)
 from video_studio.render import RESOLUTIONS, audio_duration, render_timeline, validate_media
 from video_studio.subtitles import Cue, scene_cues, source_duration, estimate_cues, retime_cues, validate_cues
@@ -63,6 +65,56 @@ def preview_route(path):
 
 def build_editor():
     client = ui.context.client
+    settings_error = None
+    try:
+        app_settings.initialize()
+        preferences = app_settings.settings()
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        settings_error = str(exc)
+        preferences = app_settings.read_default("settings.json")
+    config_issues = []
+    for check in (app_settings.prompt_settings, lambda: app_settings.language_catalog("es"),
+                  lambda: app_settings.language_catalog("en")):
+        try:
+            check()
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            config_issues.append(str(exc))
+
+    def language_script(language):
+        try:
+            labels = app_settings.language_catalog(language)["labels"]
+        except (OSError, ValueError, KeyError, TypeError):
+            labels = app_settings.read_default(f"languages/{language}.json")["labels"]
+        payload = json.dumps([language, labels], ensure_ascii=True).replace("<", chr(92) + "u003c")
+        return "window.videoStudioLanguage?.(..." + payload + ");"
+
+    def persist_preferences(updated):
+        nonlocal settings_error
+        if settings_error:
+            notify(settings_error, type="negative", timeout=10000)
+            return False
+        try:
+            saved = app_settings.save_settings(updated, previous=preferences)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            notify(str(exc), type="negative", timeout=10000)
+            return False
+        preferences.clear()
+        preferences.update(saved)
+        dark.value = preferences["theme"] == "dark"
+        language_button.text = preferences["language"].upper()
+        ui.run_javascript(language_script(preferences["language"]))
+        open_help.refresh_language()
+        return True
+
+    def toggle_theme():
+        updated = deepcopy(preferences)
+        updated["theme"] = "light" if preferences["theme"] == "dark" else "dark"
+        persist_preferences(updated)
+
+    def toggle_language():
+        updated = deepcopy(preferences)
+        updated["language"] = "en" if preferences["language"] == "es" else "es"
+        persist_preferences(updated)
 
     operation = {"active": False, "cancellation": None}
 
@@ -150,8 +202,10 @@ def build_editor():
             }
         });
     </script>""")
-    dark = ui.dark_mode(True)
-    open_help = create_help_center()
+    localization = Path(__file__).with_name("localize.js").read_text(encoding="utf-8")
+    ui.add_body_html("<script>" + localization + "\n" + language_script(preferences["language"]) + "</script>")
+    dark = ui.dark_mode(preferences["theme"] == "dark")
+    open_help = create_help_center(lambda: preferences["language"])
     def described(button, label):
         text = escape(label, quote=True)
         return button.props(f'data-tip="{text}" aria-label="{text}"')
@@ -159,12 +213,19 @@ def build_editor():
     with ui.element("div").classes("vs-header"):
         ui.label("Video Studio").classes("text-2xl font-bold").style("grid-column:2")
         with ui.row().classes("items-center gap-1").style("grid-column:3"):
-            described(ui.button(icon="brightness_6", on_click=dark.toggle).props("flat round"),
-                      "Alternar tema claro y oscuro")
-            described(ui.button(icon="settings", on_click=lambda: settings_dialog.open()).props("flat round"),
-                      "Configuración local de herramientas")
-            described(ui.button(icon="help_outline", on_click=lambda: open_help()).props("flat round"),
-                      "Abrir ayuda de Video Studio")
+            described(ui.button(icon=APPLICATION_OPERATIONS["theme"].icon, on_click=toggle_theme).props("flat round"),
+                      APPLICATION_OPERATIONS["theme"].template)
+            language_button = ui.button(preferences["language"].upper(), on_click=toggle_language).props("flat round")
+            described(language_button, APPLICATION_OPERATIONS["language"].template)
+            described(ui.button(icon=APPLICATION_OPERATIONS["settings"].icon, on_click=lambda: open_settings()).props("flat round"),
+                      APPLICATION_OPERATIONS["settings"].template)
+            described(ui.button(icon=APPLICATION_OPERATIONS["help"].icon, on_click=lambda: open_help()).props("flat round"),
+                      APPLICATION_OPERATIONS["help"].template)
+    if settings_error:
+        ui.label(settings_error).classes("text-negative").props("role=alert")
+    for issue in config_issues:
+        ui.label(issue).classes("text-negative").props("role=alert")
+
     async def upload_package(event):
         if state["busy"] or state["closing"]:
             notify("Espera a que termine la operación", type="warning")
@@ -189,15 +250,16 @@ def build_editor():
             state["busy"] = False
             content_upload.reset()
 
-    image_profile = {"id": "imagenes"}
+    image_profile = {"id": preferences["preparation"]["image_profile"]
+                     if preferences["preparation"]["image_profile"] in prompt_profiles.defaults() else "imagenes"}
     with ui.dialog() as zip_dialog, ui.card().classes("w-full max-w-4xl"):
         ui.label("Crear vídeo desde imágenes y guion").classes("text-xl font-bold")
         image_profile_select = ui.select({}, label="Perfil de imágenes y guion",
             on_change=lambda e: select_image_profile(e.value)).classes("w-full")
         with ui.expansion("Instrucciones generales de Video Studio", icon="rule").classes("w-full"):
-            ui.label(prompt_profiles.GENERAL_INSTRUCTIONS).classes("whitespace-pre-wrap")
+            image_general = ui.label((prompt_profiles.instructions()["general"] + "\n" + prompt_profiles.instructions()["visual_guidance"])).classes("whitespace-pre-wrap").props("data-vs-user")
         with ui.expansion("Instrucciones específicas del perfil", icon="tune").classes("w-full"):
-            image_profile_instructions = ui.label("").classes("whitespace-pre-wrap")
+            image_profile_instructions = ui.label("").classes("whitespace-pre-wrap").props("data-vs-user")
         with ui.expansion("Ver prompt completo que recibirá la IA", icon="description").classes("w-full"):
             image_prompt_preview = ui.textarea("Prompt completo").props("readonly rows=12").classes("w-full")
         with ui.element("div").classes("grid grid-cols-1 md:grid-cols-2 gap-6 w-full"):
@@ -242,6 +304,7 @@ def build_editor():
             refresh_image_preview()
 
     def open_images_dialog():
+        image_general.text = (prompt_profiles.instructions()["general"] + "\n" + prompt_profiles.instructions()["visual_guidance"])
         options = {key: p["title"] for key, p in profiles.items() if p["mode"] == "images"}
         image_profile_select.set_options(options, value=image_profile["id"])
         refresh_image_preview()
@@ -255,12 +318,14 @@ def build_editor():
         ui.run_javascript("document.querySelector('.vs-timeline-area')?.scrollIntoView({block:'start', behavior:'smooth'})")
 
     def open_default_guided():
-        image_profile["id"] = "imagenes"
+        key = preferences["preparation"]["image_profile"]
+        image_profile["id"] = key if key in profiles and profiles[key]["mode"] == "images" else "imagenes"
         open_images_dialog()
 
     preparation = {"original": None, "original_name": None, "proxy": None, "analysis_name": None,
                    "package": None,
-                   "source_id": None, "source_frames": None, "step": 1, "visual_policy": "original",
+                   "source_id": None, "source_frames": None, "step": 1,
+                   "visual_policy": preferences["preparation"]["visual_policy"],
                    "transcript": None, "transcript_name": None, "transcript_bytes": None,
                    "logo": None, "logo_name": None, "references": {}}
     preparation_dir = workspace.path / "preparacion-sesion"
@@ -271,6 +336,7 @@ def build_editor():
         session_step3.set_visibility(step >= 3)
         session_step4.set_visibility(step >= 4)
         if step >= 3:
+            session_general.text = (prompt_profiles.instructions()["general"] + "\n" + prompt_profiles.instructions()["visual_guidance"])
             refresh_prompt_preview()
 
     def clear_session_response():
@@ -413,7 +479,7 @@ def build_editor():
         updates = SimpleQueue()
         compression_status("Comprimiendo el vídeo para el análisis…", 0)
         worker = asyncio.create_task(background.io_bound(
-            video_preparation.prepare_proxy, source, output, ffmpeg.value, ffprobe.value, progress=updates.put))
+            video_preparation.prepare_proxy, source, output, os.path.expanduser(preferences["tools"]["ffmpeg"]), os.path.expanduser(preferences["tools"]["ffprobe"]), progress=updates.put))
         while not worker.done():
             latest = None
             while True:
@@ -462,7 +528,7 @@ def build_editor():
                     source, destination, already_compressed, compress_with_progress)
                 analysis_name = ai_package.safe_name(event.file.name) if already_compressed else output.name
                 from video_studio.video_clips import inspect_video
-                source_frames, _ = await background.io_bound(inspect_video, source, ffprobe.value)
+                source_frames, _ = await background.io_bound(inspect_video, source, os.path.expanduser(preferences["tools"]["ffprobe"]))
                 clear_session_response()
                 clear_session_transcript()
                 clear_session_logo()
@@ -470,8 +536,8 @@ def build_editor():
                 preparation.update(original=source, original_name=event.file.name, proxy=output,
                                    analysis_name=analysis_name,
                                    source_id=uuid4().hex, source_frames=source_frames)
-                preparation["visual_policy"] = "original"
-                visual_policy_radio.value = "original"
+                preparation["visual_policy"] = preferences["preparation"]["visual_policy"]
+                visual_policy_radio.value = preparation["visual_policy"]
                 proxy_download.set_enabled(True)
                 copy_session_prompt.set_enabled(True)
                 start_ai.set_enabled(True)
@@ -519,12 +585,12 @@ def build_editor():
     def refresh_prompt_preview():
         profile = active_profile["value"]
         specific_instructions.text = profile["title"] + "\n" + profile["instructions"]
-        visual_instructions.text = prompt_profiles.VISUAL_POLICIES[preparation["visual_policy"]]["instructions"]
+        visual_instructions.text = prompt_profiles.instructions()["visual_policies"][preparation["visual_policy"]]["instructions"]
         if preparation["source_id"]:
             prompt_preview.value = build_prepared_prompt()
 
     def change_visual_policy(key):
-        if key not in prompt_profiles.VISUAL_POLICIES or key == preparation["visual_policy"]:
+        if key not in prompt_profiles.instructions()["visual_policies"] or key == preparation["visual_policy"]:
             return
         preparation["visual_policy"] = key
         if preparation["step"] >= 3:
@@ -591,8 +657,8 @@ def build_editor():
         root = None
         try:
             project, root = await background.io_bound(session_video.create_from_session, preparation["package"],
-                                                       workspace.path, ffprobe.value, preparation["original"],
-                                                       preparation["source_id"], ffmpeg.value)
+                                                       workspace.path, os.path.expanduser(preferences["tools"]["ffprobe"]), preparation["original"],
+                                                       preparation["source_id"], os.path.expanduser(preferences["tools"]["ffmpeg"]))
             await activate(project, root, new=True)
             focus_montage()
             package_status.text = "Sesión montada sobre el original conservado."
@@ -608,8 +674,16 @@ def build_editor():
         finally:
             state["busy"] = False
 
-    profiles = prompt_profiles.load_profiles()
-    active_profile = {"value": profiles["demo-corta"]}
+    profiles_valid = True
+    try:
+        profiles = prompt_profiles.load_profiles()
+    except (OSError, ValueError, TypeError) as exc:
+        profiles_valid = False
+        profiles = prompt_profiles.defaults()
+        ui.label(str(exc)).classes("text-negative").props("role=alert")
+    default_session = preferences["preparation"]["session_profile"]
+    active_profile = {"value": profiles[default_session] if default_session in profiles and
+                      profiles[default_session]["mode"] == "session" else profiles["demo-corta"]}
     draft = {"id": None}
 
     with ui.dialog().props("persistent") as compression_dialog, ui.card().classes("w-full max-w-md").props(
@@ -653,11 +727,11 @@ def build_editor():
             ui.label("3. Prepara el contenido para tu IA").classes("text-lg font-semibold")
             ui.label("Prioridad de las imágenes").classes("text-lg font-semibold")
             ui.label("Elige qué recursos debe priorizar la IA al preparar el montaje.")
-            visual_policy_radio = ui.radio({key: value["title"] for key, value in prompt_profiles.VISUAL_POLICIES.items()},
+            visual_policy_radio = ui.radio({key: value["title"] for key, value in prompt_profiles.instructions()["visual_policies"].items()},
                      value=preparation["visual_policy"],
                      on_change=lambda e: change_visual_policy(e.value))
             with ui.expansion("Instrucciones de prioridad visual", icon="visibility").classes("w-full"):
-                visual_instructions = ui.label("").classes("whitespace-pre-wrap")
+                visual_instructions = ui.label("").classes("whitespace-pre-wrap").props("data-vs-user")
             ui.label("Puedes añadir una transcripción VTT, DOC o DOCX. Máximo 5 MiB.")
             transcript_upload = ui.upload(label="Añadir transcripción opcional", auto_upload=True,
                 on_upload=upload_transcript, max_file_size=transcriptions.MAX_FILE_SIZE,
@@ -685,9 +759,9 @@ def build_editor():
             remove_logo = ui.button("Quitar logo", icon="delete", on_click=remove_session_logo).props("flat")
             remove_logo.set_visibility(False)
             with ui.expansion("Instrucciones generales de Video Studio", icon="rule").classes("w-full"):
-                ui.label(prompt_profiles.GENERAL_INSTRUCTIONS).classes("whitespace-pre-wrap")
+                session_general = ui.label((prompt_profiles.instructions()["general"] + "\n" + prompt_profiles.instructions()["visual_guidance"])).classes("whitespace-pre-wrap").props("data-vs-user")
             with ui.expansion("Instrucciones específicas del perfil", icon="tune").classes("w-full"):
-                specific_instructions = ui.label("").classes("whitespace-pre-wrap")
+                specific_instructions = ui.label("").classes("whitespace-pre-wrap").props("data-vs-user")
             with ui.expansion("Ver prompt completo que recibirá la IA", icon="description").classes("w-full"):
                 prompt_preview = ui.textarea("Prompt completo").props("readonly rows=12").classes("w-full")
             ui.label("El contenedor incluye dos ZIP, con vídeo y sin vídeo. Usa el segundo en la misma "
@@ -729,6 +803,7 @@ def build_editor():
                     lambda key, context=context: choose_card(key, context), copy_card, edit_card,
                     export_card, restore_card, prompt_profiles.defaults())
         selected_profile_label.text = "Perfil elegido · " + active_profile["value"]["title"]
+        refresh_profile_manager()
 
     def select_profile(item):
         if active_profile["value"] != item and preparation["step"] >= 3:
@@ -737,8 +812,15 @@ def build_editor():
         active_profile["value"] = item
 
     def persist_card(item):
-        updated = {**profiles, item["id"]: item}
+        if not profiles_valid:
+            raise ValueError("Corrige el catálogo local de perfiles antes de guardar")
+        current = prompt_profiles.load_profiles()
+        key = item["id"]
+        if current.get(key) != profiles.get(key) and current.get(key) != item:
+            raise ValueError("El perfil cambió en otra pestaña. Vuelve a abrir la aplicación.")
+        updated = {**current, key: item}
         prompt_profiles.save_profiles(updated)
+        profiles.clear()
         profiles.update(updated)
         if active_profile["value"]["id"] == item["id"]:
             select_profile(item)
@@ -760,8 +842,9 @@ def build_editor():
             notify("Perfil elegido · " + item["title"], type="positive")
 
     def open_session_hub():
-        if active_profile["value"]["mode"] != "session":
-            select_profile(profiles["demo-corta"])
+        if not preparation["original"]:
+            key = preferences["preparation"]["session_profile"]
+            select_profile(profiles[key] if key in profiles and profiles[key]["mode"] == "session" else profiles["demo-corta"])
             refresh_cards()
         hub_dialog.open()
 
@@ -775,9 +858,10 @@ def build_editor():
         except (OSError, ValueError, TypeError) as exc:
             notify(str(exc), type="negative")
 
-    def edit_card(key=None, mode="session"):
+    def edit_card(key=None, mode="session", context=None):
         item = profiles.get(key)
         draft["id"] = key
+        draft["context"] = context
         profile_title.value = item["title"] if item else ""
         profile_mode.value = item["mode"] if item else mode
         profile_mode.set_enabled(False)
@@ -793,7 +877,7 @@ def build_editor():
             else:
                 item = prompt_profiles.new_profile(profile_title.value, profile_mode.value, profile_instructions.value)
             persist_card(item)
-            if item["mode"] == "images":
+            if item["mode"] == "images" and draft.get("context") != "settings":
                 image_profile["id"] = item["id"]
                 open_images_dialog()
             edit_profile_dialog.close()
@@ -849,13 +933,51 @@ def build_editor():
             ui.button("Guardar perfil", on_click=save_card)
             ui.button("Cancelar", on_click=edit_profile_dialog.close).props("flat")
 
+    def set_default_profile(key):
+        item = profiles[key]
+        updated = deepcopy(preferences)
+        field = "image_profile" if item["mode"] == "images" else "session_profile"
+        updated["preparation"][field] = key
+        if persist_preferences(updated):
+            refresh_profile_manager()
+            notify("Perfil elegido · " + item["title"], type="positive")
+
+    def copy_managed_profile(key):
+        try:
+            copied = prompt_profiles.copy_profile(profiles[key], profiles)
+            persist_card(copied)
+            notify("Perfil copiado · " + copied["title"], type="positive")
+        except (OSError, ValueError, TypeError) as exc:
+            notify(str(exc), type="negative")
+
+    def refresh_profile_manager():
+        for container, mode, field in ((managed_images, "images", "image_profile"),
+                                       (managed_sessions, "session", "session_profile")):
+            container.clear()
+            with container:
+                profile_cards.render_cards(
+                    {k: p for k, p in profiles.items() if p["mode"] == mode},
+                    preferences["preparation"][field], set_default_profile, copy_managed_profile,
+                    lambda key: edit_card(key, context="settings"), export_card, restore_card,
+                    prompt_profiles.defaults())
+
+    with ui.dialog() as profile_manager, ui.card().classes("w-full max-w-6xl max-h-[90vh] overflow-auto"):
+        ui.label("Perfiles de prompts").classes("text-xl font-bold")
+        ui.label("Imágenes y guion").classes("text-lg font-semibold")
+        managed_images = ui.column().classes("w-full")
+        ui.button("Nuevo perfil", on_click=lambda: edit_card(mode="images", context="settings")).props("outline")
+        ui.label("Grabación de sesión").classes("text-lg font-semibold")
+        managed_sessions = ui.column().classes("w-full")
+        ui.button("Nuevo perfil", on_click=lambda: edit_card(mode="session", context="settings")).props("outline")
+        ui.button("Cerrar", on_click=profile_manager.close).props("flat")
+
+    def open_profile_manager():
+        refresh_profile_manager()
+        profile_manager.open()
+
     refresh_cards()
-    with ui.dialog() as settings_dialog, ui.card().classes("w-full max-w-md"):
-        ui.label("Configuración local").classes("text-xl font-bold")
-        ffmpeg = ui.input("FFmpeg", value="ffmpeg").classes("w-full")
-        ffprobe = ui.input("FFprobe", value="ffprobe").classes("w-full")
-        python = ui.input("Python de Kokoro", value=narration.DEFAULT_PYTHON).classes("w-full")
-        ui.button("Cerrar", on_click=settings_dialog.close).props("flat")
+    open_settings = settings_ui.create_settings_dialog(
+        preferences, persist_preferences, profiles, open_profile_manager, open_help, notify)
 
     def error(exc):
         notify(str(exc), type="negative", timeout=10000)
@@ -894,15 +1016,19 @@ def build_editor():
         status.text = "Vista previa en vivo"
         status.update()
 
-    async def activate(project, root, new=False, editor_values=None, saved=False):
+    async def activate(project, root, new=False, editor_values=None, saved=False, initial_media=True):
         if new:
+            app_settings.new_project(project, preferences)
+        if new and initial_media:
             try:
-                await background.io_bound(music.prepare_default, project, root, ffprobe.value)
+                await background.io_bound(music.prepare_default, project, root, os.path.expanduser(preferences["tools"]["ffprobe"]))
             except (OSError, ValueError, RuntimeError) as exc:
                 notify(f"No se pudo preparar la música local. Importa otro audio desde el selector. {exc}",
                        type="warning", timeout=10000)
+        defaults = preferences["new_project"]
         values = editor_values if editor_values is not None else editor_state(
-            project, project.scenes[0].id if project.scenes else None)
+            project, project.scenes[0].id if project.scenes else None,
+            scale=defaults["scale"] if new else 70, resolution=defaults["resolution"] if new else "720p")
         await background.io_bound(project.save, root, values)
         previous_root = state["root"]
         state.update(project=project, root=root, **values, saved_hash=None, save_path=None,
@@ -931,7 +1057,8 @@ def build_editor():
         if state["busy"] or state["closing"]:
             return
         root = new_root(workspace.path)
-        await activate(Project("Mi vídeo", clips=[]), root)
+        title = "My video" if preferences["language"] == "en" else "Mi vídeo"
+        await activate(Project(title, clips=[]), root, new=True, initial_media=False)
 
     def schedule_narration(project):
         async def generate_pending():
@@ -971,7 +1098,7 @@ def build_editor():
         root = None
         try:
             if legacy:
-                project, root, values = await background.io_bound(copy_legacy, source, workspace.path, ffprobe.value)
+                project, root, values = await background.io_bound(copy_legacy, source, workspace.path, os.path.expanduser(preferences["tools"]["ffprobe"]))
             else:
                 temporary = workspace.path / (uuid4().hex + ".zip")
                 await source.save(temporary)
@@ -1013,7 +1140,8 @@ def build_editor():
         project = state["project"]
         if project is None or state["busy"] or state["closing"]:
             return
-        suggested = state["save_path"] or default_project_directory() / project_filename(project.title)
+        project_directory = Path(preferences["paths"]["projects"]).expanduser()
+        suggested = state["save_path"] or project_directory / project_filename(project.title)
         with ui.dialog() as dialog, ui.card().classes("w-full max-w-xl"):
             ui.label("Guardar proyecto").classes("text-xl font-bold")
             ui.label("Se guardará un ZIP con el montaje y todos sus recursos.")
@@ -1030,6 +1158,8 @@ def build_editor():
                     target = Path(destination.value).expanduser().resolve()
                     if target.is_relative_to(workspace.path):
                         raise ValueError("Elige un destino fuera del espacio temporal")
+                    if target.parent == project_directory.resolve():
+                        target.parent.mkdir(parents=True, exist_ok=True)
                     model, values, stamp = deepcopy(project), current_editor(), current_hash()
                     replace = target == state["save_path"] or overwrite.value
                     path = await background.io_bound(write_archive, model, state["root"], values, target, replace)
@@ -1126,7 +1256,7 @@ def build_editor():
             async with preview_slots:
                 if state["closing"] or state["project"] is not project or revision != fingerprint(project):
                     return None
-                return await background.io_bound(prepare_media, snapshot, root, clip_id, ffmpeg.value)
+                return await background.io_bound(prepare_media, snapshot, root, clip_id, os.path.expanduser(preferences["tools"]["ffmpeg"]))
 
         job = asyncio.create_task(convert())
         jobs = preview_jobs.setdefault(root, set())
@@ -1419,9 +1549,9 @@ def build_editor():
                                 pass
                         timer = ui.timer(0.2, read_progress)
                         try:
-                            await background.io_bound(narration.generate, snapshot, root, python.value,
+                            await background.io_bound(narration.generate, snapshot, root, os.path.expanduser(preferences["tools"]["kokoro_python"]),
                                                       language, voice, speed, progress_path, project.pronunciations,
-                                                      **({"ffmpeg": ffmpeg.value} if snapshot.narration_target_frames else {}))
+                                                      **({"ffmpeg": os.path.expanduser(preferences["tools"]["ffmpeg"])} if snapshot.narration_target_frames else {}))
                         finally:
                             timer.deactivate()
                     if (state["project"] is not project or state["closing"] or
@@ -1477,7 +1607,7 @@ def build_editor():
                 previous = getattr(scene, kind)
                 store_asset(root, snapshot, kind, event.file.name, content_bytes)
                 if kind == "audio":
-                    duration = await background.io_bound(audio_duration, root / snapshot.audio, ffprobe.value)
+                    duration = await background.io_bound(audio_duration, root / snapshot.audio, os.path.expanduser(preferences["tools"]["ffprobe"]))
                     if scene.narration_target_frames and frames(duration) > scene.narration_target_frames:
                         raise ValueError("La narración supera el intervalo reservado. Importa una voz más corta.")
                     snapshot.narration = {"imported": True, "duration_seconds": duration}
@@ -1522,7 +1652,7 @@ def build_editor():
                     if state["project"] is not project:
                         return
                     scene, clip = await background.io_bound(insert_video, project, root, source,
-                                                            int(video_match[2]), ffprobe.value)
+                                                            int(video_match[2]), os.path.expanduser(preferences["tools"]["ffprobe"]))
                 state["selected"], state["selected_ids"] = scene.id, [clip.id]
                 save("add_video", scene_ids=[scene.id])
                 tracks.refresh()
@@ -1591,8 +1721,8 @@ def build_editor():
                 advance_operation(value, f"{message} · {value:.0%}")
         timer = ui.timer(0.2, drain)
         try:
-            target = reserve_export(Path.cwd() / "workspace" / "exports", project.title)
-            await background.io_bound(render_timeline, project, root, target, ffmpeg.value, ffprobe.value,
+            target = reserve_export(Path(preferences["paths"]["exports"]).expanduser(), project.title)
+            await background.io_bound(render_timeline, project, root, target, os.path.expanduser(preferences["tools"]["ffmpeg"]), os.path.expanduser(preferences["tools"]["ffprobe"]),
                                       resolution, False, lambda value, message: updates.put((value, message)),
                                       cancellation)
             drain()
@@ -1629,7 +1759,7 @@ def build_editor():
         state["busy"] = True
         begin_operation("Validando entradas")
         try:
-            errors = await background.io_bound(validate_media, project, root, ffprobe.value)
+            errors = await background.io_bound(validate_media, project, root, os.path.expanduser(preferences["tools"]["ffprobe"]))
             finish_operation("\n".join(errors) if errors else "Entradas válidas")
             notify("\n".join(errors) if errors else "Entradas válidas",
                       type="negative" if errors else "positive", timeout=10000)
@@ -1675,7 +1805,7 @@ def build_editor():
         ui.html(
             f'<div data-live-plan="{encoded}">'
             '<div class="vs-preview vs-live-stage" data-live-stage>'
-            '<div class="vs-live-subtitle" data-live-subtitle></div>'
+            '<div class="vs-live-subtitle" data-live-subtitle data-vs-user></div>'
             '<div class="vs-live-message" data-live-message role="status"></div>'
             f'</div><div class="vs-transport" role="group" aria-label="Controles de reproducción">{controls}{volume_control}</div></div>',
             sanitize=False).classes("vs-player-content")
@@ -1684,7 +1814,7 @@ def build_editor():
     def tracks():
         if state["project"]:
             ui.html(timeline_html(state["project"], state["selected"], state["scale"], state["generating"],
-                                  state["selected_ids"], state["root"], ffmpeg.value, image_url=image_route,
+                                  state["selected_ids"], state["root"], os.path.expanduser(preferences["tools"]["ffmpeg"]), image_url=image_route,
                                   upload_token=state["track_token"],
                                   upload_url=f"/_nicegui/client/{client.id}/upload/{track_upload.id}"),
                     sanitize=False).classes("w-full")
@@ -1703,14 +1833,14 @@ def build_editor():
                 ui.label("Clip de vídeo").classes("text-xl font-bold")
                 ui.label("Con audio original" if scene.video_has_audio else "Sin audio original")
                 if scene.script:
-                    ui.label(scene.script)
+                    ui.label(scene.script).props("data-vs-user")
                 ui.button("Eliminar bloque", on_click=lambda: remove_block(scene)).props("flat color=negative")
                 return
             if scene.visual_only:
                 label = {"opening": "Cortinilla de apertura", "closing": "Cortinilla de cierre"}.get(scene.role, "Imagen del montaje")
                 ui.label(label).classes("text-xl font-bold")
                 if scene.image_prompt:
-                    ui.label(scene.image_prompt).classes("text-gray-500")
+                    ui.label(scene.image_prompt).classes("text-gray-500").props("data-vs-user")
                 ui.upload(label="Reemplazar imagen", on_upload=upload(scene, "image"),
                           auto_upload=True, max_file_size=MAX_IMAGE).props("accept=.png,.jpg,.jpeg,.webp")
                 ui.button("Eliminar cortinilla", on_click=lambda: remove_block(scene)).props("flat color=negative")
@@ -1737,7 +1867,7 @@ def build_editor():
                 if not scene.image:
                     ui.label("Imagen pendiente").classes("text-amber-700")
                 with ui.expansion("Imagen y archivos").classes("w-full"):
-                    ui.label(scene.image_prompt or f"Imagen horizontal 16:9 sin texto para {scene.script}")
+                    ui.label(scene.image_prompt or f"Imagen horizontal 16:9 sin texto para {scene.script}").props("data-vs-user")
                     ui.upload(label="Importar imagen", on_upload=upload(scene, "image"),
                               auto_upload=True).props("accept=.png,.jpg,.jpeg,.webp")
             ui.upload(label="Importar audio", on_upload=upload(scene, "audio"),
@@ -1833,7 +1963,7 @@ def build_editor():
                 try:
                     data = await event.file.read()
                     metadata = await background.io_bound(music.store_audio, state["root"], event.file.name,
-                                                         data, ffprobe.value)
+                                                         data, os.path.expanduser(preferences["tools"]["ffprobe"]))
                     if state["project"] is not project:
                         return
                     music.set_music(project, metadata)
@@ -1877,19 +2007,61 @@ def build_editor():
                 ui.button("Cancelar", on_click=dialog.close).props("flat")
         dialog.open()
 
+    def volumes_dialog():
+        project = state["project"]
+        if not project or state["busy"]:
+            return
+        with ui.dialog() as dialog, ui.card().classes("w-full max-w-sm"):
+            ui.label("Volúmenes del proyecto").classes("text-xl font-bold")
+            levels = {}
+            for attribute, title in (("voice_volume", "Volumen de voz"),
+                                     ("music_volume", "Volumen de música"),
+                                     ("video_volume", "Volumen de audio de vídeo")):
+                ui.label(title)
+                slider = ui.slider(min=0, max=100, step=1,
+                                   value=round(getattr(project, attribute) * 100)).classes("w-full").props(
+                                       f'aria-label="{title}"')
+                label = ui.label(f"{slider.value:.0f}%")
+                slider.on_value_change(lambda event, text=label: text.set_text(f"{event.value:.0f}%"))
+                levels[attribute] = slider
+
+            def apply_volumes():
+                if state["project"] is not project or state["busy"]:
+                    return
+                values = {key: int(slider.value) for key, slider in levels.items()
+                          if int(slider.value) != round(getattr(project, key) * 100)}
+                if any(not 0 <= value <= 100 for value in values.values()):
+                    error("Volumen inválido")
+                    return
+                changed = False
+                for key, value in values.items():
+                    changed |= set_track_volume(project, key, value)
+                if changed:
+                    save("volumes")
+                dialog.close()
+
+            with ui.row():
+                ui.button("Guardar", on_click=apply_volumes)
+                ui.button("Cancelar", on_click=dialog.close).props("flat")
+        dialog.open()
+
     def fade_dialog():
         project = state["project"]
         if not project or state["busy"]:
             return
         with ui.dialog() as dialog, ui.card().classes("w-full max-w-sm"):
             ui.label("Fundidos del vídeo").classes("text-xl font-bold")
-            colors = {"black": "Negro", "white": "Blanco"}
-            start = ui.select(colors, value=project.start_color, label="Color de inicio")
-            end = ui.select(colors, value=project.end_color, label="Color de final")
+            start = ui.color_input("Color de inicio", value=picker_color(project.start_color), preview=True)
+            end = ui.color_input("Color de final", value=picker_color(project.end_color), preview=True)
             def apply_colors():
                 if state["project"] is project and not state["busy"]:
-                    if (project.start_color, project.end_color) != (start.value, end.value):
-                        project.start_color, project.end_color = start.value, end.value
+                    try:
+                        colors = stored_color(start.value), stored_color(end.value)
+                    except ValueError as exc:
+                        error(exc)
+                        return
+                    if (project.start_color, project.end_color) != colors:
+                        project.start_color, project.end_color = colors
                         save("video_colors")
                 dialog.close()
             with ui.row():
@@ -2109,7 +2281,7 @@ def build_editor():
             begin_operation("Generando prueba de pronunciación")
             try:
                 audio = await background.io_bound(narration.preview_pronunciation, text.strip(),
-                                                  python.value, project.narration_defaults)
+                                                  os.path.expanduser(preferences["tools"]["kokoro_python"]), project.narration_defaults)
                 player_slot.clear()
                 with player_slot:
                     source = "data:audio/wav;base64," + base64.b64encode(audio).decode()
@@ -2188,20 +2360,29 @@ def build_editor():
             notify("Abre un proyecto y espera a que termine la operación", type="warning")
             return
         defaults = project.narration_defaults
-        with ui.dialog() as dialog, ui.card().classes("w-full max-w-md"):
+        with ui.dialog() as dialog, ui.card().classes("w-full max-w-md max-h-[90dvh] overflow-y-auto"):
             ui.label("Voz del proyecto").classes("text-xl font-bold")
             language = ui.select(["Automático", *narration.VOICES],
-                                 value=defaults.get("language", "Automático"), label="Idioma")
+                                 value=defaults.get("language") if defaults.get("language") in narration.VOICES
+                                 else "Automático", label="Idioma")
             selected = language.value if language.value in narration.VOICES else "es"
             voice = ui.select(list(narration.VOICES[selected]), value=defaults.get("voice", narration.VOICES[selected][0]), label="Voz")
             speed = ui.number("Velocidad", value=defaults.get("speed", narration.DEFAULT_SPEED[selected]), min=0.5, max=2, step=0.1)
+            automatic = AutomaticVoices()
+            automatic.load(defaults)
+            voice_draft = FixedVoiceDraft(automatic, voice, speed,
+                                          language.value if language.value in narration.VOICES else "auto")
+            fixed_visible = language.value != "Automático"
+            voice.set_visibility(fixed_visible)
+            speed.set_visibility(fixed_visible)
+            automatic.container.set_visibility(not fixed_visible)
             def update_voice(event):
-                lang = event.value if event.value in narration.VOICES else "es"
-                voice.options = list(narration.VOICES[lang])
-                voice.value = voice.options[0]
-                speed.value = narration.DEFAULT_SPEED[lang]
+                voice_draft.change(event.value if event.value in narration.VOICES else "auto")
                 voice.set_enabled(event.value != "Automático")
                 speed.set_enabled(event.value != "Automático")
+                voice.set_visibility(event.value != "Automático")
+                speed.set_visibility(event.value != "Automático")
+                automatic.container.set_visibility(event.value == "Automático")
             language.on_value_change(update_voice)
             voice.set_enabled(language.value != "Automático")
             speed.set_enabled(language.value != "Automático")
@@ -2211,9 +2392,13 @@ def build_editor():
                 if language.value != "Automático" and (speed.value is None or not 0.5 <= speed.value <= 2):
                     error("Velocidad inválida")
                     return
-                updated = {} if language.value == "Automático" else {
-                    "language": language.value, "voice": voice.value, "speed": speed.value}
-                if updated == project.narration_defaults:
+                updated = narration.make_voice_defaults(
+                    "auto" if language.value == "Automático" else language.value,
+                    voice.value, speed.value, automatic.read())
+                if not narration.valid_voice_defaults(updated):
+                    error("Voz predeterminada inválida")
+                    return
+                if narration.voice_preferences(updated) == narration.voice_preferences(project.narration_defaults):
                     dialog.close()
                     return
                 project.narration_defaults = updated
@@ -2243,38 +2428,37 @@ def build_editor():
             save("video_auto")
             tracks.refresh()
 
+        def panel_button(key, title, action, enabled=True):
+            spec = PANEL_OPERATIONS[key]
+            button = ui.button(title, icon=spec.icon, on_click=action, color=None).classes("vs-panel-card")
+            button.props(f'aria-label="{escape(title, quote=True)}" data-tip="{escape(spec.template, quote=True)}"')
+            button.set_enabled(enabled)
+            return button
+
         with ui.element("div").classes("vs-top"):
-            with ui.element("div").classes("vs-section vs-project-panel"):
+            with ui.element("div").classes("vs-section vs-project-panel vs-create-panel"):
                 ui.label("Nuevo proyecto").classes("vs-section-title")
-                described(ui.button("Editar vídeo con prompt de IA", icon="auto_awesome",
-                                    on_click=lambda: choose_project(open_session_hub)).props("outline"),
-                          "Editar vídeo con prompt de IA")
-                described(ui.button(FILE_OPERATIONS["create_guided_images"].template,
-                                    icon=FILE_OPERATIONS["create_guided_images"].icon,
-                                    on_click=lambda: choose_project(open_default_guided)).props("outline"),
-                          FILE_OPERATIONS["create_guided_images"].template)
-                described(ui.button("Editar vídeo", icon="movie_edit", on_click=lambda: choose_project(lambda: ui.timer(0.01, create_video_project, once=True))).props("outline"), "Crear un proyecto de edición de vídeo")
-                with ui.row().classes("items-center gap-1"):
-                    described(ui.button(icon=FILE_OPERATIONS["open_project"].icon,
-                                        on_click=lambda: choose_project(open_dialog.open)).props("flat round"),
-                              "Abrir proyecto")
-                    described(ui.button(icon=FILE_OPERATIONS["save_project"].icon,
-                                        on_click=save_project_dialog).props("flat round"),
-                              "Guardar proyecto").set_enabled(bool(project))
-            with ui.element("div").classes("vs-section vs-project-panel" + ("" if project else " vs-inactive")):
+                with ui.element("div").classes("vs-create-actions"):
+                    panel_button("create_ai", "Vídeo con IA", lambda: choose_project(open_session_hub))
+                    panel_button("create_images", "Imágenes y guion", lambda: choose_project(open_default_guided))
+                    panel_button("create_manual", "Edición manual",
+                                 lambda: choose_project(lambda: ui.timer(0.01, create_video_project, once=True)))
+                    panel_button("open", "Abrir proyecto", lambda: choose_project(open_dialog.open))
+            with ui.element("div").classes("vs-section vs-project-panel vs-active-panel" + ("" if project else " vs-inactive")):
                 ui.label("Proyecto").classes("vs-section-title")
                 def title_changed(event):
                     if project:
                         project.title = event.value
                         save("title")
                 ui.input("Título del vídeo", value=project.title if project else "", on_change=title_changed).classes("w-full").set_enabled(bool(project))
-                with ui.row().classes("items-center gap-2"):
-                    described(ui.button("Voz del proyecto", on_click=voice_dialog).props("flat"),
-                              "Configurar voz del proyecto").set_enabled(bool(project))
-                    described(ui.button("Pronunciación", icon="record_voice_over", on_click=pronunciation_dialog).props("flat"),
-                              "Configurar pronunciación del proyecto").set_enabled(bool(project))
-                    described(ui.button("Fundidos", on_click=fade_dialog).props("flat"),
-                              "Configurar colores de inicio y final").set_enabled(bool(project))
+                with ui.element("div").classes("vs-active-actions"):
+                    panel_button("save", "Guardar", save_project_dialog, bool(project))
+                    panel_button("music", "Música", music_dialog, bool(project))
+                    panel_button("volumes", "Volúmenes", volumes_dialog, bool(project))
+                    panel_button("voice", "Voz", voice_dialog, bool(project))
+                    panel_button("pronunciation", "Pronunciación", pronunciation_dialog, bool(project))
+                    panel_button("fades", "Fundidos", fade_dialog, bool(project))
+                    panel_button("subtitles", "Subtítulos", subtitles_dialog, bool(project))
             with ui.element("div").classes("vs-section vs-player-panel" + ("" if project else " vs-inactive")):
                 ui.label("Vista previa").classes("vs-section-title")
                 player()
@@ -2331,7 +2515,7 @@ def build_editor():
         details()
     with ui.element("div").classes("vs-editor"):
         editor()
-    with ui.element("div").classes("sticky bottom-0 z-10 w-full px-4 py-2 bg-slate-800 text-white").props(
+    with ui.element("div").classes("flex-none w-full px-4 py-2 bg-slate-800 text-white").props(
             'role="status" aria-live="polite"'):
         with ui.row().classes("w-full items-center justify-between gap-2"):
             operation_message = ui.label("Sin operaciones pendientes").classes("whitespace-pre-wrap")

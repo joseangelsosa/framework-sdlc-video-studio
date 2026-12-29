@@ -1,0 +1,7 @@
+{
+  "change": "compact-project-panels",
+  "number": 1,
+  "reason": "Ajustar ancho y distribución de tarjetas tras observar texto partido en Chrome.",
+  "candidate": "af34d7caca59d2040596da8f9ad19180e768b11cd349a72e633ad0e0dc9795a7",
+  "date": "2026-12-29T11:30:06.535250+00:00"
+}

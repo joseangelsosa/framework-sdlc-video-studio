@@ -1,0 +1,39 @@
+{
+  "candidate": "0f5f2a18b32d1573d305f3c9df7f18541b139e60934ff12112db3b7675453946",
+  "qa_coverage": "64d1a4b040049e9e139ba42788a0a783c149058760bdfb82f911966d8a0db3c1",
+  "qa_notes": "Se contrastaron los 14 escenarios con pruebas ejecutadas. El cliente simulado verifica navegación, borradores, voces, colores, estados de tarjetas y apertura y guardado. FFmpeg verifica píxeles de los fundidos. Se comprobó visualmente en navegador la interfaz de escritorio en español, las tarjetas y el selector de color. La detección de idioma es heurística.",
+  "findings": [
+    {
+      "description": "La voz automática de un bloque anterior heredaba la voz fija del proyecto. Se conserva la detección del bloque.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La validación de proyectos admitía preferencias de voz incompletas. Se valida el esquema al abrir.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Alternar el modo de voz perdía borradores fijos. Se conservan al cambiar de idioma.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "El cambio de voz omitía bloques vivos con voz explícita. Se restaura su regeneración con sus ajustes propios.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Los selectores de prueba confundían tarjetas con botones de diálogo. Se acotan y se comprueban los estados de las tarjetas.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "En paneles estrechos las tarjetas secundarias podían igualar el tamaño de las principales. Se mantienen tres columnas.",
+      "blocking": false,
+      "resolved": true
+    }
+  ],
+  "previous_candidate": "e8909488eaae0923dae1145404f2b2d8112e7af5908ad0ffd33b8fdc15d9f479",
+  "release_review": "Revisión consolidada para 1.4.0. Se contrastaron los cambios posteriores de interfaz, geometría y compatibilidad con los hallazgos previos. La suite y OpenSpec se ejecutaron sobre la candidata común."
+}
