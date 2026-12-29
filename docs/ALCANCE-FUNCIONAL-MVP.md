@@ -152,3 +152,11 @@ El contrato de sesión versión 3 permite elegir por segmento un clip del origin
 Los perfiles se muestran como tarjetas en el centro y en el paso 2 de preparación de sesiones. Elegir actualiza el prompt activo. Copiar guarda un perfil independiente y muestra su tarjeta. Cada tarjeta ofrece edición, exportación y restauración cuando corresponde.
 
 En la preparación de sesiones se elige la prioridad visual. Por defecto se usan capturas y clips del original y se solicita autorización para generar imágenes si falta material. La opción de imágenes generadas prioriza ilustraciones pertinentes y conserva evidencias del vídeo cuando son necesarias.
+
+## Captura rápida de pantalla
+
+La barra de Montaje ofrece Capturar pantalla. La persona elige imagen, inicialmente seleccionada, o vídeo sin audio. El navegador solicita compartir una pantalla, ventana o pestaña en un contexto seguro o localhost. Sobre la vista de la superficie se delimita una región rectangular. Al soltar se inserta una imagen de dos segundos o comienza la grabación. Detener inserta el vídeo y Cancelar descarta la captura.
+
+La posición corresponde al último punto señalado en la pista visual o al cursor del montaje. Dentro de un visual se utiliza su frontera más cercana. Los clips que colisionan se desplazan con sus enlaces. Los permisos denegados, la interrupción de la superficie y los errores de carga conservan el montaje. El guardado habitual incluye los recursos capturados.
+
+En imagen, una ventana compartida se captura directamente. En vídeo completo, la grabación empieza al compartir la superficie. En vídeo parcial se ajustan las cuatro esquinas o se desplaza el marco y se confirma antes de grabar.

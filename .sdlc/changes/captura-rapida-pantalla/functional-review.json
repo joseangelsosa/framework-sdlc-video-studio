@@ -1,0 +1,13 @@
+{
+  "huella": "d234c31bd65f2e696ce6a393cd7145536522d376dfd9c6b83090133c7c3a3fd5",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La acción se sitúa en Montaje y cubre imagen y vídeo de una región.",
+    "reglas": "La superficie completa inicia al conceder permiso. La región parcial se ajusta por cuatro esquinas y requiere confirmación. Imagen conserva su captura al soltar. Imagen de ventana se captura al compartir sin recorte adicional.",
+    "escenarios": "Vídeo completo, parcial confirmado, cancelación, imagen y colocación. Se distingue imagen de ventana y selección por arrastre en otras superficies.",
+    "excepciones": "La pérdida de superficie o el permiso denegado liberan recursos sin modificar el proyecto.",
+    "coherencia": "El selector estándar entrega una superficie completa. El modo parcial se elige antes del permiso y se delimita dentro de esa superficie."
+  }
+}

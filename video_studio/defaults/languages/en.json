@@ -528,7 +528,36 @@
     "Información de Video Studio": "Video Studio information",
     "Desarrollador: José Ángel Sosa": "Developer: José Ángel Sosa",
     "Repositorio del proyecto": "Project repository",
-    "Código propio: licencia MIT": "Project code: MIT license"
+    "Código propio: licencia MIT": "Project code: MIT license",
+    "Capturar pantalla": "Capture screen",
+    "Captura de pantalla": "Screen capture",
+    "Seleccionar región": "Select region",
+    "Arrastra sobre la superficie compartida y suelta para confirmar.": "Drag over the shared surface and release to confirm.",
+    "Elige qué quieres capturar. El vídeo se graba sin audio.": "Choose what to capture. Video is recorded without audio.",
+    "Grabando pantalla": "Recording screen",
+    "Detener": "Stop",
+    "La captura requiere un navegador compatible y una conexión segura o localhost.": "Capture requires a compatible browser and a secure connection or localhost.",
+    "Se interrumpió la superficie compartida": "The shared surface was interrupted",
+    "Se canceló o denegó el permiso de captura": "Capture permission was cancelled or denied",
+    "La grabación no está disponible en este navegador": "Recording is unavailable in this browser",
+    "Falló la grabación": "Recording failed",
+    "No se pudo crear la imagen": "Could not create the image",
+    "Captura insertada": "Capture inserted",
+    "Importando captura": "Importing capture",
+    "Cambió el tamaño de la superficie compartida": "The shared surface changed size",
+    "La captura supera 256 MiB": "The capture exceeds 256 MiB",
+    "No se pudo crear el vídeo": "Could not create the video",
+    "Ajustar región de vídeo": "Adjust video region",
+    "Mueve las cuatro esquinas o arrastra el marco. Confirma para empezar a grabar.": "Move the four corners or drag the frame. Confirm to start recording.",
+    "Esquina superior izquierda": "Top-left corner",
+    "Esquina superior derecha": "Top-right corner",
+    "Esquina inferior izquierda": "Bottom-left corner",
+    "Esquina inferior derecha": "Bottom-right corner",
+    "Confirmar región": "Confirm region",
+    "Tipo de grabación": "Recording type",
+    "Elige una superficie completa o delimita una región.": "Choose a full surface or select a region.",
+    "Pantalla o ventana completa": "Full screen or window",
+    "Área parcial": "Partial area"
   },
   "help": {
     "getting-started": {
@@ -559,7 +588,7 @@
     "timeline": {
       "title": "Navigate and select on the timeline",
       "category": "Timeline",
-      "body": "The tracks show visuals, video audio, voice, subtitles and music. Use the magnifiers to change the scale and scroll horizontally to navigate. Click the timeline to position the playhead. Shift-click or drag from an empty space to select multiple clips.\n\nTrack names align on the left and their controls align on the right in shared positions."
+      "body": "The tracks show visuals, video audio, voice, subtitles and music. Use the magnifiers to change the scale and scroll horizontally to navigate. Click the timeline to position the playhead. Shift-click or drag from an empty space to select multiple clips.\n\nTrack names align on the left and their controls align on the right in shared positions.\n\n**Capture screen** inserts a shared window as an image immediately or records a full surface when shared. For partial video, adjust the corners and confirm the region. See **Capture a screen region**."
     },
     "links": {
       "title": "Move, trim and link clips",
@@ -660,6 +689,11 @@
       "title": "Installation and project information",
       "category": "Getting started",
       "body": "See the README installation section for macOS and Windows. The installer prepares Python, downloads Kokoro and checks voices and video tools. Internet is required for setup. If it fails, correct the problem and rerun the installer. You can import narration in the meantime.\n\nThe information icon in the header shows the developer, repository and code license."
+    },
+    "screen-capture": {
+      "title": "Capture a screen region",
+      "category": "Timeline",
+      "body": "Press **Capture screen** in the timeline and choose **Image** or **Video**. The browser asks you to share a screen, window or tab.\n\nFor images, a shared window is captured and inserted immediately. For other surfaces, drag a rectangle and release to insert a two-second image.\n\nFor video, choose **Full screen or window** to start recording when permission is granted. For **Partial area**, adjust the four corners or move the frame and press **Confirm region**. Recording starts after confirmation. Return to Video Studio and press **Stop** to insert the silent video. **Cancel** discards the capture. If sharing is interrupted or permission is denied, the timeline is unchanged.\n\nThe last point indicated on the visual track or the timeline cursor determines placement. Inside a visual, the nearest edge is used. Colliding clips move with their links. Save the project to keep the capture. A compatible browser on localhost or a secure connection is required."
     }
   }
 }

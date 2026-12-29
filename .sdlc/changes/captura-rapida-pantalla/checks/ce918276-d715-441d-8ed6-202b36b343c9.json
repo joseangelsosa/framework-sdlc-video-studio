@@ -1,0 +1,19 @@
+{
+  "change": "captura-rapida-pantalla",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-29T14:49:02.858669+00:00",
+  "duration_seconds": 0.383,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "c9d9cd222aec8bb0869f1eb35d754aca1ae239887faa613d3b79ce8b48887f11",
+  "candidate_after": "c9d9cd222aec8bb0869f1eb35d754aca1ae239887faa613d3b79ce8b48887f11",
+  "local_log": ".sdlc/local/ce918276-d715-441d-8ed6-202b36b343c9.log",
+  "type": "generic"
+}

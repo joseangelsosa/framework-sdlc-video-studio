@@ -1,0 +1,12 @@
+{
+  "candidate": "c9d9cd222aec8bb0869f1eb35d754aca1ae239887faa613d3b79ce8b48887f11",
+  "findings": [
+    {
+      "description": "La prueba de subtítulos portables se ejecutó correctamente tras instalar Pillow 12.3.0 en .venv con autorización de la persona.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_coverage": "cb27573fd018518d36da9c55bbbcc509fd111f2ee5c4accf34d8fcd726ea3b5b",
+  "qa_notes": "Principal contrastó los escenarios de ventana inmediata, vídeo completo, región parcial con cuatro esquinas, confirmación y cancelación. Las pruebas simuladas del navegador pasan. Se verificaron los modales reales y la cancelación. La captura real requiere permiso de pantalla. La suite final ejecutó y superó 285 pruebas sin omisiones. OpenSpec estricto pasó."
+}

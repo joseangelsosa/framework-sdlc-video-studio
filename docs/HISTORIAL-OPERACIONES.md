@@ -4,6 +4,8 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 
 | Operación | Icono | Texto |
 |---|---|---|
+| capture_image | add_a_photo | Capturar imagen · {target} |
+| capture_video | screen_share | Grabar pantalla · {target} |
 | add_video | movie | Añadir vídeo · {target} |
 | split | content_cut | Dividir · {target} |
 | dissolve | blur_on | Disolución de frontera · {target} |
@@ -69,6 +71,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 
 | Operación | Icono | Texto |
 |---|---|---|
+| screen_capture | screen_share | Capturar pantalla |
 | about | info_outline | Información de Video Studio |
 | theme | brightness_6 | Alternar tema claro y oscuro |
 | language | language | Idioma de la interfaz |

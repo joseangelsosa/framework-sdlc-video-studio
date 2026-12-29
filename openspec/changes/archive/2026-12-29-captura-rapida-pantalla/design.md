@@ -1,0 +1,8 @@
+# Diseño
+
+El navegador solicita compartir una pantalla, ventana o pestaña mediante getDisplayMedia sin audio. Para imagen, una ventana compartida se captura completa de inmediato mediante displaySurface. En otras superficies se mantiene la selección por arrastre y la captura al soltar. Para vídeo se elige superficie completa o área parcial antes del selector del navegador. La superficie completa comienza a grabarse al conceder el permiso. Para área parcial se muestra una imagen de la superficie y un marco con cuatro esquinas ajustables. Confirmar inicia la grabación con canvas y MediaRecorder. El selector estándar del navegador entrega una superficie completa y no comunica una selección rectangular propia. Detener finaliza el archivo y lo envía automáticamente. Cancelar o perder la superficie libera los recursos sin insertar. El selector del navegador requiere una acción directa de la persona.
+
+La posición se toma del último punto del cursor de la pista visual al abrir la acción, o de la marca del editor si no hay punto. En un hueco se conserva el fotograma y dentro de un visual se elige la frontera más próxima. Los clips posteriores se desplazan según las reglas de enlaces existentes. Una imagen dura dos segundos. El vídeo se normaliza con FFmpeg sin audio para obtener duración y formato compatibles.
+
+## Patrones de diseño
+Separar la captura del navegador, la validación y colocación del servidor y el registro en el historial. Reutilizar el cargador y las reglas de desplazamiento existentes. Comprobar geometría, liberación de recursos, inserción y compatibilidad con pruebas.

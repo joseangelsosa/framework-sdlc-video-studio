@@ -1,0 +1,7 @@
+{
+  "change": "captura-rapida-pantalla",
+  "number": 1,
+  "reason": "La comprobación usó Python 3.13 del sistema sin las dependencias del entorno del proyecto. Repetir con Python 3.11 de .venv.",
+  "candidate": "51b272b91215a816379ea2017a6dade93ef84f707211e13b0bbf5d06c02787b1",
+  "date": "2026-12-29T14:18:26.982146+00:00"
+}

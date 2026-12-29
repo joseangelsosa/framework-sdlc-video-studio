@@ -1,0 +1,68 @@
+{
+  "refinement": "d234c31bd65f2e696ce6a393cd7145536522d376dfd9c6b83090133c7c3a3fd5",
+  "scenarios": {
+    "captura-pantalla::Captura de una región::Imagen": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_screen_capture.BrowserCaptureTests.test_browser_capture_flow"
+        }
+      ]
+    },
+    "captura-pantalla::Captura de una región::Vídeo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_screen_capture.BrowserCaptureTests.test_browser_capture_flow"
+        }
+      ]
+    },
+    "captura-pantalla::Captura de una región::Cancelación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_screen_capture.BrowserCaptureTests.test_browser_capture_flow"
+        }
+      ]
+    },
+    "captura-pantalla::Colocación y persistencia::Hueco o visual": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_screen_capture.ScreenCaptureTests.test_image_inserts_at_gap_and_moves_linked_clips"
+        }
+      ]
+    },
+    "captura-pantalla::Colocación y persistencia::Error": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_screen_capture.ScreenCaptureTests.test_invalid_or_failed_storage_preserves_project"
+        }
+      ]
+    },
+    "captura-pantalla::Captura de una región::Imagen de ventana": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_screen_capture.BrowserCaptureTests.test_browser_capture_flow"
+        }
+      ]
+    },
+    "captura-pantalla::Captura de una región::Vídeo parcial": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_screen_capture.BrowserCaptureTests.test_browser_capture_flow"
+        }
+      ]
+    }
+  }
+}

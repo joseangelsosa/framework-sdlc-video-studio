@@ -17,6 +17,8 @@ class Description:
 
 
 OPERATIONS = {
+    "capture_image": Operation("add_a_photo", "Capturar imagen · {target}"),
+    "capture_video": Operation("screen_share", "Grabar pantalla · {target}"),
     "add_video": Operation("movie", "Añadir vídeo · {target}"),
     "split": Operation("content_cut", "Dividir · {target}"),
     "dissolve": Operation("blur_on", "Disolución de frontera · {target}"),
@@ -77,6 +79,7 @@ RENDER_OPERATIONS = {
 }
 
 APPLICATION_OPERATIONS = {
+    "screen_capture": Operation("screen_share", "Capturar pantalla"),
     "about": Operation("info_outline", "Información de Video Studio"),
     "theme": Operation("brightness_6", "Alternar tema claro y oscuro"),
     "language": Operation("language", "Idioma de la interfaz"),

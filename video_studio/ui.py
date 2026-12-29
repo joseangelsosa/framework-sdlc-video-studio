@@ -26,6 +26,7 @@ from video_studio.edit_history import EditHistory
 from video_studio.editor_controls import set_track_volume, zoom_scale
 from video_studio.editor_session import current_editor as session_editor, current_hash as session_hash, fingerprint, is_dirty as session_dirty, new_session
 from video_studio.image_track import MAX_IMAGE, add_curtain
+from video_studio.screen_capture import insert_capture_image, normalize_capture
 from video_studio.operation_catalog import APPLICATION_OPERATIONS, Description, FILE_OPERATIONS, PANEL_OPERATIONS, RENDER_OPERATIONS, describe
 from video_studio.operation_progress import RenderCancellation, RenderCancelled, reserve_export
 from video_studio.pronunciation import from_rows, spoken_text
@@ -182,7 +183,7 @@ def build_editor():
 
     client.on_delete(close_session)
     live_script = "\n".join(Path(__file__).with_name(name).read_text(encoding="utf-8")
-                            for name in ("live_audio.js", "native_audio.js", "live_preview.js"))
+                            for name in ("live_audio.js", "native_audio.js", "live_preview.js", "screen_capture.js"))
     ui.add_body_html(STYLE_AND_SCRIPT + """
     <style>
     .vs-live-stage {position:relative; container-type:size; margin:0 auto; background:#000}
@@ -1650,6 +1651,49 @@ def build_editor():
 
     async def upload_track_image(event):
         project, root = state["project"], state["root"]
+        capture = re.fullmatch(r"vscapture-([0-9a-f]{32})-(\d+)\.(png|webm|mp4)", event.file.name)
+        if capture:
+            if not project or state["busy"] or capture[1] != state["track_token"]:
+                notify("El proyecto cambió o la carga no es válida", type="warning")
+                return
+            state["busy"] = True
+            begin_operation("Importando captura")
+            try:
+                frame, extension = int(capture[2]), capture[3]
+                if extension == "png":
+                    data = await event.file.read()
+                    if state["project"] is not project:
+                        return
+                    scene, clip = insert_capture_image(project, root, frame, data)
+                    operation_name = "capture_image"
+                else:
+                    with tempfile.TemporaryDirectory() as temp:
+                        source = Path(temp) / ("capture." + extension)
+                        normalized = Path(temp) / "capture.mp4"
+                        await event.file.save(source)
+                        if source.stat().st_size > 256 * 1024 * 1024:
+                            raise ValueError("La captura supera 256 MiB")
+                        await background.io_bound(normalize_capture, source, normalized,
+                                                  os.path.expanduser(preferences["tools"]["ffmpeg"]))
+                        if state["project"] is not project:
+                            return
+                        scene, clip = await background.io_bound(insert_video, project, root, normalized, frame,
+                            os.path.expanduser(preferences["tools"]["ffprobe"]), capture=True)
+                    operation_name = "capture_video"
+                state["selected"], state["selected_ids"] = scene.id, [clip.id]
+                save(operation_name, scene_ids=[scene.id])
+                tracks.refresh()
+                player.refresh()
+                details.refresh()
+                finish_operation("Captura insertada")
+            except (OSError, ValueError, RuntimeError) as exc:
+                finish_operation(str(exc))
+                error(exc)
+            finally:
+                state["busy"] = False
+                if operation["active"]:
+                    finish_operation("Importación interrumpida")
+            return
         video_match = re.fullmatch(r"vsvideo-([0-9a-f]{32})-(\d+)\.([a-zA-Z0-9]{1,12})", event.file.name)
         if video_match:
             if not project or state["busy"] or video_match[1] != state["track_token"]:
@@ -2481,6 +2525,9 @@ def build_editor():
         inactive_props = 'inert aria-disabled="true"' if not project else ""
         with ui.element("div").classes("vs-toolbar" + inactive).props('role="toolbar" aria-label="Montaje" ' + inactive_props):
             ui.label("Montaje").classes("text-xl font-bold")
+            capture_control = APPLICATION_OPERATIONS["screen_capture"]
+            described(ui.button(icon=capture_control.icon).props("flat round dense data-vs-screen-capture"),
+                      capture_control.template).set_enabled(bool(project))
             described(ui.button(icon="zoom_out", on_click=lambda: set_zoom(zoom_scale(state["scale"], "out"))).props("flat round dense"),
                       "Reducir zoom").set_enabled(bool(project))
             described(ui.button(icon="zoom_in", on_click=lambda: set_zoom(zoom_scale(state["scale"], "in"))).props("flat round dense"),

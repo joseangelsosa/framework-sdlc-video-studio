@@ -1,7 +1,7 @@
 # portable-installation Specification
 
 ## Purpose
-TBD - created by archiving change portable-installation. Update Purpose after archive.
+Preparar y comprobar la instalación local de Video Studio y sus herramientas de vídeo y narración en macOS y Windows.
 
 ## Requirements
 

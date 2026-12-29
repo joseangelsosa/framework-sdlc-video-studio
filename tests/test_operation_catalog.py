@@ -39,6 +39,12 @@ class OperationCatalogTests(unittest.TestCase):
     def test_documentation_matches_catalog(self):
         self.assertEqual((ROOT / "docs/HISTORIAL-OPERACIONES.md").read_text(), markdown())
 
+    def test_screen_capture_operations_are_registered(self):
+        from video_studio.operation_catalog import APPLICATION_OPERATIONS
+        self.assertEqual(APPLICATION_OPERATIONS["screen_capture"].template, "Capturar pantalla")
+        for key in ("capture_image", "capture_video"):
+            self.assertIn("Bloque 1", describe(key, self.project, scene_ids=[self.project.scenes[0].id]).text)
+
     def test_link_descriptions_identify_both_tracks(self):
         for operation in ("link_pair", "unlink_pair"):
             self.assertIn("visual y voz", OPERATIONS[operation].template)

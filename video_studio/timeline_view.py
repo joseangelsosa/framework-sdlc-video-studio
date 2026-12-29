@@ -339,6 +339,14 @@ body.body--light .vs-active-panel .vs-panel-card.q-btn {background:#eef2f7 !impo
  };
  const frameAt = (canvas, x) => Math.max(0, Math.min(Math.floor((canvas.clientWidth-__TRACK_WIDTH__)*30 / +canvas.dataset.scale),
    Math.round((x-__TRACK_WIDTH__) * 30 / +canvas.dataset.scale)));
+ let captureHover = null;
+ window.videoStudioCapturePosition = () => {
+   const canvas = document.querySelector('.vs-canvas[data-upload-token]');
+   if (!canvas) return null;
+   const frame = captureHover?.token === canvas.dataset.uploadToken ? captureHover.frame :
+     frameAt(canvas, parseFloat(canvas.querySelector('.vs-playhead').style.left) || __TRACK_WIDTH__);
+   return {frame, token:canvas.dataset.uploadToken, url:canvas.dataset.uploadUrl};
+ };
  const sendImage = async (canvas, file, frame, video=false) => {
    if (!file || !canvas.dataset.uploadUrl || !canvas.dataset.uploadToken) {
      emitEvent('vs_drop_error', {message:'No está disponible la carga de esta sesión'}); return;
@@ -407,6 +415,8 @@ body.body--light .vs-active-panel .vs-panel-card.q-btn {background:#eef2f7 !impo
    const canvas = gesture?.canvas || e.target.closest('.vs-canvas');
    if (!canvas) return;
    const p = position(canvas, e);
+   if (e.target.closest('.vs-track[data-kind="image"]') && p.x >= __TRACK_WIDTH__)
+     captureHover = {token:canvas.dataset.uploadToken, frame:frameAt(canvas, p.x)};
    const hover = canvas.querySelector('.vs-hover');
    hover.style.left = (__TRACK_WIDTH__ + frameAt(canvas, p.x) * +canvas.dataset.scale / 30)+'px';
    hover.style.display = p.x >= __TRACK_WIDTH__ && p.x <= canvas.clientWidth ? 'block' : 'none';

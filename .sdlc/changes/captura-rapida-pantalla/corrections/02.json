@@ -1,0 +1,7 @@
+{
+  "change": "captura-rapida-pantalla",
+  "number": 2,
+  "reason": "La validación global detectó un propósito TBD preexistente en portable-installation. Completar el propósito para que OpenSpec estricto valide el repositorio.",
+  "candidate": "a44fe553b67d2a387ac7558d02a4286f58e70c346506e975a678676c35ffb7a1",
+  "date": "2026-12-29T14:21:11.541061+00:00"
+}

@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Capturar rápidamente una región de pantalla e insertarla en el montaje.",
+    "alcance": "Acción de imagen y vídeo en la barra de Montaje, selección rectangular y colocación automática.",
+    "actores": "Persona que edita el proyecto local.",
+    "reglas": "Imagen inicial de dos segundos. Vídeo sin audio. Selección de superficie con permiso del navegador. Se conserva el cursor temporal y se ajusta a la frontera próxima si ocupa un visual. Para vídeo se elige superficie completa o área parcial. La completa empieza al compartir; la parcial permite ajustar cuatro esquinas y requiere confirmar. Una ventana compartida en modo imagen se captura directamente al conceder el permiso.",
+    "datos": "PNG o vídeo normalizado, región en píxeles y posición en fotogramas.",
+    "excepciones": "Cancelar, perder la superficie o fallar la carga no modifica el montaje.",
+    "escenarios": "Captura de imagen, vídeo detenido, cancelación, hueco, visual ocupado y error. Vídeo completo inmediato y vídeo parcial con ajuste y confirmación. Imagen de ventana completa sin selección adicional.",
+    "fuentes": "Petición de la persona, alcance MVP y especificaciones de pista visual."
+  },
+  "preguntas": []
+}
