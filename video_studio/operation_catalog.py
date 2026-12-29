@@ -77,6 +77,7 @@ RENDER_OPERATIONS = {
 }
 
 APPLICATION_OPERATIONS = {
+    "about": Operation("info_outline", "Información de Video Studio"),
     "theme": Operation("brightness_6", "Alternar tema claro y oscuro"),
     "language": Operation("language", "Idioma de la interfaz"),
     "settings": Operation("settings", "Configuración"),

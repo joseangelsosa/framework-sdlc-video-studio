@@ -210,6 +210,16 @@ def build_editor():
         text = escape(label, quote=True)
         return button.props(f'data-tip="{text}" aria-label="{text}"')
 
+    def show_about():
+        with ui.dialog() as dialog, ui.card():
+            ui.label("Video Studio").classes("text-xl font-bold")
+            ui.label("Desarrollador: José Ángel Sosa")
+            ui.link("Repositorio del proyecto", "https://github.com/joseangelsosa/framework-sdlc-video-studio",
+                    new_tab=True)
+            ui.label("Código propio: licencia MIT")
+            ui.button("Cerrar", on_click=dialog.close)
+        dialog.open()
+
     with ui.element("div").classes("vs-header"):
         ui.label("Video Studio").classes("text-2xl font-bold").style("grid-column:2")
         with ui.row().classes("items-center gap-1").style("grid-column:3"):
@@ -221,6 +231,8 @@ def build_editor():
                       APPLICATION_OPERATIONS["settings"].template)
             described(ui.button(icon=APPLICATION_OPERATIONS["help"].icon, on_click=lambda: open_help()).props("flat round"),
                       APPLICATION_OPERATIONS["help"].template)
+            described(ui.button(icon=APPLICATION_OPERATIONS["about"].icon, on_click=show_about).props("flat round"),
+                      APPLICATION_OPERATIONS["about"].template)
     if settings_error:
         ui.label(settings_error).classes("text-negative").props("role=alert")
     for issue in config_issues:
@@ -2527,6 +2539,8 @@ def build_editor():
 
 
 def main():
+    from video_studio.platform_tools import refresh_tool_path
+    refresh_tool_path()
     ui.page("/")(build_editor)
     ui.run(host="127.0.0.1", port=int(os.environ.get("VIDEO_STUDIO_PORT", "8080")),
            title="Video Studio", reload=False)

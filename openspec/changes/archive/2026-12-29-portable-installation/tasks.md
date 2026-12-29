@@ -1,0 +1,4 @@
+- [x] 1. Preparar instalador y recursos de voz con comprobación.
+- [x] 2. Resolver el entorno y los subtítulos en ambos sistemas.
+- [x] 3. Añadir información del autor, licencia y documentación.
+- [x] 4. Actualizar ayuda y verificar escenarios disponibles.

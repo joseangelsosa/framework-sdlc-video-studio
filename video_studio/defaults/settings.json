@@ -4,7 +4,7 @@
   "tools": {
     "ffmpeg": "ffmpeg",
     "ffprobe": "ffprobe",
-    "kokoro_python": "~/Projects/tts-evaluation/.venv/bin/python"
+    "kokoro_python": "auto"
   },
   "new_project": {
     "resolution": "720p",

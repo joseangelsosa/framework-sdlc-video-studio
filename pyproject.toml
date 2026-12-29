@@ -1,13 +1,29 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "video-studio"
-version = "1.4.0"
+version = "1.5.0"
 description = "Montaje local de vídeo por escenas"
 requires-python = ">=3.11"
-dependencies = ["nicegui>=3,<4"]
+dependencies = ["nicegui>=3,<4", "Pillow>=10.1,<13"]
+license = "MIT"
+authors = [{name = "José Ángel Sosa"}]
+
+[project.optional-dependencies]
+voice = [
+  "kokoro==0.9.4",
+  "soundfile>=0.12",
+  "espeakng-loader>=0.2.4,<0.3",
+  "phonemizer-fork",
+  "misaki[en]>=0.9.4,<0.10",
+  "transformers>=4.46,<6",
+  "torch>=2.10,<3",
+]
+
+[project.urls]
+Repository = "https://github.com/joseangelsosa/framework-sdlc-video-studio"
 
 [project.scripts]
 video-studio = "video_studio.ui:main"

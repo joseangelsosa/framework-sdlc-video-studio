@@ -1,0 +1,13 @@
+{
+  "huella": "95e43c81976a77ff0a11a1edab797647d830ba910bf9bf5bd062bb6ea72aefb0",
+  "revisor": "principal con análisis funcional SDLC",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Instalación desde fuentes y voz local; empaquetado nativo opcional queda fuera.",
+    "reglas": "Se conserva la configuración personalizada y la síntesis offline con los idiomas actuales.",
+    "escenarios": "Preparación, síntesis, herramientas, subtítulos, información y actualización están separados.",
+    "excepciones": "Fallo de descarga o herramientas permite reintentar e importar audio.",
+    "coherencia": "El diseño comparte rutas entre instalador y worker; MIT cubre código propio y respeta recursos externos. Se releyó la tarea final: la comprobación de escenarios disponibles conserva el alcance y las limitaciones de plataforma documentadas."
+  }
+}

@@ -61,6 +61,8 @@ def render_subtitle(text, width, height, size_percent, destination, text_color="
     """Dibuja una capa del tamaño del vídeo con fondo transparente."""
     if text_color not in ("white", "black") or not 0 <= opacity <= 1:
         raise ValueError("Estilo de subtítulos inválido")
+    if sys.platform != "darwin":
+        return _portable_subtitle(text, width, height, size_percent, destination, text_color, opacity)
     api = _api()
     owned = []
 
@@ -131,3 +133,43 @@ def render_subtitle(text, width, height, size_percent, destination, text_color="
     finally:
         for value in reversed(owned):
             api["release"](value)
+
+
+def _portable_subtitle(text, width, height, size_percent, destination, text_color, opacity):
+    """Genera la misma clase de capa con la fuente incluida en Pillow."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    image = Image.new("RGBA", (width, height))
+    draw = ImageDraw.Draw(image)
+    size = max(6, round(height * size_percent / 100))
+    available = width * .84
+    while True:
+        font = ImageFont.load_default(size=size)
+        lines, current = [], ""
+        for word in text.split():
+            candidate = f"{current} {word}".strip()
+            if current and draw.textlength(candidate, font=font) > available:
+                lines.append(current)
+                current = word
+            else:
+                current = candidate
+        if current:
+            lines.append(current)
+        if len(lines) <= 3 and all(draw.textlength(line, font=font) <= available for line in lines):
+            break
+        size -= 1
+        if size < 6:
+            raise ValueError("El texto del subtítulo es demasiado largo")
+    if lines:
+        leading, padding = size * 1.25, size * .4
+        bottom = height * .05
+        box_height = leading * len(lines) + 2 * padding
+        top = height - bottom - box_height
+        bg = 0 if text_color == "white" else 255
+        fg = 255 - bg
+        draw.rectangle((width * .05, top, width * .95, height - bottom),
+                       fill=(bg, bg, bg, round(opacity * 255)))
+        for index, line in enumerate(lines):
+            draw.text((width / 2, top + padding + leading * (index + .5)), line,
+                      font=font, anchor="mm", fill=(fg, fg, fg, 255))
+    image.save(destination, format="PNG")

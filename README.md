@@ -2,25 +2,74 @@
 
 Aplicación local para montar vídeos con pistas de imagen y audio, guiones y narraciones. Los materiales de trabajo se guardan en una carpeta temporal durante la sesión. Guarda el montaje como un ZIP autocontenido para seguir editándolo más adelante.
 
-## Requisitos
+Video Studio sirve también como proyecto de prueba del framework SDLC. Desarrollador: José Ángel Sosa. [Repositorio](https://github.com/joseangelsosa/framework-sdlc-video-studio) · [Licencia MIT](LICENSE) del código propio. Los recursos y dependencias de terceros conservan sus licencias respectivas.
 
-- Python 3.11 o posterior y NiceGUI 3.
-- FFmpeg y FFprobe disponibles en el PATH o mediante sus rutas en la configuración de la interfaz. FFmpeg debe incluir libx264 y AAC.
-- Para generar narraciones, el entorno de Kokoro ya preparado en `tts-evaluation`. La síntesis es opcional y utiliza sus recursos locales en modo offline.
+## Instalación en macOS y Windows
 
-Las dependencias se declaran en `pyproject.toml`. Su instalación requiere autorización específica del responsable del proyecto.
+Necesitas Python de 64 bits 3.11 o 3.12, conexión a Internet durante la instalación y espacio para PyTorch, Kokoro y sus voces. La instalación de voz está dirigida a Mac con Apple Silicon y Windows x64. En Mac Intel y Windows ARM puedes instalar la aplicación sin Kokoro con `--without-voice` e importar narraciones. El instalador comprueba las herramientas y la síntesis antes de indicar que está listo.
 
-## Inicio
+Descarga el ZIP del [repositorio](https://github.com/joseangelsosa/framework-sdlc-video-studio) y descomprímelo, o clónalo con Git. Abre una terminal en la carpeta que contiene `pyproject.toml`.
 
-Con las dependencias disponibles, ejecutar desde la raíz del proyecto
+### macOS
+
+Instala [Homebrew](https://brew.sh/) si no está disponible. Sigue sus instrucciones para añadir `brew` al PATH. Después:
+
+```sh
+brew install python@3.11
+python3.11 tools/install.py --system
+```
+
+El instalador usa Homebrew para instalar FFmpeg si falta. También puedes abrir `instalar.command` desde Finder. Para iniciar, abre `iniciar.command` o ejecuta:
 
 ```sh
 .venv/bin/python -m video_studio.ui
 ```
 
+Si macOS bloquea la apertura de los archivos `.command`, utiliza los comandos de Terminal.
+
+### Windows
+
+Instala [App Installer](https://learn.microsoft.com/windows/package-manager/winget/) si no tienes `winget`. En PowerShell:
+
+```powershell
+winget install --id Python.Python.3.11 --exact
+```
+
+Cierra y abre la terminal para que reconozca Python. Desde la carpeta del proyecto:
+
+```powershell
+py -3.11 tools/install.py --system
+.\.venv\Scripts\python.exe -m video_studio.ui
+```
+
+También puedes ejecutar `instalar.cmd` y después `iniciar.cmd`. El instalador usa winget para instalar FFmpeg si falta. Si usas Python 3.12, ejecuta `py -3.12 tools/install.py --system` directamente.
+
+### Qué prepara y cómo recuperar una instalación
+
+El instalador crea `.venv`, instala el proyecto en modo editable y sus dependencias de voz, prepara el modelo de pronunciación de inglés y descarga [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) y sus voces. eSpeak NG llega mediante `espeakng-loader` en el entorno Python. Se comprueban FFmpeg, FFprobe, los codificadores H.264 y AAC y las seis voces en modo sin conexión. La caché se guarda en `~/Library/Caches/Video Studio` en macOS o en `%LOCALAPPDATA%\Video Studio` en Windows. Después de preparar los recursos, la síntesis es local.
+
+- Si falla una descarga, comprueba la conexión, el espacio y los permisos y repite el comando de instalación. Se reutilizan las descargas disponibles.
+- Si faltan FFmpeg o FFprobe, instala FFmpeg con `brew install ffmpeg` en Mac o `winget install --id Gyan.FFmpeg --exact` en Windows. Abre otra terminal y comprueba `ffmpeg -version` y `ffprobe -version`. También puedes indicar sus rutas en Configuración.
+- Si pip indica que no hay una distribución compatible, comprueba que usas Python de 64 bits 3.11 o 3.12 y la arquitectura indicada. Para instalar solo el editor, añade `--without-voice` al comando de instalación. Podrás importar audio por bloque. Para habilitar la voz después, ejecuta el instalador normal en un equipo compatible.
+- Para volver a comprobar la voz sin descargar, ejecuta `.venv/bin/python -m video_studio.voice_setup --verify` en Mac o `.\.venv\Scripts\python.exe -m video_studio.voice_setup --verify` en Windows. Si faltan recursos, repite el instalador con conexión.
+- En Configuración, el intérprete de Kokoro `auto` usa el Python de la aplicación. Una ruta personalizada sigue utilizando su propio entorno y caché. Si vienes de una instalación antigua, cambia la ruta de `tts-evaluation` a `auto` después de instalar.
+
+### Desde Git y actualizaciones
+
+```sh
+git clone https://github.com/joseangelsosa/framework-sdlc-video-studio.git
+cd framework-sdlc-video-studio
+```
+
+Si el repositorio es privado, necesitas acceso de GitHub. Ejecuta el instalador de tu sistema desde esa carpeta. Para actualizar una copia Git, guarda tus cambios, ejecuta `git pull` y repite la instalación. Tus preferencias personales se conservan. Si usaste un ZIP, descomprime la versión nueva en otra carpeta e instala allí.
+
+Para instalar sin que el script invoque el gestor del sistema, prepara FFmpeg en el PATH y ejecuta `python3.11 tools/install.py` en Mac o `py -3.11 tools/install.py` en Windows. Las dependencias se declaran en `pyproject.toml`.
+
+## Inicio
+
 Abrir la dirección local indicada en la terminal. La pantalla inicial permite crear un proyecto desde un ZIP. Para reabrir un proyecto, pulsa el icono de carpeta y elige su ZIP. Los proyectos anteriores pueden recuperarse indicando la ruta de su `project.json`.
 
-Si el puerto 8080 está ocupado, se puede elegir otro con `VIDEO_STUDIO_PORT=8765 .venv/bin/python -m video_studio.ui`.
+Si el puerto 8080 está ocupado, en macOS usa `VIDEO_STUDIO_PORT=8765 .venv/bin/python -m video_studio.ui`. En PowerShell usa `$env:VIDEO_STUDIO_PORT=8765` antes de iniciar.
 
 El icono de ayuda junto al tema visual abre un índice buscable de las funciones. Está disponible incluso sin proyecto.
 
@@ -90,7 +139,7 @@ Si modificas manualmente los tiempos, revisa que la narración completa quepa en
 
 ## Kokoro
 
-En el engranaje de «Configuración local» indicar el intérprete Python del entorno existente. La ruta inicial es `~/Projects/tts-evaluation/.venv/bin/python`. El adaptador espera las cachés bajo `tts-evaluation/cache/` y no descarga modelos. La síntesis de bloques pendientes comienza al importar el ZIP inicial de contenido. Puedes regenerar un bloque desde su modal.
+El instalador prepara Kokoro en el entorno de Video Studio. En Configuración, `auto` selecciona el Python de la aplicación. También puedes indicar un intérprete personalizado; en ese caso se usa la caché del entorno indicado. La síntesis no descarga modelos. La generación de bloques pendientes comienza al importar el ZIP inicial de contenido. Puedes regenerar un bloque desde su modal.
 
 Las voces iniciales son Dora y Alex en español a velocidad 0.9, y las voces Heart, Michael, Emma y George en inglés a velocidad 1.0. La detección usa palabras frecuentes y elige español cuando el texto resulta ambiguo. Las preferencias manuales se guardan por bloque. Las voces españolas son preferencias provisionales y no garantizan acento peninsular. Los metadatos de síntesis se conservan en el proyecto. Si cambia un guion generado, hay que regenerar o importar otra narración antes de exportar.
 
@@ -104,7 +153,7 @@ La pista empieza activada. Pulsa su icono de ojo para incluir o excluir los subt
 
 El botón de configuración de la pista abre el modal de edición. Los botones de reducir y ampliar ajustan la letra entre el 2% y el 8% de la altura del vídeo. Puedes elegir texto blanco o negro y ajustar la opacidad del fondo de color opuesto. La muestra conserva la proporción 16:9 y sitúa el texto sobre la imagen correspondiente al instante de la frase. Está disponible con la pista desactivada.
 
-La capa de texto utiliza CoreText y CoreGraphics de macOS. El vídeo exportado incluye los subtítulos en la imagen y se pueden desactivar antes de generar la salida.
+La capa de texto utiliza CoreText y CoreGraphics en macOS y Pillow en Windows. El vídeo exportado incluye los subtítulos en la imagen y se pueden desactivar antes de generar la salida.
 
 ## Estado de las operaciones
 

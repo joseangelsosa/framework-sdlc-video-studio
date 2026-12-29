@@ -118,7 +118,8 @@ class HelpCenterTests(unittest.TestCase):
 
     def test_navigation_search_and_contextual_open(self):
         ui = FakeUI()
-        with patch.dict("sys.modules", {"nicegui": SimpleNamespace(ui=ui)}):
+        with patch.dict("sys.modules", {"nicegui": SimpleNamespace(ui=ui)}), \
+                patch("video_studio.app_settings.language_catalog", return_value={"help": {}}):
             open_help = create_help_center()
         open_help()
         self.assertTrue(ui.latest("dialog", "").options["opened"])

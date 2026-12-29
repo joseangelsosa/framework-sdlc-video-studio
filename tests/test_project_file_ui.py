@@ -83,6 +83,11 @@ async def project_file_flow():
                     assert [e.text for e in cards[4:8]] == ["Guardar", "Música", "Volúmenes", "Voz"]
 
                 check_cards(False)
+                button("Información de Video Studio").click()
+                await user.should_see("Desarrollador: José Ángel Sosa")
+                await user.should_see("Repositorio del proyecto")
+                await user.should_see("Código propio: licencia MIT")
+                button("Cerrar", "label").click()
                 button("Abrir proyecto").click()
                 upload = next(e for e in user.client.elements.values()
                               if isinstance(e, ui.upload) and e.props.get("label") == "Seleccionar proyecto ZIP")

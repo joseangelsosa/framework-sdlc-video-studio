@@ -1,0 +1,7 @@
+{
+  "change": "portable-installation",
+  "number": 1,
+  "reason": "Corregir paridad de ayuda, seguridad de Torch y aislamiento de caché detectados en revisión",
+  "candidate": "351377ec23d9322c9864b3c65bbbca51e4729026fa7561eab1934bb8c207073b",
+  "date": "2026-12-29T12:48:42.693954+00:00"
+}

@@ -1,5 +1,15 @@
 [
   {
+    "id": "installation",
+    "category": "Primeros pasos",
+    "title": "Instalación e información del proyecto",
+    "body": "Consulta la sección de instalación del README para preparar Video Studio en macOS o Windows. El instalador crea el entorno Python, descarga Kokoro y comprueba las voces y las herramientas de vídeo. La primera preparación requiere conexión. Si falla, corrige el problema indicado y vuelve a ejecutar el instalador. Puedes importar narraciones mientras tanto.\n\nEl icono de información de la cabecera muestra el desarrollador, el repositorio y la licencia del código.",
+    "related": [
+      "local-tools",
+      "narration"
+    ]
+  },
+  {
     "id": "getting-started",
     "category": "Primeros pasos",
     "title": "Empezar un vídeo",
@@ -38,7 +48,7 @@
     "id": "local-tools",
     "category": "Proyectos",
     "title": "Configuración local",
-    "body": "Pulsa el icono de engranaje de la cabecera para abrir **Configuración local**. Indica los ejecutables de FFmpeg y FFprobe y el intérprete Python del entorno de Kokoro.\n\nFFmpeg genera los vídeos y procesa el audio. FFprobe consulta la duración y los datos de los archivos. Kokoro utiliza sus recursos locales para sintetizar voces. Si la síntesis no está disponible, puedes importar un archivo de audio por bloque.\n\nLa configuración también permite editar valores para proyectos nuevos, perfiles y prompts. Los archivos personales se conservan al actualizar. Consulta **Configuración de aplicación** para conocer las rutas.",
+    "body": "Pulsa el icono de engranaje de la cabecera para abrir **Configuración local**. Indica los ejecutables de FFmpeg y FFprobe y el intérprete Python del entorno de Kokoro. El valor `auto` usa el Python de la aplicación y su caché de voz.\n\nFFmpeg genera los vídeos y procesa el audio. FFprobe consulta la duración y los datos de los archivos. Si la síntesis no está disponible, ejecuta el instalador del README o importa un archivo de audio por bloque.\n\nLa configuración también permite editar valores para proyectos nuevos, perfiles y prompts. Los archivos personales se conservan al actualizar. Consulta **Configuración de aplicación** para conocer las rutas.",
     "related": [
       "projects",
       "narration",
@@ -97,7 +107,7 @@
     "id": "narration",
     "category": "Audio y texto",
     "title": "Generar o importar narraciones",
-    "body": "Los bloques con guion y sin audio pueden generar voz localmente con Kokoro. Al crear el montaje desde el ZIP de contenido se intenta generar la narración pendiente. Al abrir un proyecto guardado se recuperan las voces existentes y los bloques pendientes conservan su estado. **Reintentar pendientes** inicia las narraciones que falten.\n\nAbre los detalles de un bloque para generar o regenerar su narración, elegir idioma, voz y velocidad, o importar audio desde el equipo. La duración inicial se ajusta al audio si los tiempos no se han editado manualmente. Revisa los recortes si ya modificaste el montaje.\n\nAl cambiar la voz del proyecto, se inicia automáticamente la regeneración de los bloques de Kokoro y los pendientes. Los resultados válidos se conservan aunque otro bloque falle. Se respetan los tiempos editados del montaje. Si cambia la duración del audio, se adaptan automáticamente los subtítulos, conservando el texto editado.\n\nLa generación y los reintentos solo incluyen bloques que conservan un clip de voz en la línea de tiempo. Si borras la voz o el bloque, se excluyen del lote. Deshacer el borrado recupera su elegibilidad.",
+    "body": "Los bloques con guion y sin audio pueden generar voz localmente con Kokoro. Al crear el montaje desde el ZIP de contenido se intenta generar la narración pendiente. Al abrir un proyecto guardado se recuperan las voces existentes y los bloques pendientes conservan su estado. **Reintentar pendientes** inicia las narraciones que falten.\n\nAbre los detalles de un bloque para generar o regenerar su narración, elegir idioma, voz y velocidad, o importar audio desde el equipo. La duración inicial se ajusta al audio si los tiempos no se han editado manualmente. Revisa los recortes si ya modificaste el montaje.\n\nAl cambiar la voz del proyecto, se inicia automáticamente la regeneración de los bloques de Kokoro y los pendientes. Los resultados válidos se conservan aunque otro bloque falle. Se respetan los tiempos editados del montaje. Si cambia la duración del audio, se adaptan automáticamente los subtítulos, conservando el texto editado.\n\nLa generación y los reintentos solo incluyen bloques que conservan un clip de voz en la línea de tiempo. Si borras la voz o el bloque, se excluyen del lote. Deshacer el borrado recupera su elegibilidad.\n\nKokoro usa los recursos locales preparados por el instalador del README. Si faltan, repite la instalación con conexión o importa el audio.",
     "related": [
       "voices",
       "local-tools",
@@ -120,7 +130,7 @@
     "id": "subtitles",
     "category": "Audio y texto",
     "title": "Subtítulos y estilo",
-    "body": "Cada narración tiene un grupo de subtítulos en la pista. El conector amarillo enlaza voz y subtítulos de forma independiente al enlace imagen-voz. Está activo inicialmente. Si lo desactivas, arrastra el grupo o la voz para desplazarlos por separado. Ambos conservan la misma duración y recortes incluso cuando sus posiciones difieren. Recuperar el enlace conserva la distancia actual. La pista empieza activada por defecto. Pulsa el icono de ojo para excluirla o incluirla en la vista previa y la exportación. Al reabrir se recupera la preferencia guardada. Los subtítulos se integran en la imagen.\n\nAbre la configuración de la pista para elegir letra blanca o negra, reducir o ampliar su tamaño y ajustar la opacidad del fondo. La muestra mantiene la proporción del vídeo. Puedes seleccionar una narración, editar el texto y los tiempos de sus frases, añadir o eliminar frases y volver a estimarlas desde el guion. Los intervalos deben quedar ordenados y dentro del audio. Haz doble clic en un grupo para abrir sus frases. Puedes borrar un grupo seleccionado sin eliminar la voz y deshacer esa acción. Al borrar la voz desaparecen sus subtítulos asociados.\n\nAl regenerar una voz, los subtítulos automáticos se estiman de nuevo con la duración actual. Las frases editadas conservan su texto; si cambia la duración, sus tiempos se reajustan proporcionalmente dentro del nuevo audio. Se conservan el estilo, el enlace y su desplazamiento en el montaje.",
+    "body": "Cada narración tiene un grupo de subtítulos en la pista. El conector amarillo enlaza voz y subtítulos de forma independiente al enlace imagen-voz. Está activo inicialmente. Si lo desactivas, arrastra el grupo o la voz para desplazarlos por separado. Ambos conservan la misma duración y recortes incluso cuando sus posiciones difieren. Recuperar el enlace conserva la distancia actual. La pista empieza activada por defecto. Pulsa el icono de ojo para excluirla o incluirla en la vista previa y la exportación. Al reabrir se recupera la preferencia guardada. Los subtítulos se integran en la imagen.\n\nAbre la configuración de la pista para elegir letra blanca o negra, reducir o ampliar su tamaño y ajustar la opacidad del fondo. La muestra mantiene la proporción del vídeo. Puedes seleccionar una narración, editar el texto y los tiempos de sus frases, añadir o eliminar frases y volver a estimarlas desde el guion. Los intervalos deben quedar ordenados y dentro del audio. Haz doble clic en un grupo para abrir sus frases. Puedes borrar un grupo seleccionado sin eliminar la voz y deshacer esa acción. Al borrar la voz desaparecen sus subtítulos asociados.\n\nAl regenerar una voz, los subtítulos automáticos se estiman de nuevo con la duración actual. Las frases editadas conservan su texto; si cambia la duración, sus tiempos se reajustan proporcionalmente dentro del nuevo audio. Se conservan el estilo, el enlace y su desplazamiento en el montaje.\n\nLa exportación de subtítulos está disponible en macOS y Windows. Comprueba FFmpeg y sus códecs con el instalador del README.",
     "related": [
       "narration",
       "timeline",

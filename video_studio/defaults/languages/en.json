@@ -524,7 +524,11 @@
     "Índice de ayuda": "Help index",
     "Volúmenes": "Volumes",
     "Volúmenes del proyecto": "Project volumes",
-    "Configurar volúmenes del proyecto": "Configure project volumes"
+    "Configurar volúmenes del proyecto": "Configure project volumes",
+    "Información de Video Studio": "Video Studio information",
+    "Desarrollador: José Ángel Sosa": "Developer: José Ángel Sosa",
+    "Repositorio del proyecto": "Project repository",
+    "Código propio: licencia MIT": "Project code: MIT license"
   },
   "help": {
     "getting-started": {
@@ -545,7 +549,7 @@
     "local-tools": {
       "title": "Local configuration",
       "category": "Projects",
-      "body": "Open **Settings** in the header to set the FFmpeg and FFprobe executables and the Python interpreter for Kokoro. FFmpeg renders video and processes audio; FFprobe reads media metadata. Save settings to keep them for your user account."
+      "body": "Open **Settings** to configure FFmpeg, FFprobe and the Kokoro interpreter. Use auto for the application's Python and voice cache. Run the README installer if synthesis is unavailable, or import audio per block. Personal settings are preserved on update."
     },
     "blocks": {
       "title": "Edit blocks, images and scripts",
@@ -570,7 +574,7 @@
     "narration": {
       "title": "Generate or import narrations",
       "category": "Audio and text",
-      "body": "Blocks with a script and no audio can generate speech locally with Kokoro. Import audio from the block details or generate narration. Opening a saved project preserves existing voices. Retry pending narrations from the timeline toolbar."
+      "body": "Blocks with a script and no audio can generate speech locally with Kokoro. Import audio from the block details or generate narration. Opening a saved project preserves existing voices. Retry pending narrations from the timeline toolbar.\n\nKokoro uses the local resources prepared by the README installer. If missing, rerun setup online or import audio."
     },
     "voices": {
       "title": "Project voice and volume",
@@ -580,7 +584,7 @@
     "subtitles": {
       "title": "Subtitles and style",
       "category": "Audio and text",
-      "body": "Each narration has a subtitle group. The yellow connector links voice and subtitles independently of the image link. Unlink it to move them separately.\n\nUse the track settings button to adjust font size, white or black text, and background opacity. The sample shows the subtitle over the corresponding image. Toggle the track to include or exclude it from preview and export."
+      "body": "Each narration has a subtitle group. The yellow connector links voice and subtitles independently of the image link. Unlink it to move them separately.\n\nUse the track settings button to adjust font size, white or black text, and background opacity. The sample shows the subtitle over the corresponding image. Toggle the track to include or exclude it from preview and export.\n\nSubtitle export is available on macOS and Windows. Check FFmpeg and its codecs with the README installer."
     },
     "music": {
       "title": "Background music and levels",
@@ -651,6 +655,11 @@
       "title": "Application settings",
       "category": "Interface",
       "body": "Open **Settings** beside the theme and language controls. Choose a category to see its values: General, Tools and folders, New projects, Preparation or Prompts. Changes remain when you switch categories. Select **Save settings** to apply them or **Cancel** to discard them. Saved projects retain their settings.\n\nIn **Prompts**, edit the general and workflow instructions. Profiles are edited and saved separately in their manager. Personal JSON files are stored in the indicated folder. Updates preserve existing files and copy missing files from the application.\n\nIn **New projects**, use the second menu to edit video, audio, subtitles and narration. Automatic voice mode supports a voice for each language. Fade colors apply when creating new projects."
+    },
+    "installation": {
+      "title": "Installation and project information",
+      "category": "Getting started",
+      "body": "See the README installation section for macOS and Windows. The installer prepares Python, downloads Kokoro and checks voices and video tools. Internet is required for setup. If it fails, correct the problem and rerun the installer. You can import narration in the meantime.\n\nThe information icon in the header shows the developer, repository and code license."
     }
   }
 }

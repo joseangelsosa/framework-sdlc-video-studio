@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Instalar y usar Video Studio en macOS y Windows con voz local.",
+    "alcance": "Instalador desde fuentes, modelo y voces, subtítulos portables, información del autor, licencia y README.",
+    "actores": "Usuario final y desarrollador desde Git.",
+    "reglas": "La instalación requiere conexión; la síntesis posterior usa recursos locales. Conservar intérpretes personalizados.",
+    "datos": "José Ángel Sosa y remoto origin del proyecto. Licencia MIT para el código propio.",
+    "excepciones": "Informar de dependencias, descargas o síntesis fallidas y permitir reintento.",
+    "escenarios": "Preparación, fallo, selección de entorno y subtítulos en ambos sistemas.",
+    "fuentes": "Petición, AGENTS.md, README, narration.py, subtitle_image.py, git remote y git user.name. SemVer minor: capacidades compatibles."
+  },
+  "preguntas": []
+}

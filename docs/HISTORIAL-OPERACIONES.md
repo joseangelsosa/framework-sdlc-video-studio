@@ -69,6 +69,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 
 | Operación | Icono | Texto |
 |---|---|---|
+| about | info_outline | Información de Video Studio |
 | theme | brightness_6 | Alternar tema claro y oscuro |
 | language | language | Idioma de la interfaz |
 | settings | settings | Configuración |

@@ -1,0 +1,19 @@
+{
+  "change": "portable-installation",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-29T12:57:12.508938+00:00",
+  "duration_seconds": 0.301,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "c65a4637979ea466e20bd38102caa685836b9ba21f56b0768ab36908d0659287",
+  "candidate_after": "c65a4637979ea466e20bd38102caa685836b9ba21f56b0768ab36908d0659287",
+  "local_log": ".sdlc/local/38a1e43b-64fc-404b-8b05-31b78fb78bde.log",
+  "type": "generic"
+}

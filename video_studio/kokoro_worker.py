@@ -1,6 +1,7 @@
 """Proceso ejecutado con el Python del entorno existente de Kokoro."""
 from contextlib import redirect_stdout
 from importlib.metadata import version
+from importlib.util import find_spec
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,8 @@ import time
 
 def main():
     request = json.load(sys.stdin)
+    if request["language"] in ("en-US", "en-GB") and find_spec("en_core_web_sm") is None:
+        raise RuntimeError("Falta en_core_web_sm. Ejecuta el instalador de Video Studio con conexión.")
     progress_path = Path(request["progress_path"]) if request.get("progress_path") else None
     def report(completed):
         if progress_path:
@@ -19,6 +22,10 @@ def main():
     with redirect_stdout(sys.stderr):
         import numpy as np
         import soundfile as sf
+        import espeakng_loader
+        from phonemizer.backend.espeak.wrapper import EspeakWrapper
+        EspeakWrapper.set_library(espeakng_loader.get_library_path())
+        EspeakWrapper.set_data_path(espeakng_loader.get_data_path())
         from kokoro import KPipeline
 
         started = time.perf_counter()

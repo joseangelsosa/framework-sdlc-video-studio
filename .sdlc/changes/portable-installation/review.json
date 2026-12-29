@@ -1,0 +1,22 @@
+{
+  "candidate": "c65a4637979ea466e20bd38102caa685836b9ba21f56b0768ab36908d0659287",
+  "qa_coverage": "3d955d17bf1eae377be78a969e3ce80c21926af701db9ae574b347bd2606d08a",
+  "qa_notes": "La matriz contrasta los ocho escenarios con pruebas de instalación, caché, herramientas, interfaz, subtítulos y preferencias. Se ejecutaron 279 pruebas sin omisiones usando Python 3.12 y Pillow del entorno de herramientas. Se verificaron además las seis voces sin conexión con el entorno Kokoro existente de macOS. Falta validar una instalación limpia y una exportación real en Windows.",
+  "findings": [
+    {
+      "description": "La selección de caché y el modelo de inglés podían provocar fallos o descargas durante la síntesis offline. Se fija HF_HUB_CACHE y se comprueba el modelo de inglés antes de iniciar el worker.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Se exige PyTorch 2.10 o posterior y se ofrece instalación sin voz en arquitecturas sin soporte previsto.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La ayuda en español requería un identificador nuevo y la prueba de navegación dependía de preferencias personales previas. Se corrigieron la paridad y el aislamiento de la prueba.",
+      "blocking": true,
+      "resolved": true
+    }
+  ]
+}

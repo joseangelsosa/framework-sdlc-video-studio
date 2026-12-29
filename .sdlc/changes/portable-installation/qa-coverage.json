@@ -1,0 +1,113 @@
+{
+  "refinement": "95e43c81976a77ff0a11a1edab797647d830ba910bf9bf5bd062bb6ea72aefb0",
+  "scenarios": {
+    "portable-installation::Instalación local portable::Preparación de voz": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_installer_reuses_environment_and_prepares_voice"
+        },
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_download_uses_the_same_cache_as_the_offline_worker"
+        }
+      ]
+    },
+    "portable-installation::Instalación local portable::Síntesis sin conexión": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_offline_verification_uses_all_published_voices"
+        },
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_offline_verification_reports_failure"
+        }
+      ]
+    },
+    "portable-installation::Instalación local portable::Dependencia ausente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_offline_verification_reports_failure"
+        },
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_video_tools_require_encoders"
+        }
+      ]
+    },
+    "portable-installation::Instalación local portable::Preparación de herramientas": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_video_tools_accept_required_encoders"
+        },
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_video_tools_require_encoders"
+        }
+      ]
+    },
+    "portable-installation::Uso portable::Configuración local": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_auto_and_custom_runtime_use_distinct_caches"
+        },
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_macos_cache"
+        }
+      ]
+    },
+    "portable-installation::Uso portable::Subtítulos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_windows_uses_portable_subtitle_adapter"
+        },
+        {
+          "check": "unit",
+          "id": "test_subtitles.SubtitleTests.test_real_render_caption_only_during_voice_cue"
+        }
+      ]
+    },
+    "portable-installation::Uso portable::Información": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_project_file_ui.ProjectFileUITests.test_open_save_and_cleanup_interactive_flow"
+        },
+        {
+          "check": "unit",
+          "id": "test_operation_catalog.OperationCatalogTests.test_documentation_matches_catalog"
+        }
+      ]
+    },
+    "portable-installation::Uso portable::Actualización": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_app_settings.AppSettingsTests.test_initialization_and_update_preserve_each_existing_file"
+        },
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_installer_reuses_environment_and_prepares_voice"
+        },
+        {
+          "check": "unit",
+          "id": "test_portable_installation.PortableInstallationTests.test_installer_without_voice_on_unsupported_architecture"
+        }
+      ]
+    }
+  }
+}

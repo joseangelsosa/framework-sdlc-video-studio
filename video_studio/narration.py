@@ -1,6 +1,5 @@
 """Cliente del proceso local de síntesis."""
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -9,6 +8,7 @@ import wave
 
 from .project import store_asset
 from .pronunciation import spoken_text, text_hash
+from .voice_environment import voice_runtime
 
 VOICES = {
     "es": ("ef_dora", "em_alex"),
@@ -16,7 +16,6 @@ VOICES = {
     "en-GB": ("bf_emma", "bm_george"),
 }
 DEFAULT_SPEED = {"es": 0.9, "en-US": 1.0, "en-GB": 1.0}
-DEFAULT_PYTHON = str(Path.home() / "Projects/tts-evaluation/.venv/bin/python")
 
 
 def voice_preferences(defaults=None):
@@ -190,19 +189,9 @@ def generate(scene, directory, interpreter, language, voice, speed, progress_pat
         raise ValueError("El guion está vacío")
     if language not in VOICES or voice not in VOICES[language] or not 0.5 <= speed <= 2:
         raise ValueError("Idioma, voz o velocidad incompatibles")
-    python = Path(interpreter).expanduser().absolute()
+    python, env = voice_runtime(interpreter)
     if not python.is_file():
-        raise ValueError("No se encuentra el intérprete de Kokoro")
-    root = python.parent.parent.parent
-    env = os.environ.copy()
-    env.update({
-        "HF_HOME": str(root / "cache/huggingface"),
-        "XDG_CACHE_HOME": str(root / "cache/xdg"),
-        "TORCH_HOME": str(root / "cache/torch"),
-        "HF_HUB_OFFLINE": "1",
-        "TRANSFORMERS_OFFLINE": "1",
-        "PYTHONDONTWRITEBYTECODE": "1",
-    })
+        raise ValueError("No se encuentra el intérprete de Kokoro. Ejecuta el instalador indicado en README.")
     effective_text = spoken_text(scene.script, pronunciations)
     chunks = segments(effective_text)
     with tempfile.TemporaryDirectory(prefix="video-narration-") as temp:
@@ -214,7 +203,7 @@ def generate(scene, directory, interpreter, language, voice, speed, progress_pat
         try:
             result = subprocess.run(
                 [str(python), str(Path(__file__).with_name("kokoro_worker.py"))],
-                input=json.dumps(request), text=True, capture_output=True, env=env,
+                input=json.dumps(request), encoding="utf-8", capture_output=True, env=env,
                 timeout=1800, check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
