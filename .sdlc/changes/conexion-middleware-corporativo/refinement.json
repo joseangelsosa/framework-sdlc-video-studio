@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Completar el recorrido de guion e imágenes con el gateway corporativo, con ZIP descargable e importable directamente desde Video Studio.",
+    "alcance": "Chat de creación desde imágenes y guion, modo explícito de ilustraciones locales, empaquetado local, diagnóstico y ayuda. Quedan fuera la generación de vídeo, voz y cambios del contrato.",
+    "actores": "Persona que configura y elige su modelo corporativo, conversa y genera el paquete. Luna implementa el cambio después del traspaso.",
+    "reglas": "La función del cliente procesa datos de ilustración acotados. La app solo publica un ZIP v2 completo y validado. Se conserva el acceso directo, la opción remota y la importación manual.",
+    "datos": "Configuración corporativa previa, perfil, historial aprobado, JSON v2, descripción gráfica por nombre de PNG y ZIP validado.",
+    "excepciones": "Respuestas de solo texto o inválidas, fallo HTTP, fallo de dibujo, imagen ausente o ZIP inválido. El historial permite reintentar y nunca se publica un resultado incompleto.",
+    "escenarios": "Generar, descargar y cargar un ZIP con el modelo elegido, reutilizar un PNG, informar fallos, conservar los recorridos remoto, directo y manual y aislar cambios de conexión.",
+    "fuentes": "Petición del usuario y prueba real descrita en resumen.md. Se propone SemVer menor porque se añade una opción al chat manteniendo formatos y recorridos previos."
+  },
+  "preguntas": []
+}

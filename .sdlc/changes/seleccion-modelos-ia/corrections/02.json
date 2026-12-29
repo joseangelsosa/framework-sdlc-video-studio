@@ -1,0 +1,7 @@
+{
+  "change": "seleccion-modelos-ia",
+  "number": 2,
+  "reason": "Revisión técnica detectó pérdida del historial al editar modelos y guardado de conexión antes de confirmar preferencias. QA identificó falta de aserciones del modelo seleccionado.",
+  "candidate": "97486a690991e96700f78eee54c96c911d816310d3e810028875a7b20cf07e9e",
+  "date": "2026-12-29T17:58:13.689697+00:00"
+}

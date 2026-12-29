@@ -1,0 +1,13 @@
+{
+  "huella": "4b8ab2231f415284ba67f89b4126934fa85e93ed88a185a388f8563c0282a6b0",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Lista local y selector de modelo en chat.",
+    "reglas": "Nombres únicos y selección aplicada a la petición.",
+    "escenarios": "Guardar, seleccionar y recuperar el modelo anterior.",
+    "excepciones": "Entradas vacías y repetidas se filtran; se conserva compatibilidad.",
+    "coherencia": "El adaptador recibe el nombre seleccionado y conserva el historial textual."
+  }
+}

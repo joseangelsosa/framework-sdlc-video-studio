@@ -1,0 +1,11 @@
+{
+  "mode": "corporate",
+  "base_url": "",
+  "responses_path": "/responses",
+  "containers_path": "/containers",
+  "auth_header": "Authorization",
+  "bearer": true,
+  "key": "",
+  "model": "",
+  "models": []
+}

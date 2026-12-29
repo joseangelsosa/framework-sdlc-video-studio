@@ -1,0 +1,19 @@
+{
+  "change": "conexion-middleware-corporativo",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-29T17:16:48.616244+00:00",
+  "duration_seconds": 0.311,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "0caf3db45712b23f66d5edcebb038458a7eafee9e36da1563c598f67dbc9ea96",
+  "candidate_after": "0caf3db45712b23f66d5edcebb038458a7eafee9e36da1563c598f67dbc9ea96",
+  "local_log": ".sdlc/local/86eb7f67-386e-46cc-a1c3-7dc16e2efe47.log",
+  "type": "generic"
+}

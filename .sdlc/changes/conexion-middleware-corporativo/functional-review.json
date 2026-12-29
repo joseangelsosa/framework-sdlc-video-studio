@@ -1,0 +1,13 @@
+{
+  "huella": "9ec2aa30faeb58072163c5bfd737a8713daadda0f36b35e9852ed4d51f036629",
+  "revisor": "sdlc-analista-funcional y principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La propuesta delimita chat corporativo, ilustraciones y ZIP local y excluye grabaciones, voz y cambios del contrato.",
+    "reglas": "El diseño identifica el modo como ilustración geométrica, conserva el identificador de modelo elegido, limita datos gráficos y exige validación con el importador antes de publicar.",
+    "escenarios": "El delta cubre generación sin contenedores, reutilización de una cortinilla, cambio de modelo o conversación, acceso directo, recorrido remoto e importación manual. Las tareas incluyen descarga y carga de un paquete multiescena.",
+    "excepciones": "Se incluyen solo texto, función o imagen inválida y error HTTP con etapa y ruta saneada. Se mantiene la conversación y se invalida el resultado anterior.",
+    "coherencia": "La revisión delegada confirma el alcance. La sesión principal incorpora y verifica sus dos ajustes sobre caducidad del ZIP y piloto multiescena. Propuesta, ficha, diseño, requisitos y tareas conservan ZIP v2 y documentan SemVer menor."
+  }
+}

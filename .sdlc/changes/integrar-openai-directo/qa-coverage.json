@@ -1,0 +1,53 @@
+{
+  "refinement": "0dfac9bff2a13b8bd88a88788aa0252118e8778ec0117cdb5fdf7070f7564db7",
+  "scenarios": {
+    "openai-direct-generation::Conversación de creación con la IA::Aportar contexto desde el asistente": {
+      "decisions": [],
+      "tests": [],
+      "partial_tests": [
+        {
+          "check": "unit",
+          "id": "test_openai_creation.OpenAICreationTests.test_conversation_and_validated_archive"
+        }
+      ],
+      "gap": "Falta verificar el recorrido completo en la interfaz con una respuesta real."
+    },
+    "openai-direct-generation::Conversación de creación con la IA::Conexión sin acceso": {
+      "decisions": [],
+      "tests": [],
+      "partial_tests": [
+        {
+          "check": "unit",
+          "id": "test_openai_creation.OpenAICreationTests.test_missing_key_never_calls_api"
+        },
+        {
+          "check": "unit",
+          "id": "test_openai_creation.OpenAICreationTests.test_invalid_key_is_rejected_without_exposing_it"
+        }
+      ],
+      "gap": "Falta verificar el recorrido completo en la interfaz con una respuesta real."
+    },
+    "openai-direct-generation::Descarga y carga del ZIP devuelto por la IA::La IA devuelve un ZIP válido": {
+      "decisions": [],
+      "tests": [],
+      "partial_tests": [
+        {
+          "check": "unit",
+          "id": "test_openai_creation.OpenAICreationTests.test_conversation_and_validated_archive"
+        }
+      ],
+      "gap": "Falta verificar el recorrido completo en la interfaz con una respuesta real."
+    },
+    "openai-direct-generation::Descarga y carga del ZIP devuelto por la IA::No hay ZIP válido": {
+      "decisions": [],
+      "tests": [],
+      "partial_tests": [
+        {
+          "check": "unit",
+          "id": "test_openai_creation.OpenAICreationTests.test_invalid_archive_is_rejected"
+        }
+      ],
+      "gap": "Falta verificar el recorrido completo en la interfaz con una respuesta real."
+    }
+  }
+}

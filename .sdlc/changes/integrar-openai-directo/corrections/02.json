@@ -1,0 +1,7 @@
+{
+  "change": "integrar-openai-directo",
+  "number": 2,
+  "reason": "Revisión detectó reintentos bloqueados, contenedor efímero y ZIP anterior aún cargable tras cambios.",
+  "candidate": "200ea8ffb45a143a8d0d39e00052c857efcd005ce57102ecb87234299b88f365",
+  "date": "2026-12-29T17:02:52.809173+00:00"
+}

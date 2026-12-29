@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Guardar y seleccionar modelos de IA.",
+    "alcance": "Configurador local y chat de texto.",
+    "actores": "Persona que configura y utiliza el chat.",
+    "reglas": "Un nombre por línea, sin duplicados. El chat usa el modelo elegido.",
+    "datos": "Lista de identificadores y modelo anterior.",
+    "excepciones": "Lista vacía, nombres repetidos y configuración anterior.",
+    "escenarios": "Guardar varios nombres, elegir uno y leer la configuración anterior.",
+    "fuentes": "Petición de la persona y configuración existente."
+  },
+  "preguntas": []
+}

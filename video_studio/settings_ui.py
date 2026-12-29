@@ -2,7 +2,7 @@
 from copy import deepcopy
 from html import escape
 
-from nicegui import ui
+from nicegui import run as background, ui
 
 from video_studio import app_settings, narration, prompt_profiles
 from video_studio.fade_colors import picker_color, stored_color
@@ -59,6 +59,8 @@ def create_settings_dialog(preferences, persist, profiles, open_profiles, open_h
     selected_prompt = {"key": "general", "original": None}
     profile_baseline = {}
     opened_preferences = {}
+    opened_ai = {}
+    opened_ai_snapshot = None
     voice_draft = None
 
     def get_field(data, key):
@@ -114,6 +116,41 @@ def create_settings_dialog(preferences, persist, profiles, open_profiles, open_h
             ui.button("Guardar instrucción", on_click=save_prompt)
             ui.button("Restaurar instrucción incluida", on_click=restore_prompt).props("outline")
             ui.button("Cerrar", on_click=prompt_dialog.close).props("flat")
+
+    def ai_values():
+        models = list(dict.fromkeys(line.strip() for line in (ai_models.value or "").splitlines() if line.strip()))
+        return {"mode": ai_mode.value, "base_url": ai_base.value.strip(),
+                "responses_path": ai_route.value.strip(), "containers_path": ai_containers.value.strip(),
+                "auth_header": ai_header.value.strip(), "bearer": ai_bearer.value,
+                "key": ai_key.value, "model": models[0] if models else "", "models": models}
+
+    async def test_ai_connection():
+        from video_studio.openai_creation import CreationError, OpenAICreation
+
+        values = ai_values()
+        test_ai_button.disable()
+        ai_test_status.set_text("Enviando prueba y esperando respuesta…")
+        try:
+            if values["mode"] == "corporate":
+                if not all(values[key] for key in ("base_url", "key", "model")):
+                    raise CreationError("Completa la URL, la clave y el modelo.")
+                client = OpenAICreation(key=values["key"], model=values["model"],
+                    base_url=values["base_url"], responses_path=values["responses_path"],
+                    containers_path=values["containers_path"], auth_header=values["auth_header"],
+                    bearer=values["bearer"])
+            else:
+                client = OpenAICreation(model=values["model"] or None)
+                if not client.key:
+                    raise CreationError("Configura OPENAI_API_KEY en el entorno de Video Studio.")
+            answer = await background.io_bound(client.text_turn, "Responde brevemente con texto.",
+                                               [("user", "Responde únicamente OK.")])
+            ai_test_status.set_text("Conectado · respuesta recibida: " + answer[:200])
+            ai_test_status.classes(replace="text-positive")
+        except (ValueError, OSError, KeyError) as exc:
+            ai_test_status.set_text("Error de conexión · " + str(exc))
+            ai_test_status.classes(replace="text-negative")
+        finally:
+            test_ai_button.enable()
 
     def save_form():
         try:
@@ -174,10 +211,12 @@ def create_settings_dialog(preferences, persist, profiles, open_profiles, open_h
                 error_label.set_text(str(exc))
                 error_label.set_visibility(True)
                 return
-            if persist(updated):
+            connection_values = app_settings.validate_ai_connection(ai_values())
+            if app_settings.save_preferences_with_ai(updated, connection_values, persist,
+                                                    previous_connection=opened_ai, snapshot=opened_ai_snapshot):
                 dialog.close()
                 notify("Configuración guardada", type="positive")
-        except (ValueError, TypeError, KeyError) as exc:
+        except (ValueError, TypeError, KeyError, OSError) as exc:
             notify(str(exc), type="negative")
 
     def update_voice(event):
@@ -189,9 +228,28 @@ def create_settings_dialog(preferences, persist, profiles, open_profiles, open_h
         automatic.container.set_visibility(lang == "auto")
 
     def open_dialog():
+        nonlocal opened_ai_snapshot
         opened_preferences.clear()
         opened_preferences.update(deepcopy(preferences))
         p = preferences["new_project"]
+        try:
+            opened_ai_snapshot = app_settings.ai_connection_snapshot()
+            ai = app_settings.ai_connection()
+        except ValueError as exc:
+            notify(str(exc), type="negative")
+            ai = app_settings.read_default("ai-connection.json")
+        except OSError as exc:
+            notify(str(exc), type="negative")
+            opened_ai_snapshot = None
+            ai = app_settings.read_default("ai-connection.json")
+        opened_ai.clear()
+        opened_ai.update(ai)
+        ai_mode.value = ai["mode"]
+        ai_base.value, ai_route.value = ai["base_url"], ai["responses_path"]
+        ai_containers.value, ai_header.value = ai["containers_path"], ai["auth_header"]
+        ai_bearer.value, ai_key.value = ai["bearer"], ai["key"]
+        ai_models.value = "\n".join(ai["models"] or ([ai["model"]] if ai["model"] else []))
+        ai_test_status.set_text("")
         theme.value, language.value = preferences["theme"], preferences["language"]
         ffmpeg.value = preferences["tools"]["ffmpeg"]
         ffprobe.value = preferences["tools"]["ffprobe"]
@@ -245,6 +303,7 @@ def create_settings_dialog(preferences, persist, profiles, open_profiles, open_h
         "tools": ("Herramientas y carpetas", "folder"),
         "projects": ("Proyectos nuevos", "movie"),
         "preparation": ("Preparación", "auto_awesome"),
+        "ai": ("Conexión de IA", "cloud"),
         "prompts": ("Prompts", "edit"),
     }
     panels, buttons, sections, section_buttons = {}, {}, {}, {}
@@ -253,6 +312,7 @@ def create_settings_dialog(preferences, persist, profiles, open_profiles, open_h
         "tools": "Ejecutables y carpetas de trabajo.",
         "projects": "Valores iniciales para los proyectos que crees.",
         "preparation": "Perfiles y prioridad de los visuales.",
+        "ai": "Conexión local para conversar y generar contenido con IA.",
         "prompts": "Editores de instrucciones y archivos personales.",
     }
 
@@ -356,6 +416,20 @@ def create_settings_dialog(preferences, persist, profiles, open_profiles, open_h
                         control.classes("vs-settings-profile").props('popup-content-class="vs-profile-options"')
                     policy = field("Prioridad de las imágenes", lambda: ui.select(
                         {k: p["title"] for k, p in prompt_profiles.VISUAL_POLICIES.items()}))
+                with ui.column().classes("vs-settings-panel") as panels["ai"]:
+                    ui.label("Conexión de IA").classes("text-lg font-semibold")
+                    ai_mode = field("Tipo de conexión", lambda: ui.select(
+                        {"direct": "OpenAI directo", "corporate": "Middleware corporativo"}))
+                    ai_base = field("URL base del middleware", ui.input)
+                    ai_route = field("Ruta de Responses", ui.input)
+                    ai_containers = field("Ruta de contenedores", ui.input)
+                    ai_header = field("Cabecera de autenticación", ui.input)
+                    ai_bearer = ui.checkbox("Enviar prefijo Bearer")
+                    ai_key = field("Clave del middleware", lambda: ui.input(password=True, password_toggle_button=True))
+                    ai_models = field("Modelos de IA · uno por línea", lambda: ui.textarea().props("rows=4"))
+                    ui.label("La clave se guarda en el archivo local ai-connection.json.").classes("text-sm")
+                    test_ai_button = ui.button("Probar conexión", icon="wifi", on_click=test_ai_connection).props("outline")
+                    ai_test_status = ui.label("").props("role=status aria-live=polite")
                 with ui.column().classes("vs-settings-panel") as panels["prompts"]:
                     ui.label("Prompts").classes("text-lg font-semibold")
                     ui.button("Editar instrucciones", icon="edit", on_click=open_prompt_editor).props("outline")

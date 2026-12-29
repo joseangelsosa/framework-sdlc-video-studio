@@ -1,0 +1,27 @@
+{
+  "candidate": "eb3ae01a94b497e480eafbfb8fd5342a7a37cadfb1e01687cb60d532b57fa7dd",
+  "findings": [
+    {
+      "description": "Faltaba automatizar selección y reapertura desde la interfaz.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "El guardado podía dejar preferencias parcialmente aplicadas.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La conexión anterior podía sobrescribir cambios de otra pestaña o impedir la recuperación de un archivo inválido.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La comparación de restauración podía fallar con saltos de línea de Windows.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_coverage": "c291b6df1d6317c163af5766a88e67ae53122aff2c5176b6365f553e1226f1f7",
+  "qa_notes": "QA contrastó los tres escenarios con pruebas de interfaz NiceGUI simulada y transporte simulado. La revisión técnica verificó fallos de escritura, recuperación, conflictos y saltos de línea Windows simulados. No se probó Windows nativo ni una API real. La protección entre procesos es optimista y no serializa escrituras simultáneas."
+}

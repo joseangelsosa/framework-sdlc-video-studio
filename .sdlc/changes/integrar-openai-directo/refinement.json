@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Integrar en Video Studio el intercambio de preguntas y respuestas con la IA externa y el retorno del mismo ZIP.",
+    "alcance": "Solo planificación. Primera entrega limitada al asistente de imágenes y guion. El flujo de grabaciones se decidirá después. La implementación se reserva para Luna cuando la persona indique que puede comenzar.",
+    "actores": "Persona que prepara el vídeo y el servicio de IA accesible a su conexión.",
+    "reglas": "Usar el prompt actual, mantener el hilo para las aclaraciones, recuperar el ZIP producido por la IA y usar el importador existente.",
+    "datos": "Perfil y prompt, contexto aportado manualmente en texto o archivos, conversación y ZIP vigente.",
+    "excepciones": "Clave o permiso ausente, respuesta solo textual, descarga fallida o ZIP rechazado. Conservar preparación y proyecto abierto.",
+    "escenarios": "Aportar contexto desde el asistente, responder preguntas, descargar y cargar el ZIP real, recuperar un fallo y usar el modo manual.",
+    "fuentes": "Aclaración de la persona, contratos e importadores actuales y documentación oficial de OpenAI en design.md."
+  },
+  "preguntas": []
+}

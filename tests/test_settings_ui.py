@@ -64,7 +64,7 @@ async def settings_flow():
             button = element(ui.button, "label", key)
             panels = sorted((e for e in user.client.elements.values()
                              if isinstance(e, ui.column) and "vs-settings-panel" in e.classes), key=lambda e: e.id)
-            keys = ["General", "Herramientas y carpetas", "Proyectos nuevos", "Preparación", "Prompts"]
+            keys = ["General", "Herramientas y carpetas", "Proyectos nuevos", "Preparación", "Conexión de IA", "Prompts"]
             return (button.props.get("aria-current") == "page"
                     and [e.visible for e in panels] == [k == key for k in keys])
 

@@ -1,0 +1,19 @@
+{
+  "change": "integrar-openai-directo",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-29T17:02:02.993329+00:00",
+  "duration_seconds": 0.387,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "200ea8ffb45a143a8d0d39e00052c857efcd005ce57102ecb87234299b88f365",
+  "candidate_after": "200ea8ffb45a143a8d0d39e00052c857efcd005ce57102ecb87234299b88f365",
+  "local_log": ".sdlc/local/8263bb45-c5a3-4478-b451-23427df7e7aa.log",
+  "type": "generic"
+}

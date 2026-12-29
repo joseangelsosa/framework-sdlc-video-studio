@@ -33,6 +33,8 @@ from video_studio.pronunciation import from_rows, spoken_text
 from video_studio.ripple import toggle_link, toggle_subtitle_link, validate_links
 from video_studio.package_import import MAX_ZIP, create_from_package, image_matches
 from video_studio import ai_package, session_video, video_preparation, prompt_profiles, profile_cards, transcriptions
+from video_studio.openai_creation_ui import open_creation_dialog
+from video_studio.text_chat_ui import open_text_chat
 from video_studio.project import Project, asset_path, store_asset
 from video_studio.project_files import (SessionWorkspace, copy_legacy, editor_state, project_filename,
                                         read_archive, write_archive, new_root)
@@ -239,7 +241,7 @@ def build_editor():
     for issue in config_issues:
         ui.label(issue).classes("text-negative").props("role=alert")
 
-    async def upload_package(event):
+    async def import_image_package(data=None, event=None):
         if state["busy"] or state["closing"]:
             notify("Espera a que termine la operación", type="warning")
             return
@@ -247,7 +249,8 @@ def build_editor():
         begin_operation("Importando proyecto ZIP")
         root = None
         try:
-            data = await event.file.read()
+            if event is not None:
+                data = await event.file.read()
             project, root = await background.io_bound(create_from_package, data, workspace.path)
             await activate(project, root, new=True)
             focus_montage()
@@ -262,6 +265,27 @@ def build_editor():
         finally:
             state["busy"] = False
             content_upload.reset()
+
+    async def upload_package(event):
+        await import_image_package(event=event)
+
+    openai_dialog = None
+    text_chat = None
+
+    def show_text_chat():
+        nonlocal text_chat
+        if text_chat is None:
+            text_chat = open_text_chat(image_prompt, import_image_package)
+        else:
+            text_chat.refresh_connection()
+            text_chat.open()
+
+    def show_openai_dialog():
+        nonlocal openai_dialog
+        if openai_dialog is None:
+            openai_dialog = open_creation_dialog(image_prompt, import_image_package)
+        else:
+            openai_dialog.open()
 
     image_profile = {"id": preferences["preparation"]["image_profile"]
                      if preferences["preparation"]["image_profile"] in prompt_profiles.defaults() else "imagenes"}
@@ -278,6 +302,10 @@ def build_editor():
         with ui.element("div").classes("grid grid-cols-1 md:grid-cols-2 gap-6 w-full"):
             with ui.column().classes("w-full gap-3"):
                 ui.label("1. Prepara el contenido con tu IA").classes("text-lg font-semibold")
+                ui.button(FILE_OPERATIONS["create_openai"].template, icon=FILE_OPERATIONS["create_openai"].icon,
+                          on_click=show_text_chat)
+                ui.button(FILE_OPERATIONS["prepare_ai_zip"].template, icon=FILE_OPERATIONS["prepare_ai_zip"].icon,
+                          on_click=show_openai_dialog).props("outline")
                 ui.label("Copia el prompt y pégalo en tu IA. Responde sus preguntas sobre el vídeo, "
                          "las imágenes y el guion que ya tienes.")
                 ui.button("Copiar prompt", icon="content_copy",

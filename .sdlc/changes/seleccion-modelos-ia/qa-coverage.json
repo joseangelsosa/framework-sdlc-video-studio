@@ -1,0 +1,32 @@
+{
+  "refinement": "4b8ab2231f415284ba67f89b4126934fa85e93ed88a185a388f8563c0282a6b0",
+  "scenarios": {
+    "model-selection::Modelos configurables::Guardar modelos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ai_model_ui.AIModelUITests.test_configure_reopen_and_select_models"
+        }
+      ]
+    },
+    "model-selection::Modelos configurables::Seleccionar modelo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ai_model_ui.AIModelUITests.test_configure_reopen_and_select_models"
+        }
+      ]
+    },
+    "model-selection::Modelos configurables::Configuración anterior": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ai_model_ui.AIModelUITests.test_legacy_model_available_in_chat"
+        }
+      ]
+    }
+  }
+}

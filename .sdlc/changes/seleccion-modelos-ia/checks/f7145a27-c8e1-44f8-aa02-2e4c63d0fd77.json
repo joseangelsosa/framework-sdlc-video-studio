@@ -1,0 +1,19 @@
+{
+  "change": "seleccion-modelos-ia",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-29T17:59:20.974627+00:00",
+  "duration_seconds": 0.318,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "cdbdb5a84b845b44fc7a55922c573ea0353f1b00d7e081f5edbb76be01b3310e",
+  "candidate_after": "cdbdb5a84b845b44fc7a55922c573ea0353f1b00d7e081f5edbb76be01b3310e",
+  "local_log": ".sdlc/local/f7145a27-c8e1-44f8-aa02-2e4c63d0fd77.log",
+  "type": "generic"
+}

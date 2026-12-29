@@ -48,6 +48,8 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 
 | Operación | Icono | Texto |
 |---|---|---|
+| prepare_ai_zip | folder_zip | Preparar ZIP con IA |
+| create_openai | auto_awesome | Crear con OpenAI |
 | create_guided_images | collections | Crear vídeo desde imágenes y guion |
 | download_ai_bundle | folder_zip | Descargar paquetes para IA |
 | download_ai_full | download | Descargar ZIP con vídeo |

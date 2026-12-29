@@ -1,0 +1,7 @@
+{
+  "change": "integrar-openai-directo",
+  "number": 1,
+  "reason": "La suite detectó claves de idioma sin pareja y se ejecutó con Python del sistema sin NiceGUI. Completar catálogo ES y repetir con el entorno del proyecto.",
+  "candidate": "10a4718c7e1c978527d9f047e4f02aeaa127cdfe91e19c182190031265341a32",
+  "date": "2026-12-29T17:01:21.658012+00:00"
+}

@@ -60,6 +60,8 @@ OPERATIONS = {
 
 # Las operaciones de archivo pertenecen a la sesión y no al historial reversible.
 FILE_OPERATIONS = {
+    "prepare_ai_zip": Operation("folder_zip", "Preparar ZIP con IA"),
+    "create_openai": Operation("auto_awesome", "Crear con OpenAI"),
     "create_guided_images": Operation("collections", "Crear vídeo desde imágenes y guion"),
     "download_ai_bundle": Operation("folder_zip", "Descargar paquetes para IA"),
     "download_ai_full": Operation("download", "Descargar ZIP con vídeo"),

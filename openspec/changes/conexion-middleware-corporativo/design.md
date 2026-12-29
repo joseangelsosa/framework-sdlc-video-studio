@@ -1,0 +1,20 @@
+## Recorrido
+
+1. La persona abre el chat de creación desde imágenes y guion, elige un modelo configurado y completa la conversación. La interfaz distingue **Generar ZIP con ilustraciones**, que produce gráficos a partir de formas, y la acción de generación remota existente. La elección del modo es explícita. Si el gateway falla al generar imágenes nativas, la interfaz indica la etapa y mantiene disponible el modo ilustrado para que la persona lo elija.
+2. En modo ilustrado, capturar el modelo, las instrucciones del perfil y los mensajes aprobados al iniciar. Invocar Responses en la URL corporativa configurada con una función específica que recibe el contrato v2 y una descripción gráfica por archivo. El modelo propone datos. Una función local de la aplicación interpreta sus argumentos. Indicar en la petición que el entregable lo publica Video Studio.
+3. Validar el nombre de la función, la cantidad de llamadas y sus argumentos. Comprobar la correspondencia exacta entre los nombres de imagen distintos del contrato y las ilustraciones recibidas. Reutilizar una sola imagen si las cortinillas de apertura y cierre la referencian. Rechazar nombres ajenos al contrato, duplicados incompatibles, esquemas inesperados y valores fuera de límites. Acotar llamadas, tamaño de argumentos, bloques, formas y dimensiones conforme a los límites del importador y del renderizador. Registrar los límites elegidos en pruebas.
+4. Dibujar con Pillow mediante un conjunto acotado de formas y colores, sobre un lienzo 16:9. Usar nombres PNG compatibles con el importador. Los datos del modelo no autorizan acceso a rutas, URLs, comandos ni ejecución de código. La interfaz identifica la salida de esta primera entrega como ilustraciones geométricas.
+5. Serializar `AIDT_Video.json` y los PNG en el ZIP. Reutilizar el validador real del importador antes de habilitar descarga y carga. El archivo publicado debe ser el mismo que se validó. Si el protocolo necesita una confirmación tras ejecutar la función, devolver al modelo únicamente el estado de la operación y los nombres de archivo. El éxito local depende de la validación del ZIP.
+6. Si una etapa falla, conservar los mensajes, invalidar cualquier ZIP anterior, reactivar los controles y permitir reintentar. Mostrar si falló la llamada, la validación de datos, el dibujo o el empaquetado. Para errores HTTP mostrar la etapa, método, ruta sin consulta y código de estado. Excluir credenciales, cabeceras, prompts y respuestas completas. Invalidar también el ZIP al continuar la conversación o cambiar de modelo. Mantener el historial al cambiar solo de modelo y el aislamiento al cambiar de proveedor o conexión.
+
+## Compatibilidad
+
+La configuración instalada de URL, ruta de Responses, autenticación y modelos sigue siendo válida. El modo ilustrado utiliza esa misma configuración y funciona sin ruta de contenedores operativa. La configuración de contenedores sigue disponible para proveedores compatibles con generación remota. Mantener los recorridos directo y manual, la selección de modelos y el formato de importación existente. Usar el identificador seleccionado en cada petición, aunque el gateway devuelva otro alias.
+
+## Patrones de diseño
+
+Usar un adaptador de Responses separado del renderizador y empaquetador deterministas. La interfaz coordina la generación y presenta su estado. Reutilizar el adaptador, las validaciones del contrato y el importador actuales donde aplique. Comprobar la separación con pruebas de transporte simulado y del empaquetador sin red.
+
+## Verificación
+
+Simular los resultados HTTP y las llamadas a función y recorrer el flujo completo de interfaz. Verificar que el modo ilustrado usa únicamente la ruta de Responses y que cada PNG se decodifica y corresponde a su entrada. Probar también el recorrido remoto con transporte simulado. Tras implementar, repetir un piloto con datos sintéticos, la conexión corporativa y el botón real. Descargar el ZIP y cargarlo en el editor para confirmar guion e ilustraciones.

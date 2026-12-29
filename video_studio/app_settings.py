@@ -62,7 +62,7 @@ def write(name, data, directory=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = None
     try:
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=path.parent, delete=False) as stream:
             temp = Path(stream.name)
             json.dump(data, stream, ensure_ascii=False, indent=2)
             stream.write("\n")
@@ -202,3 +202,112 @@ def language_catalog(language):
         for field in ("title", "category", "body")) for item in result["help"].values()):
         raise ValueError("Ayuda traducida inválida")
     return result
+
+
+def ai_connection(directory=None):
+    """Configuración de conexión local, independiente de proyectos y perfiles."""
+    location = Path(directory) if directory is not None else config_directory()
+    if not (location / "ai-connection.json").exists():
+        return read_default("ai-connection.json")
+    data = read("ai-connection.json", directory)
+    if not isinstance(data, dict):
+        raise ValueError("Configuración de IA inválida.")
+    result = merge(read_default("ai-connection.json"), data)
+    if (any(not isinstance(result[key], str) for key in
+            ("mode", "base_url", "responses_path", "containers_path", "auth_header", "key", "model"))
+            or result["mode"] not in ("direct", "corporate")
+            or type(result["bearer"]) is not bool
+            or not isinstance(result["models"], list)
+            or any(not isinstance(model, str) or not model.strip() for model in result["models"])):
+        raise ValueError("Configuración de IA inválida.")
+    if not result["models"] and result["model"]:
+        result["models"] = [result["model"]]
+    return result
+
+
+def validate_ai_connection(data):
+    from video_studio.openai_creation import OpenAICreation
+
+    models = data.get("models", [])
+    if not isinstance(models, list) or any(not isinstance(model, str) or not model.strip() for model in models):
+        raise ValueError("Lista de modelos inválida.")
+    data = {**data, "models": list(dict.fromkeys(model.strip() for model in models))}
+    if data["models"]:
+        data["model"] = data["models"][0]
+    if data["mode"] not in ("direct", "corporate"):
+        raise ValueError("Modo de conexión inválido.")
+    if data["mode"] == "corporate" and any(data[field] for field in ("base_url", "key", "model")):
+        if not all(data[field] for field in ("base_url", "key", "model")):
+            raise ValueError("Completa la URL, la clave y el modelo de IA.")
+        OpenAICreation(key=data["key"], model=data["model"], base_url=data["base_url"],
+                       responses_path=data["responses_path"], containers_path=data["containers_path"],
+                       auth_header=data["auth_header"], bearer=data["bearer"])
+    return data
+
+
+def save_ai_connection(data, directory=None):
+    data = validate_ai_connection(data)
+    # write usa un archivo temporal privado y sustitución atómica.
+    write("ai-connection.json", data, directory)
+
+
+def ai_connection_snapshot(directory=None):
+    location = Path(directory) if directory is not None else config_directory()
+    path = location / "ai-connection.json"
+    return path.read_bytes() if path.exists() else None
+
+
+def save_preferences_with_ai(preferences, connection, persist, directory=None,
+                             previous_connection=None, snapshot=None):
+    """Guarda la conexión antes de confirmar preferencias y la restaura si fallan."""
+    location = Path(directory) if directory is not None else config_directory()
+    path = location / "ai-connection.json"
+    connection = validate_ai_connection(connection)
+    if previous_connection is None:
+        previous_connection = ai_connection(directory)
+    if connection == previous_connection:
+        return persist(preferences)
+    previous = ai_connection_snapshot(directory)
+    try:
+        current = ai_connection(directory)
+    except ValueError:
+        if previous != snapshot:
+            raise ValueError("La conexión cambió en otra pestaña. Vuelve a abrir la configuración.")
+        current = previous_connection
+    connection = validate_ai_connection(merge_settings_changes(previous_connection, connection, current))
+    if connection == current and previous == snapshot:
+        return persist(preferences)
+    save_ai_connection(connection, directory)
+    written = (json.dumps(connection, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+    def restore():
+        try:
+            actual = ai_connection_snapshot(directory)
+        except OSError as exc:
+            raise OSError("No se pudo comprobar la conexión tras fallar el guardado.") from exc
+        if actual != written:
+            raise OSError("La conexión cambió durante el guardado. Se conserva el cambio más reciente.")
+        try:
+            if previous is None:
+                path.unlink(missing_ok=True)
+            else:
+                temp = None
+                try:
+                    with tempfile.NamedTemporaryFile(dir=location, delete=False) as stream:
+                        temp = Path(stream.name)
+                        stream.write(previous)
+                    temp.replace(path)
+                finally:
+                    if temp:
+                        temp.unlink(missing_ok=True)
+        except OSError as exc:
+            raise OSError("No se pudo restaurar la conexión de IA tras fallar el guardado.") from exc
+
+    try:
+        saved = persist(preferences)
+    except Exception:
+        restore()
+        raise
+    if not saved:
+        restore()
+    return saved

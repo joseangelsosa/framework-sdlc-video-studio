@@ -1,0 +1,13 @@
+{
+  "huella": "0dfac9bff2a13b8bd88a88788aa0252118e8778ec0117cdb5fdf7070f7564db7",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La primera entrega se limita a imágenes y guion con contexto aportado manualmente dentro de Video Studio.",
+    "reglas": "Se usa el prompt vigente, se conservan perfil y adjuntos en las aclaraciones y se exige un ZIP real producido por la IA con carga explícita.",
+    "escenarios": "Texto y archivos aportados, aclaraciones, recuperación del ZIP real y carga explícita por el importador vigente.",
+    "excepciones": "Se cubren permisos, cancelación, descarga fallida, paquete inválido y preparación cambiada.",
+    "coherencia": "Diseño y tareas prueban la transferencia completa de imágenes al ZIP sin sustituir el contrato ni el importador."
+  }
+}

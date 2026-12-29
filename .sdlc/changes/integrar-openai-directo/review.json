@@ -1,0 +1,11 @@
+{
+  "candidate": "5e66df90364d4c07e1511ef82aacb27a5a0e89361e27bcbb038d5dc706b0ab4a",
+  "findings": [
+    {
+      "description": "Piloto real y recorrido completo en interfaz pendientes de una clave API autorizada. La transferencia de imágenes y el ZIP se han probado con respuestas simuladas.",
+      "blocking": true,
+      "resolved": false
+    }
+  ],
+  "qa_notes": "289 pruebas unitarias superadas y OpenSpec válido. Se corrigieron los defectos de credenciales, contenedor, reintento, ZIP obsoleto y catálogo. Pendiente comprobar la interfaz y la API real."
+}
