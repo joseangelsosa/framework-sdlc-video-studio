@@ -1,0 +1,47 @@
+{
+  "refinement": "dbd05288848bd5b7368427aba2809ff9951aa4d97ba06deb66d1e34d03a5b7bd",
+  "candidate": "96bb825085f08839c7c232681fa4f2eb3a36f9dd2d0b87745722060a8d345b77",
+  "scenarios": {
+    "header-actions::Botones de cabecera::Abrir acciones": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prototype_header_icons.HeaderIconTests.test_actions_have_icons_and_accessible_names"
+        }
+      ]
+    },
+    "header-actions::Botones de cabecera::Ventana estrecha": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prototype_header_icons.HeaderIconTests.test_shared_size_and_keyboard_help"
+        }
+      ]
+    },
+    "header-actions::Botones de cabecera::Identificar con teclado y puntero": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_prototype_header_icons.HeaderIconTests.test_actions_have_icons_and_accessible_names"
+        },
+        {
+          "check": "unit",
+          "id": "test_prototype_header_icons.HeaderIconTests.test_shared_size_and_keyboard_help"
+        }
+      ]
+    }
+  },
+  "browser_evidence": {
+    "script": "prototypes/ux-modernization/verify-header-icons.cjs",
+    "result": "passed",
+    "widths": [
+      1440,
+      390,
+      320
+    ],
+    "notes": "QA adicional verificó ocho anchos, teclado, paneles, tema y ayudas dentro de la ventana."
+  }
+}

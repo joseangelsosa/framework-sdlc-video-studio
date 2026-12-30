@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-ux-modernization",
+  "number": 1,
+  "reason": "Corregir desplazamiento en ventanas bajas y activación por teclado detectados por QA en el prototipo.",
+  "candidate": "d3e9b7f63b560065a1226869b4448a27c89c3a5e83c1db2311fce4ad65b49619",
+  "date": "2026-12-30T08:18:12.255496+00:00"
+}

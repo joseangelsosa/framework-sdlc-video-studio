@@ -1,0 +1,13 @@
+{
+  "huella": "9b00ac079daa8a39ece631259abb000aa02610ddc0710c5dd1601743d41ac646",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Prototipo aislado, pistas y acciones superiores solicitadas.",
+    "reglas": "Visibilidad silencia cada pista sin cambiar su nivel ni el reloj. Ocultar elimina la selección invisible y la simulación refleja la mezcla. Las nuevas selecciones también excluyen pistas ocultas.",
+    "escenarios": "Silenciar y restaurar, ajustar escala, acceder a cabecera y seleccionar varios clips con Shift. Distinguir volumen de visibilidad en Audio vídeo y Música.",
+    "excepciones": "Volumen cero, audio inaccesible y ventana estrecha.",
+    "coherencia": "Exportación simulada e integración pendiente."
+  }
+}

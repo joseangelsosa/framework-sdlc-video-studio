@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-track-monitoring",
+  "number": 1,
+  "reason": "Revisión técnica detectó reprogramación global al silenciar una pista; se requiere control individual de ganancias.",
+  "candidate": "bec5f4215046047d4bedf08e977cf496ef241a5477b6f879cf34f43bc0384ac7",
+  "date": "2026-12-30T13:39:42.811029+00:00"
+}

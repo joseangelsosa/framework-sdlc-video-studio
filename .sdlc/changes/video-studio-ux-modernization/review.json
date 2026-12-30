@@ -1,0 +1,27 @@
+{
+  "candidate": "9ed4a96100e3f53833b9023018802fbbbb6fc1b6341b73341b7e9d7e4574a0e9",
+  "reviewer": "principal",
+  "findings": [
+    {
+      "description": "Faltaban acciones específicas de pistas y entradas a modales de configuración. Se incorporaron y se verificaron en Chrome.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "QA identificó enlaces, confirmaciones, historial y rutas contextuales incompletos. Se añadieron y se comprobaron los recorridos principales.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Se separaron preferencias de proyectos nuevos y volúmenes del montaje. Se conservaron borradores al cambiar de narración.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La vista móvil comprimía el visor. Se ajustó la relación de aspecto y la altura de la línea temporal.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_notes": "QA revisó el inventario del prototipo y señaló omisiones corregidas. Playwright verificó la interfaz de ejemplo. La matriz formal de integración y las pruebas multimedia reales siguen pendientes."
+}

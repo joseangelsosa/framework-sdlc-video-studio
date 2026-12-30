@@ -1,0 +1,19 @@
+{
+  "change": "video-studio-ux-modernization",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-30T09:23:40.575536+00:00",
+  "duration_seconds": 0.675,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "5ebc18350dafb1482a7727e07994500a5a931e14c9595538afac138a1eb0db36",
+  "candidate_after": "5ebc18350dafb1482a7727e07994500a5a931e14c9595538afac138a1eb0db36",
+  "local_log": ".sdlc/local/260ac1c6-7bf9-4b5c-866e-091d2ffe9a12.log",
+  "type": "generic"
+}

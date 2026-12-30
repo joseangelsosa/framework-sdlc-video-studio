@@ -1,0 +1,23 @@
+{
+  "candidate": "2473f3964ddcc05d4bcb5296d6ed49ee6f912bc6e36a01ab965c0cef2c147428",
+  "reviewer": "principal",
+  "qa_coverage": "adbf8ac71925d5c8cad377a7d0307488b1ebc73fdbd0b03a46d2d20b12d3b0f8",
+  "qa_notes": "Revisión de los seis escenarios con cuatro suites Chrome y sondas de ganancias, tamaños y reloj. Se corrigieron reinicios de audio y selección invisible. La aceptación visual y auditiva queda pendiente.",
+  "findings": [
+    {
+      "description": "Se corrigió la reprogramación global de audio al cambiar visibilidad.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Se eliminó la selección invisible al añadir recursos a pistas ocultas.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Las suites de navegador no producen informes estructurados para el gate SDLC.",
+      "blocking": true,
+      "resolved": false
+    }
+  ]
+}

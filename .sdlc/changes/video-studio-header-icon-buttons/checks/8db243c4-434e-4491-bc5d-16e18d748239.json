@@ -1,0 +1,19 @@
+{
+  "change": "video-studio-header-icon-buttons",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-30T13:53:52.659882+00:00",
+  "duration_seconds": 0.603,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "96bb825085f08839c7c232681fa4f2eb3a36f9dd2d0b87745722060a8d345b77",
+  "candidate_after": "96bb825085f08839c7c232681fa4f2eb3a36f9dd2d0b87745722060a8d345b77",
+  "local_log": ".sdlc/local/8db243c4-434e-4491-bc5d-16e18d748239.log",
+  "type": "generic"
+}

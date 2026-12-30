@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-track-monitoring",
+  "number": 2,
+  "reason": "Revisión técnica detectó selección invisible al añadir recursos a una pista oculta.",
+  "candidate": "956aadaae58ea6e635b743ec35ef93de1283fcdc62712ca283fee23620e0a0fd",
+  "date": "2026-12-30T13:44:46.244249+00:00"
+}

@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-header-icon-buttons",
+  "number": 1,
+  "reason": "Revisión detectó ausencia de ayuda visual al enfocar con teclado.",
+  "candidate": "d8d47c6fa5c991cd53935b7769e6fa95589d59763e483c01d9a74109d4a385cd",
+  "date": "2026-12-30T13:51:20.204995+00:00"
+}

@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-header-icon-buttons",
+  "number": 2,
+  "reason": "QA detectó ayuda contextual recortada en ventanas estrechas.",
+  "candidate": "2e1a15ea96a8b1d4962d6931220d93628479de651bc7727237d59af9b40cda7c",
+  "date": "2026-12-30T13:52:39.811744+00:00"
+}

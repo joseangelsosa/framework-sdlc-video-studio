@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Mejorar la monitorización y el espacio del prototipo.",
+    "alcance": "Prototipo local de pistas e historial. Cabecera y opciones siempre visibles.",
+    "actores": "Persona que revisa el montaje.",
+    "reglas": "El ojo silencia la pista oculta, recupera su volumen al mostrarla y no detiene el reloj.",
+    "datos": "Visibilidad, niveles, escala temporal e historial.",
+    "excepciones": "Audio no disponible, pantalla estrecha y volumen cero.",
+    "escenarios": "Silenciar y restaurar durante play, ajustar zoom y revisar historial. Acceso a todas las opciones de cabecera en ventanas estrechas. Seleccionar, deseleccionar y mover varios clips con Shift y clic. Distinguir ojo y altavoz en cada pista.",
+    "fuentes": "Petición de la persona y prototipo local."
+  },
+  "preguntas": []
+}

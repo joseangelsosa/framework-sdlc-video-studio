@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Corregir audio y distribución del prototipo.",
+    "alcance": "Prototipo local y ayuda, sin integración.",
+    "actores": "Persona que valida la edición audiovisual.",
+    "reglas": "La visibilidad no detiene la reproducción. Historial fijo a la derecha. Narración y música locales.",
+    "datos": "Muestras WAV, pistas, reloj y panel de historial.",
+    "excepciones": "Audio inaccesible, ventana estrecha y pistas ocultas.",
+    "escenarios": "Reproducir, buscar, ocultar pistas, ajustar zoom.",
+    "fuentes": "Petición y captura de la persona, prototipo local y música incluida en media."
+  },
+  "preguntas": []
+}

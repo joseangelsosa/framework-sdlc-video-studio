@@ -1,0 +1,103 @@
+{
+  "refinement": "9b00ac079daa8a39ece631259abb000aa02610ddc0710c5dd1601743d41ac646",
+  "candidate": "2473f3964ddcc05d4bcb5296d6ed49ee6f912bc6e36a01ab965c0cef2c147428",
+  "qa_notes": "Cuatro suites Chrome superadas y comprobaciones exploratorias de las tres pistas. Los scripts de navegador no emiten informes SDLC estructurados.",
+  "scenarios": {
+    "track-monitoring::Monitorización de pistas::Silenciar y restaurar": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "path": "prototypes/ux-modernization/verify-workspace.cjs",
+          "line": 64,
+          "state": "passed",
+          "verifies": "Los nodos de audio de Narración pasan a cero y recuperan su ganancia sin detener otras fuentes."
+        }
+      ],
+      "verified": "partial",
+      "gaps": [
+        "Falta informe estructurado compatible con SDLC."
+      ]
+    },
+    "track-monitoring::Espacio de revisión::Revisar espacio": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "path": "prototypes/ux-modernization/verify-workspace.cjs",
+          "line": 44,
+          "state": "passed",
+          "verifies": "Historial lateral, regla de 32 segundos y montaje de 18 segundos."
+        }
+      ],
+      "verified": "partial",
+      "gaps": [
+        "Falta informe estructurado compatible con SDLC."
+      ]
+    },
+    "track-monitoring::Acciones de cabecera::Acceder a opciones": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "path": "prototypes/ux-modernization/verify-workspace.cjs",
+          "line": 28,
+          "state": "passed",
+          "verifies": "Botones de cabecera accesibles en escritorio y móvil."
+        }
+      ],
+      "verified": "partial",
+      "gaps": [
+        "Falta informe estructurado compatible con SDLC."
+      ]
+    },
+    "track-monitoring::Selección múltiple::Seleccionar varios": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "path": "prototypes/ux-modernization/verify-workspace.cjs",
+          "line": 15,
+          "state": "passed",
+          "verifies": "Shift alterna clips y el arrastre desplaza la selección."
+        }
+      ],
+      "verified": "partial",
+      "gaps": [
+        "Falta informe estructurado compatible con SDLC."
+      ]
+    },
+    "track-monitoring::Iconos de volumen::Distinguir controles": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "path": "prototypes/ux-modernization/verify-workspace.cjs",
+          "line": 55,
+          "state": "passed",
+          "verifies": "Un altavoz por pista abre volumen sin cambiar el ojo."
+        }
+      ],
+      "verified": "partial",
+      "gaps": [
+        "Falta informe estructurado compatible con SDLC."
+      ]
+    },
+    "track-monitoring::Selección y simulación coherentes::Ocultar una selección": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "path": "prototypes/ux-modernization/verify-workspace.cjs",
+          "line": 49,
+          "state": "passed",
+          "verifies": "Ocultar elimina la selección; añadir a una pista oculta no selecciona el nuevo clip. La exportación simulada omite la pista silenciada."
+        }
+      ],
+      "verified": "partial",
+      "gaps": [
+        "Falta informe estructurado compatible con SDLC."
+      ]
+    }
+  }
+}

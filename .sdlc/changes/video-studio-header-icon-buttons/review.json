@@ -1,0 +1,18 @@
+{
+  "candidate": "96bb825085f08839c7c232681fa4f2eb3a36f9dd2d0b87745722060a8d345b77",
+  "reviewer": "principal",
+  "qa_coverage": "934041e1eb580d1b137a7b03aabd8fe6ee6f715369f53acec0c5c630d27dad76",
+  "qa_notes": "Dos pruebas unitarias de contrato HTML/CSS y comprobaciones Chrome. QA verificó ocho anchos y navegación por teclado. Se resolvieron la ausencia de ayuda por teclado y el recorte de Configuración en móvil.",
+  "findings": [
+    {
+      "description": "Ayuda contextual ausente al enfocar con teclado. Corregida con focus-visible.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Ayuda recortada en ventanas estrechas. Anclaje corregido y verificado.",
+      "blocking": true,
+      "resolved": true
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-editing-refinements",
+  "number": 1,
+  "reason": "Revisión detectó solapamiento al añadir música, reproducción tras deshacer, inserción hacia la derecha y límites y aplicación de frases.",
+  "candidate": "bee8a18fa5cbba28f4a01066c731299de21b65c69a717c87c39b46a08b914885",
+  "date": "2026-12-30T12:25:43.203856+00:00"
+}

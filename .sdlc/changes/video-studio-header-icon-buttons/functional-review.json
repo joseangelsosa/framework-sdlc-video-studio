@@ -1,0 +1,13 @@
+{
+  "huella": "dbd05288848bd5b7368427aba2809ff9951aa4d97ba06deb66d1e34d03a5b7bd",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Solo cabecera del prototipo y ayuda.",
+    "reglas": "Mismas acciones e iconos, tamaño común y nombres accesibles.",
+    "escenarios": "Activación de cinco paneles y ventana estrecha.",
+    "excepciones": "Foco de teclado y ajuste de línea en pantallas pequeñas.",
+    "coherencia": "El tema usa el mismo tamaño. El resto del prototipo está validado por la persona."
+  }
+}

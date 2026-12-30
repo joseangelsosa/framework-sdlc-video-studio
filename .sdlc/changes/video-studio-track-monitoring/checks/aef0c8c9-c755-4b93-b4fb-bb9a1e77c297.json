@@ -1,0 +1,19 @@
+{
+  "change": "video-studio-track-monitoring",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-30T13:45:54.355165+00:00",
+  "duration_seconds": 0.602,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "2473f3964ddcc05d4bcb5296d6ed49ee6f912bc6e36a01ab965c0cef2c147428",
+  "candidate_after": "2473f3964ddcc05d4bcb5296d6ed49ee6f912bc6e36a01ab965c0cef2c147428",
+  "local_log": ".sdlc/local/aef0c8c9-c755-4b93-b4fb-bb9a1e77c297.log",
+  "type": "generic"
+}
