@@ -1,0 +1,13 @@
+{
+  "huella": "96cba08f8aa4ca8fa7d4ca2291b70d82be6bd418bbd07e8dc89854bbe0675d98",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Modernización del espacio de edición y prototipo aislado. La mejora adicional de controles de configuración se registra en video-studio-settings-controls.",
+    "reglas": "Se conservan formatos, operaciones y motores.",
+    "escenarios": "Paneles, selección, movimiento, recorte, zoom, reproducción y proyectos.",
+    "excepciones": "Límites de edición, cancelación y recursos ausentes.",
+    "coherencia": "La integración espera aceptación visual."
+  }
+}

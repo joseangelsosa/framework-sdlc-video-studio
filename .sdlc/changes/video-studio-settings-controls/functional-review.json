@@ -1,0 +1,13 @@
+{
+  "huella": "4312454cc7b3aaa39edd10a6a54d3d793c02375eb32b155c38f36dfdd15d06cc",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Controles del modal de proyectos nuevos en el prototipo.",
+    "reglas": "Guardar valida todas las secciones y cancelar descarta el borrador.",
+    "escenarios": "Ajustar, previsualizar, restaurar, guardar y cancelar.",
+    "excepciones": "Campos vacíos, fuera de rango y muestra de audio no disponible.",
+    "coherencia": "La integración real espera aceptación y conserva formatos y motores."
+  }
+}

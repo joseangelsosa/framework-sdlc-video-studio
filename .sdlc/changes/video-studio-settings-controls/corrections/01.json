@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-settings-controls",
+  "number": 1,
+  "reason": "Corregir validación entre secciones y sincronización de controles detectadas por QA.",
+  "candidate": "0304bb2271683e62826830065320630547d76502c06813048ded356098c4d343",
+  "date": "2026-12-30T09:25:10.858856+00:00"
+}

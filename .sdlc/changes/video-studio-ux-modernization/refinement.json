@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Modernizar la experiencia de edición y validar una distribución interactiva antes de integrarla.",
+    "alcance": "Espacio adaptable, visor, inspector, pistas, diseño, temas y productividad. Prototipo aislado seguido de integración tras aceptación.",
+    "actores": "Persona que edita un proyecto audiovisual local.",
+    "reglas": "Conservar formatos, importación, exportación, motores, reglas de edición y precisión de fotogramas. Mantener funcionamiento local.",
+    "datos": "Proyectos existentes, recursos, selección, pistas, tiempos, vínculos y preferencias de tema.",
+    "excepciones": "Ventanas pequeñas, recursos ausentes, operaciones en curso, edición deshabilitada sin proyecto y límites de movimiento.",
+    "escenarios": "Ajustar paneles, seleccionar y editar clips, navegar y reproducir, cambiar tema y abrir y exportar proyectos existentes.",
+    "fuentes": "Petición de modernización, alcance funcional, ui.py, timeline_view.py, waveform.py, live_preview.js y documentación tecnológica citada en design.md."
+  },
+  "preguntas": []
+}

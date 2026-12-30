@@ -1,0 +1,22 @@
+{
+  "candidate": "2f7211498cea699f45dd2dd4b0ae50c3ec4b9fc6bd94f503c45095ba2fe49aa7",
+  "reviewer": "principal",
+  "findings": [
+    {
+      "description": "La validación de campos de otras secciones podía omitirse. Ahora se valida el borrador y se enfoca el campo inválido.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Las tarjetas de resolución podían desincronizarse. Se sincronizan con el selector.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Las velocidades ocultas podían cambiar el idioma al guardar. Se valida el modo activo y se restauran valores ocultos inválidos.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_notes": "QA revisó los controles y señaló casos corregidos con pruebas Playwright. La escucha usa una muestra sintética española y aplica volumen y velocidad durante la reproducción. La integración real sigue pendiente."
+}

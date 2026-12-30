@@ -1,0 +1,19 @@
+{
+  "change": "video-studio-settings-controls",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-30T09:26:49.353772+00:00",
+  "duration_seconds": 0.615,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "7c799cc73f8168a76e61a8606dde2b6811ec878be4d37bc30ece796287ab43ec",
+  "candidate_after": "7c799cc73f8168a76e61a8606dde2b6811ec878be4d37bc30ece796287ab43ec",
+  "local_log": ".sdlc/local/6456f3b5-4fad-4cb5-bc29-42f02f82b788.log",
+  "type": "generic"
+}

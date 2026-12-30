@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Mejorar los controles de valores del modal de configuración.",
+    "alcance": "Prototipo aislado de Proyectos nuevos, con muestra y restauración por sección. Cambio solicitado tras la revisión visual de video-studio-ux-modernization.",
+    "actores": "Persona que configura valores para proyectos nuevos.",
+    "reglas": "Deslizador y campo preciso sincronizados. Guardar valida todas las secciones. Cancelar descarta el borrador. El proyecto abierto no cambia.",
+    "datos": "Resolución, escala, colores, niveles, subtítulos, voz y activación de pistas.",
+    "excepciones": "Valores vacíos o fuera de rango, audio de muestra no disponible y cambio de sección.",
+    "escenarios": "Ajustar, previsualizar, restaurar, guardar o cancelar con valores válidos e inválidos.",
+    "fuentes": "Petición del usuario, prototypes/ux-modernization/panels.js, video_studio/settings_ui.py y video_studio/voice_settings_ui.py."
+  },
+  "preguntas": []
+}
