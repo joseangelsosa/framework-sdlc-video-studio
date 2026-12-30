@@ -1,0 +1,259 @@
+{
+  "refinement": "67e7cb2f1c4d86864bcc0b2bce65c44f0f4b99f8c4981668f92d6402b5034e18",
+  "candidate": "47118b6c60d98e9f36c0644c0b0599bc126e254fe8c13b5a8dff756bc6b90aca",
+  "qa_notes": "Ficha v4 con revisión funcional vigente (ready, sin_dudas) y sin preguntas ni decisiones críticas con identificador. Se contrastaron además las decisiones de diseño sobre recursos locales, separación de visibilidad y mezcla, y panel fuera del área desplazable. La especificación no detalla los resultados esperados con muestras inaccesibles, el seguimiento del cursor ni el criterio de acceso en ventanas estrechas. La inteligibilidad en español, la mezcla perceptual y la aceptación visual y auditiva siguen pendientes de revisión humana.",
+  "evidence": {
+    "browser": {
+      "runner": "Playwright con Chrome sin interfaz y servidor efímero en loopback",
+      "candidate_before": "47118b6c60d98e9f36c0644c0b0599bc126e254fe8c13b5a8dff756bc6b90aca",
+      "candidate_after": "47118b6c60d98e9f36c0644c0b0599bc126e254fe8c13b5a8dff756bc6b90aca",
+      "limitation": "Los scripts ejecutan aserciones secuenciales y emiten un resultado global. No hay identificadores de prueba ni un informe estructurado compatible con SDLC. Las listas tests se mantienen vacías para no acreditar evidencia inexistente.",
+      "results": [
+        {
+          "path": "prototypes/ux-modernization/verify-audio-history.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "Audio, visibilidad e historial lateral verificados en Chrome."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "Ajustes de montaje verificados en Chrome."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "Prototipo verificado en Chrome."
+        }
+      ]
+    },
+    "exploratory": {
+      "runner": "Playwright con Chrome sin interfaz, pruebas efímeras ejecutadas desde entrada estándar",
+      "candidate_before": "47118b6c60d98e9f36c0644c0b0599bc126e254fe8c13b5a8dff756bc6b90aca",
+      "candidate_after": "47118b6c60d98e9f36c0644c0b0599bc126e254fe8c13b5a8dff756bc6b90aca",
+      "exit_code": 0,
+      "limitation": "Comprobaciones ejecutadas durante la revisión sin persistir un script de regresión ni producir IDs estructurados.",
+      "results": [
+        {
+          "scenario": "audio-workspace::Visibilidad independiente::Ocultar pistas",
+          "executed": true,
+          "state": "passed",
+          "verifies": "Desactivar subtítulos, música y audio de vídeo durante reproducción. Ocultar Narración conserva fuentes. El cursor llega automáticamente a 18 s y el control vuelve a Reproducir sin búsqueda posterior."
+        },
+        {
+          "scenario": "audio-workspace::Audio comprensible::Reproducir",
+          "executed": true,
+          "state": "passed",
+          "verifies": "Abortar voz muestra un aviso y mantiene la música programada y el reloj activo."
+        },
+        {
+          "scenario": "audio-workspace::Audio comprensible::Reproducir",
+          "executed": true,
+          "state": "passed",
+          "verifies": "Abortar ambas muestras muestra un aviso y mantiene el reloj activo sin iniciar fuentes."
+        },
+        {
+          "scenario": "audio-workspace::Historial lateral::Cambiar distribución",
+          "executed": true,
+          "state": "passed",
+          "verifies": "A 720 × 900 px, el historial está a la derecha y conserva x y ancho con zoom, desplazamiento horizontal y seguimiento del cursor. La primera entrada es visible tras desplazar la página verticalmente."
+        },
+        {
+          "scenario": "audio-workspace::Historial lateral::Cambiar distribución",
+          "executed": true,
+          "state": "passed",
+          "verifies": "A 390 × 900 px, el historial está a la derecha y conserva x y ancho con zoom, desplazamiento horizontal y seguimiento del cursor. La primera entrada es visible tras desplazar la página verticalmente."
+        }
+      ]
+    },
+    "unit": {
+      "report": ".sdlc/changes/video-studio-audio-history-fix/checks/cdf0515c-8f36-4664-8fd3-9d90d2651367.json",
+      "state": "passed",
+      "candidate": "47118b6c60d98e9f36c0644c0b0599bc126e254fe8c13b5a8dff756bc6b90aca",
+      "candidate_after": "47118b6c60d98e9f36c0644c0b0599bc126e254fe8c13b5a8dff756bc6b90aca",
+      "discovered": 285,
+      "executed": 285,
+      "passed": 285,
+      "skipped": 0,
+      "failed": 0,
+      "limitation": "Los IDs son de unittest y no corresponden a aserciones de navegador."
+    },
+    "openspec": {
+      "report": ".sdlc/changes/video-studio-audio-history-fix/checks/a957b4db-70ef-4cb6-a034-db37cae08402.json",
+      "state": "passed",
+      "candidate": "47118b6c60d98e9f36c0644c0b0599bc126e254fe8c13b5a8dff756bc6b90aca",
+      "candidate_after": "47118b6c60d98e9f36c0644c0b0599bc126e254fe8c13b5a8dff756bc6b90aca",
+      "limitation": "La comprobación genérica valida estructura y requisitos OpenSpec."
+    }
+  },
+  "scenarios": {
+    "audio-workspace::Audio comprensible::Reproducir": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "line": 21,
+          "verifies": "Se decodifican ambos WAV locales. La voz tiene señal por encima de 0,1 y más de 15 % de muestras de baja amplitud. La música tiene señal y dura al menos 17,9 s.",
+          "path": "prototypes/ux-modernization/verify-audio-history.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        },
+        {
+          "line": 66,
+          "verifies": "Web Audio inicia fuentes con contexto activo. Buscar durante reproducción mantiene el transporte activo y una fuente recibe desplazamiento de 4 s y duración de 1,8 s.",
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        },
+        {
+          "line": 75,
+          "verifies": "La ganancia maestra llega a 0 y una ganancia alcanza 0,45 al guardar el volumen de música.",
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        },
+        {
+          "line": 51,
+          "verifies": "Buscar a 4 s actualiza el reloj con exactitud. Al reproducir, el reloj avanza y la posición del cursor coincide con él.",
+          "path": "prototypes/ux-modernization/verify.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        },
+        {
+          "line": 69,
+          "verifies": "Con la respuesta de música retenida 2,5 s empieza al menos una fuente antes de 1,8 s y más adelante se inician cuatro fuentes en total.",
+          "path": "prototypes/ux-modernization/verify-audio-history.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        },
+        {
+          "line": 126,
+          "verifies": "Al bloquear el WAV de voz aparece el aviso de muestra no disponible y el control pasa a Pausar.",
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        }
+      ],
+      "verified": "partial",
+      "gaps": [
+        "Escuchar y validar inteligibilidad, español, sincronía perceptual en la búsqueda y mezcla de la muestra de música.",
+        "Los valores de offset/duración infieren la fuente de voz y el control de ganancia a 0,45 no identifica su pista. Se prueba el guardado del nivel de voz, pero falta comprobar su efecto en la señal.",
+        "La ficha menciona audio inaccesible sin un escenario OpenSpec con respuesta verificable."
+      ]
+    },
+    "audio-workspace::Visibilidad independiente::Ocultar pistas": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "line": 34,
+          "verifies": "El ojo de Narración cambia su estado y oculta v1. El reloj avanza con varias pistas ocultas y al volver a mostrar Narración durante la reproducción.",
+          "path": "prototypes/ux-modernization/verify-audio-history.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        },
+        {
+          "line": 48,
+          "verifies": "Alternar subtítulos y música durante reproducción mantiene Pausar y el reloj avanza. Buscar al final pone el reloj en 18 s y devuelve Reproducir.",
+          "path": "prototypes/ux-modernization/verify-audio-history.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        },
+        {
+          "line": 60,
+          "verifies": "Espacio acciona el ojo de Narración y conserva el foco.",
+          "path": "prototypes/ux-modernization/verify-audio-history.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        }
+      ],
+      "verified": "passed_exploratory",
+      "gaps": [
+        "La aserción escrita de llegada a 18 s desplaza el cursor expresamente al final. No verifica avance natural completo.",
+        "La suite escrita no instrumenta las fuentes o ganancias de Narración durante el cambio de visibilidad."
+      ]
+    },
+    "audio-workspace::Historial lateral::Cambiar distribución": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "line": 14,
+          "verifies": "A 1668 × 900 px el historial queda a la derecha y alineado con las pistas, con x y ancho estables tras dos aumentos de zoom.",
+          "path": "prototypes/ux-modernization/verify-audio-history.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        },
+        {
+          "line": 31,
+          "verifies": "La altura del historial se conserva con dos aumentos de zoom mientras cambia la posición del clip.",
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        },
+        {
+          "line": 95,
+          "verifies": "La primera entrada del historial aparece visible.",
+          "path": "prototypes/ux-modernization/verify.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        },
+        {
+          "line": 63,
+          "verifies": "A 320 × 844 px queda un mínimo de 80 px para la regla después de descontar la etiqueta.",
+          "path": "prototypes/ux-modernization/verify-audio-history.cjs",
+          "written": true,
+          "executed": true,
+          "state": "passed"
+        }
+      ],
+      "verified": "passed_exploratory",
+      "gaps": [
+        "La suite escrita no afirma la geometría del historial al desplazar horizontalmente y al estrechar la ventana. La comprobación exploratoria verifica ambas condiciones a 720 y 390 px.",
+        "La ficha no fija ancho mínimo ni si el historial debe mostrarse en el primer pliegue a la altura de una ventana estrecha."
+      ]
+    }
+  },
+  "findings": [
+    {
+      "description": "Las tres suites de navegador se ejecutaron y superaron en la candidata, pero faltan informes estructurados vigentes que registren cada prueba. Las comprobaciones unitarias y de estructura OpenSpec no acreditan escenarios del prototipo.",
+      "blocking": true,
+      "resolved": false
+    },
+    {
+      "description": "La excepción de audio inaccesible, el seguimiento del cursor y el acceso al estrechar la ventana carecen de su propio resultado verificable en OpenSpec. Hay evidencia exploratoria sobre esos comportamientos, pero el alcance exacto de la excepción de ventana estrecha queda abierto.",
+      "blocking": true,
+      "resolved": false
+    },
+    {
+      "description": "La decodificación y la programación de fuentes se comprobaron en Chrome. Falta la revisión humana de inteligibilidad en español, correspondencia audible con la búsqueda y mezcla.",
+      "blocking": false,
+      "resolved": false
+    },
+    {
+      "description": "Cambiar la activación de pistas durante la reproducción interrumpía el transporte. Las aserciones de navegador verifican continuidad para subtítulos y música. La exploración también verifica audio de vídeo y llegada automática al final.",
+      "blocking": true,
+      "resolved": true
+    }
+  ]
+}

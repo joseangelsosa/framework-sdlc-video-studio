@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Uniformar botones de cabecera con iconos existentes.",
+    "alcance": "Solo presentación del prototipo; el resto está validado por la persona.",
+    "actores": "Persona que revisa el prototipo.",
+    "reglas": "Mantener las acciones y mostrar nombres mediante tooltip y accesibilidad.",
+    "datos": "Iconos SVG y paneles existentes.",
+    "excepciones": "Ventanas estrechas y navegación por teclado.",
+    "escenarios": "Abrir cada panel y comprobar dimensiones uniformes.",
+    "fuentes": "Petición actual y prototipo local."
+  },
+  "preguntas": []
+}

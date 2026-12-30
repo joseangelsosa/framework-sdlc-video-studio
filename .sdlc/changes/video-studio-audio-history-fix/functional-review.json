@@ -1,0 +1,13 @@
+{
+  "huella": "67e7cb2f1c4d86864bcc0b2bce65c44f0f4b99f8c4981668f92d6402b5034e18",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Prototipo aislado, audio de muestra y panel lateral según captura.",
+    "reglas": "Visibilidad independiente del reloj y de la mezcla.",
+    "escenarios": "Reproducción, búsqueda, pistas ocultas y zoom.",
+    "excepciones": "Audio inaccesible y ventana estrecha conservan el reloj y acceso a controles.",
+    "coherencia": "Recursos locales reproducibles desde Git sin datos privados."
+  }
+}

@@ -50,11 +50,11 @@
   const audioFields=p=>[N(p+'voiceVolume','Volumen de voz (%)',0,100),N(p+'musicVolume','Volumen de música (%)',0,100),
     N(p+'videoVolume','Volumen de audio de vídeo (%)',0,100),B(p+'musicEnabled','Activar pista de música'),B(p+'videoEnabled','Activar audio de vídeo')];
   const subFields=p=>[B(p+'subEnabled','Activar pista de subtítulos'),N(p+'subSize','Tamaño de letra (%)',2,8,.1),
-    S(p+'subColor','Color de texto',['Blanco','Negro']),N(p+'subOpacity','Opacidad del fondo (%)',0,100)];
+    S(p+'subColor','Color de texto',['Blanco','Negro']),S(p+'subBgColor','Color de fondo',['Negro','Blanco']),N(p+'subOpacity','Opacidad del fondo (%)',0,100)];
   const defaults={theme:'Oscuro',uiLanguage:'ES',ffmpeg:'ffmpeg',ffprobe:'ffprobe',python:'auto',
     projectsPath:'~/Documents/Video Studio',exportsPath:'workspace/exports',resolution:'720p',scale:70,
     startColor:'#000000',endColor:'#000000',voiceVolume:100,musicVolume:20,videoVolume:100,
-    musicEnabled:true,videoEnabled:true,subEnabled:true,subSize:4.5,subColor:'Blanco',subOpacity:68,
+    musicEnabled:true,videoEnabled:true,subEnabled:true,subSize:4.5,subColor:'Blanco',subBgColor:'Negro',subOpacity:68,
     language:'auto',english:'en-US',esVoice:'ef_dora',esSpeed:.9,usVoice:'af_heart',usSpeed:1,
     gbVoice:'bf_emma',gbSpeed:1,voice:'ef_dora',speed:.9,imageProfile:'imagenes',sessionProfile:'demo-corta',
     policy:'original',title:'Horizontes / Episodio 01',mode:'Imagen',captureMode:'Imagen',
@@ -79,12 +79,13 @@
   const settingsSections=[['general','General'],['tools','Herramientas y carpetas'],['projects','Proyectos nuevos'],
     ['preparation','Preparación'],['prompts','Prompts']];
   const projectSections=[['video','Vídeo'],['audio','Audio'],['subtitles','Subtítulos'],['voice','Narración']];
+  const sliderOnly=new Set(['subSize','subOpacity','voiceVolume','musicVolume','videoVolume','volume']);
   const visualNumbers=new Set(['scale','voiceVolume','musicVolume','videoVolume','subSize','subOpacity',
     'speed','esSpeed','usSpeed','gbSpeed']);
   const sectionKeys={
     video:['resolution','scale','startColor','endColor'],
     audio:['voiceVolume','musicVolume','videoVolume','musicEnabled','videoEnabled'],
-    subtitles:['subEnabled','subSize','subColor','subOpacity'],
+    subtitles:['subEnabled','subSize','subColor','subBgColor','subOpacity'],
     voice:['language','english','esVoice','esSpeed','usVoice','usSpeed','gbVoice','gbSpeed','voice','speed']
   };
   const numericLimits={scale:[1,160,1,'video'],voiceVolume:[0,100,1,'audio'],musicVolume:[0,100,1,'audio'],
@@ -168,6 +169,14 @@
     }
     if(name==='profileEdit') {const p=profiles.find(p=>p.id===mode);if(p) {d.profileTitle=p.title;d.profileMode=p.mode;d.instructions=p.instructions;}}
     if(name==='prompts'||name==='settings') d.promptText=promptTexts[d.promptKey];
+    if(name==='subtitles') {
+      const selected=api().selected();
+      if(selected?.type==='subtitle') d.subTitle=selected.name;
+      const saved=d.cueDrafts||{};
+      d.cueDrafts=saved;d.lastSubTitle=d.subTitle;
+      const info=api().subtitleInfo(d.subTitle);
+      d.cues=localCues(saved[d.subTitle]||sampleCueDraft(d.subTitle)||d.cues,info);
+    }
     return d;
   }
   function open(name,confirmed=false) {
@@ -217,17 +226,24 @@
           control=document.createElement('select');const opts=typeof f.options==='function'?f.options():f.options;
           for(const o of opts) {const [v,t]=Array.isArray(o)?o:[o,o];control.add(new Option(t,v));}
         } else if(f.type==='textarea') control=document.createElement('textarea');
-        else {control=document.createElement('input');control.type=f.type;}
+        else {control=document.createElement('input');control.type=f.type==='number'&&sliderOnly.has(f.key)?'range':f.type;}
         control.dataset.field=f.key;
         if(visual&&f.type==='number'&&visualNumbers.has(f.key)) control.required=true;
         if(f.type==='checkbox') control.checked=!!draft[f.key];
         else if(f.type==='file') {control.accept=f.accept;control.multiple=f.multiple;}
-        else {control.value=draft[f.key]??'';for(const k of ['min','max','step'])if(f[k]!==undefined) control[k]=f[k];}
+        else {for(const k of ['min','max','step'])if(f[k]!==undefined) control[k]=f[k];control.value=draft[f.key]??'';}
         const update=()=>{
           if(f.type==='checkbox') draft[f.key]=control.checked;
           else if(f.type==='number') draft[f.key]=control.value===''?'':Number(control.value);
           else if(f.type==='file') draft[f.key]=[...control.files].map(x=>x.name).join(', ');
           else draft[f.key]=control.value;
+          if(f.type==='number'&&sliderOnly.has(f.key)) {
+            const output=row.querySelector('output');if(output) output.value=control.value+' %';
+          }
+          if(f.key==='subColor') {
+            draft.subBgColor=control.value==='Negro'?'Blanco':'Negro';
+            const bg=dialog.querySelector('[data-field="subBgColor"]');if(bg) bg.value=draft.subBgColor;
+          }
           if(f.key==='resolution'&&visual) {
             row.querySelectorAll('[data-resolution]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.resolution===control.value)));
           }
@@ -239,20 +255,23 @@
           if(f.key==='topic') render();
           if(f.key.startsWith('region')) updateRegion();
           if(f.key==='subTitle'&&current==='subtitles') {
-            draft.cueDrafts??={};draft.cueDrafts[draft.lastSubTitle||'Texto de apertura']=draft.cues;
-            draft.lastSubTitle=draft.subTitle;
-            draft.cues=draft.cueDrafts[draft.subTitle]||[{start:0,end:3,text:draft.subTitle}];render();
+            draft.cueDrafts??={};saveCueDraft(draft.lastSubTitle||'Texto de apertura');
+            draft.lastSubTitle=draft.subTitle;loadCueDraft(draft.subTitle);render();
           }
           if(f.key==='language'&&['voice','settings'].includes(current)) {
             if(draft.language!=='auto') {draft.voice=voices[draft.language][0];draft.speed=draft.language==='es'?.9:1;}
             render();
           }
-          if(['subSize','subColor','subOpacity'].includes(f.key)) updateSubtitleSample();
+          if(['subSize','subColor','subBgColor','subOpacity'].includes(f.key)) updateSubtitleSample();
           if(visual) refreshSettingsPreview();
         };
         control.addEventListener(f.type==='textarea'||f.type==='text'||f.type==='number'?'input':'change',update);
         label.append(control);row.append(label);
-        if(visual&&visualNumbers.has(f.key)&&f.type==='number') {
+        if(f.type==='number'&&sliderOnly.has(f.key)) {
+          row.classList.add('visual-number');control.classList.add('value-slider');
+          const output=document.createElement('output');output.value=control.value+' %';label.append(output);
+        }
+        if(visual&&visualNumbers.has(f.key)&&f.type==='number'&&!sliderOnly.has(f.key)) {
           row.classList.add('visual-number');
           const slider=document.createElement('input');slider.type='range';slider.className='value-slider';
           slider.setAttribute('aria-label',f.label+' · deslizador');
@@ -305,6 +324,10 @@
       (section==='video'?'<div class="settings-timeline" id="settingsTimeline"><i></i><i></i><i></i></div>':'')+
       '<small id="settingsPreviewText"></small></div>';
   }
+  function subtitleBackground(values) {
+    const rgb=values.subBgColor==='Blanco'?'255,255,255':'0,0,0';
+    return 'rgba('+rgb+','+Math.max(0,Math.min(1,Number(values.subOpacity)/100))+')';
+  }
   function refreshSettingsPreview(values=draft,section=projectPage) {
     updateSampleAudio(values);
     const frame=$('settingsFrame'),caption=$('settingsCaption');
@@ -316,7 +339,8 @@
       if($('settingsTimeline')) $('settingsTimeline').style.setProperty('--tick',Math.max(3,Number(values.scale)/2)+'px');
       caption.hidden=section==='video'||!values.subEnabled;
       caption.style.color=values.subColor==='Negro'?'black':'white';
-      caption.style.backgroundColor='rgba(20,25,32,'+Math.max(0,Math.min(1,Number(values.subOpacity)/100))+')';
+      caption.style.backgroundColor=subtitleBackground(values);
+      caption.style.textShadow='none';
       caption.style.fontSize=Math.max(9,Number(values.subSize)*3)+'px';
       $('settingsPreviewText').textContent=section==='video'?values.resolution+' · Escala '+values.scale:
         'Subtítulos · '+values.subSize+' % · Fondo '+values.subOpacity+' %';
@@ -352,12 +376,29 @@
         <input data-term="reading" data-index="${i}" value="${esc(t.reading)}" aria-label="Texto para pronunciar">
         <button data-form-action="listen">Escuchar</button><button data-remove-term="${i}">Eliminar</button></div>`).join('')+
       '<button class="secondary-action" data-form-action="termAdd">Añadir término</button>';
-    if(key==='cues') return '<div class="form-heading">Muestra y frases sobre el audio original</div>'+
+    if(key==='cues') return '<div class="form-heading">Frases sobre el audio</div>'+
       `<div class="subtitle-sample"><span id="subtitleSampleText">${esc(draft.sampleText||draft.cues[0]?.text||'Ejemplo de subtítulo')}</span></div>`+
-      draft.cues.map((c,i)=>`<div class="cue-row"><input type="number" step=".1" min="0" data-cue="start" data-index="${i}" value="${c.start}" aria-label="Inicio">
-      <input type="number" step=".1" min="0" data-cue="end" data-index="${i}" value="${c.end}" aria-label="Fin">
-      <input data-cue="text" data-index="${i}" value="${esc(c.text)}" aria-label="Texto">
-      <button data-form-action="cueShow" data-index="${i}">Mostrar</button><button data-remove-cue="${i}">Eliminar</button></div>`).join('');
+      '<p class="form-note">Arrastra los dos extremos sobre la onda para ajustar cada frase. También puedes usar las flechas del teclado.</p>'+
+      draft.cues.map((c,i)=>{
+        const duration=cueDuration(), start=Math.round(c.start*30), end=Math.round(c.end*30), max=Math.round(duration*30);
+        const peaks=(window.samplePeaks||{}).voice||[];
+        let path='';
+        for(let x=0;x<160;x++) {
+          const p=peaks[Math.floor(((api().subtitleInfo(draft.subTitle)?.source||0)+x/160*duration)*25)]||0, h=Math.max(1,p*30);
+          path+=`M${x*2} ${20-h/2}v${h}`;
+        }
+        return `<div class="cue-card" data-cue-card="${i}"><div class="cue-heading"><strong>Frase ${i+1}</strong>
+          <span data-cue-time>${cueTime(start)} → ${cueTime(end)}</span></div>
+          <div class="cue-range" style="--from:${start/max*100}%;--to:${end/max*100}%">
+            <svg viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+            <div class="cue-selection"></div>
+            <input type="range" min="0" max="${max}" step="1" value="${start}" data-cue="start" data-index="${i}" aria-label="Inicio de frase ${i+1}" aria-valuetext="${cueTime(start)}">
+            <input type="range" min="0" max="${max}" step="1" value="${end}" data-cue="end" data-index="${i}" aria-label="Fin de frase ${i+1}" aria-valuetext="${cueTime(end)}">
+          </div>
+          <input data-cue="text" data-index="${i}" value="${esc(c.text)}" aria-label="Texto de frase ${i+1}">
+          <div class="form-actions"><button data-form-action="cueShow" data-index="${i}">Mostrar</button>
+          <button data-remove-cue="${i}">Eliminar</button></div></div>`;
+      }).join('');
     if(key==='musicLinks') {
       const tracks=[['Corporate Background Music · 642495','corporate-background-music-642495'],
         ['Instrumental Background Music · 597024','instrumental-background-background-music-597024'],
@@ -382,11 +423,49 @@
       '<div class="form-heading">Configuración</div><p>Configuración de aplicación incluye General, Herramientas y carpetas, Proyectos nuevos, Preparación y Prompts. Los formularios trabajan con datos de ejemplo.</p>';
     return '';
   }
+  function cueDuration() {return Math.max(1/30,api().subtitleInfo(draft.subTitle)?.duration||0);}
+  function sampleCueDraft(title) {
+    return window.sampleCaptions?.[title]?.map(([start,end,text])=>({start,end,text}));
+  }
+  function localCues(cues,info) {
+    if(!info) return [];
+    const offset=info.offset||0, end=offset+info.duration;
+    return cues.filter(c=>c.end>offset&&c.start<end).map(c=>({
+      start:Math.max(0,c.start-offset),end:Math.min(info.duration,c.end-offset),text:c.text
+    }));
+  }
+  function saveCueDraft(title) {
+    const offset=api().subtitleInfo(title)?.offset||0;
+    draft.cueDrafts??={};draft.cueDrafts[title]=draft.cues.map(c=>({...c,start:c.start+offset,end:c.end+offset}));
+  }
+  function loadCueDraft(title) {
+    const info=api().subtitleInfo(title);
+    draft.cues=localCues(draft.cueDrafts?.[title]||sampleCueDraft(title)||[{start:info?.offset||0,end:(info?.offset||0)+Math.min(3,info?.duration||0),text:title}],info);
+  }
+  function cueTime(frame) {
+    return Math.floor(frame/30)+'.'+String(Math.floor(frame%30*100/30)).padStart(2,'0')+' s';
+  }
+  function updateCueRange(el) {
+    const i=+el.dataset.index, c=draft.cues[i], edge=el.dataset.cue, max=Math.round(cueDuration()*30);
+    const prev=i?Math.round(draft.cues[i-1].end*30):0;
+    const next=i+1<draft.cues.length?Math.round(draft.cues[i+1].start*30):max;
+    const value=edge==='start'?Math.max(prev,Math.min(Number(el.value),Math.round(c.end*30)-1)):
+      Math.min(next,Math.max(Number(el.value),Math.round(c.start*30)+1));
+    el.value=value;c[edge]=value/30;
+    const card=el.closest('.cue-card'), start=Math.round(c.start*30), end=Math.round(c.end*30);
+    card.querySelector('.cue-range').style.setProperty('--from',start/max*100+'%');
+    card.querySelector('.cue-range').style.setProperty('--to',end/max*100+'%');
+    card.querySelector('[data-cue-time]').textContent=cueTime(start)+' → '+cueTime(end);
+    el.setAttribute('aria-valuetext',cueTime(value));
+  }
   function bindSpecial(root) {
     root.querySelectorAll('[data-region]').forEach(el=>el.oninput=()=>{draft[el.dataset.region]=Number(el.value);updateRegion();});
     updateRegion();updateSubtitleSample();
     root.querySelectorAll('[data-term]').forEach(el=>el.oninput=()=>{draft.terms[+el.dataset.index][el.dataset.term]=el.value;});
-    root.querySelectorAll('[data-cue]').forEach(el=>el.oninput=()=>{draft.cues[+el.dataset.index][el.dataset.cue]=el.type==='number'?Number(el.value):el.value;});
+    root.querySelectorAll('[data-cue]').forEach(el=>el.oninput=()=>{
+      if(el.type==='range') updateCueRange(el);
+      else draft.cues[+el.dataset.index].text=el.value;
+    });
     root.querySelectorAll('[data-remove-term]').forEach(el=>el.onclick=()=>{draft.terms.splice(+el.dataset.removeTerm,1);render();});
     root.querySelectorAll('[data-remove-cue]').forEach(el=>el.onclick=()=>{draft.cues.splice(+el.dataset.removeCue,1);render();});
     root.querySelectorAll('[data-form-action]').forEach(el=>el.onclick=()=>formAction(el.dataset.formAction,el.dataset.id,el.dataset.index));
@@ -394,7 +473,7 @@
   function updateSubtitleSample() {
     const el=$('subtitleSampleText');if(!el) return;
     el.style.color=draft.subColor==='Negro'?'black':'white';
-    el.style.backgroundColor='rgba(25,30,39,'+(Number(draft.subOpacity)/100)+')';
+    el.style.backgroundColor=subtitleBackground(draft);el.style.textShadow='none';
     el.style.fontSize=Math.max(10,Number(draft.subSize)*4)+'px';
   }
   function updateRegion() {
@@ -439,7 +518,7 @@
       summary.innerHTML=sectionKeys[projectPage].filter(k=>values[k]!==undefined).map(k=>
         '<div><span>'+esc(({resolution:'Resolución',scale:'Escala',startColor:'Color de inicio',endColor:'Color de final',
           voiceVolume:'Voz',musicVolume:'Música',videoVolume:'Audio de vídeo',musicEnabled:'Música activa',videoEnabled:'Audio de vídeo activo',
-          subEnabled:'Subtítulos activos',subSize:'Tamaño',subColor:'Color',subOpacity:'Opacidad',language:'Idioma',
+          subEnabled:'Subtítulos activos',subSize:'Tamaño',subColor:'Color de texto',subBgColor:'Color de fondo',subOpacity:'Opacidad',language:'Idioma',
           english:'Variante de inglés',voice:'Voz',speed:'Velocidad',esVoice:'Voz en español',esSpeed:'Velocidad en español',
           usVoice:'Voz en inglés de EE. UU.',usSpeed:'Velocidad en EE. UU.',gbVoice:'Voz en inglés del Reino Unido',gbSpeed:'Velocidad del Reino Unido'})[k]||k)+
           '</span><strong>'+esc(typeof values[k]==='boolean'?(values[k]?'Activo':'Inactivo'):values[k])+'</strong></div>').join('');
@@ -503,8 +582,17 @@
   }
   function formAction(id,item,index) {
     if(id==='termAdd') {draft.terms.push({term:'',reading:''});render();}
-    else if(id==='cueAdd') {const end=draft.cues.at(-1)?.end||0;draft.cues.push({start:end,end:end+1,text:''});render();}
-    else if(id==='cueEstimate') {draft.cues=[{start:0,end:3,text:draft.subTitle}];render();}
+    else if(id==='cueAdd') {
+      const end=draft.cues.at(-1)?.end||0, max=cueDuration();
+      if(end+1/30>max) {
+        const last=draft.cues.at(-1);
+        if(!last||Math.round((last.end-last.start)*30)<2) {$('panelMessage').textContent='No queda espacio en esta narración.';return;}
+        const middle=Math.round((last.start+last.end)*15)/30;
+        const oldEnd=last.end;last.end=middle;draft.cues.push({start:middle,end:oldEnd,text:''});
+      } else draft.cues.push({start:end,end:Math.min(max,end+1),text:''});
+      render();
+    }
+    else if(id==='cueEstimate') {draft.cues=[{start:0,end:cueDuration(),text:draft.subTitle}];render();}
     else if(id==='cueShow') {draft.sampleText=draft.cues[+index].text;render();$('panelMessage').textContent='Frase mostrada en la muestra';}
     else if(id==='profileEdit'||id==='profileNew'||id==='profileCopy') {
       const profileMode=current==='images'?'images':current==='session'?'session':profilesPage;
@@ -586,6 +674,7 @@
       }
       if(draft.theme!==(document.documentElement.dataset.theme==='light'?'Claro':'Oscuro')) $('theme').click();
     }
+    if(current==='subtitles') saveCueDraft(draft.subTitle);
     if(current==='save') download('proyecto-ejemplo.json',{title:draft.title,prototype:true});
     api().apply(current,draft);close();
   }

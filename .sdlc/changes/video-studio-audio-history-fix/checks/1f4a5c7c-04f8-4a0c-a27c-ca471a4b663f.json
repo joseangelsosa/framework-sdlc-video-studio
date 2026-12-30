@@ -1,0 +1,19 @@
+{
+  "change": "video-studio-audio-history-fix",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-30T12:49:31.877192+00:00",
+  "duration_seconds": 0.695,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "4bd422749fc6447ee7aee219ef648174f657f3d0c1429eab9d3a730be571014a",
+  "candidate_after": "4bd422749fc6447ee7aee219ef648174f657f3d0c1429eab9d3a730be571014a",
+  "local_log": ".sdlc/local/1f4a5c7c-04f8-4a0c-a27c-ca471a4b663f.log",
+  "type": "generic"
+}

@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-audio-history-fix",
+  "number": 1,
+  "reason": "La prueba reprodujo un error al desactivar subtítulos que interrumpía el reloj. Se añadió una prueba de pistas ocultas y se corrigió el acceso al borrador.",
+  "candidate": "22a4c6a76c11ff51064fa635a5821505217806fe350072ff5dacb2d769b3396f",
+  "date": "2026-12-30T12:48:25.703850+00:00"
+}

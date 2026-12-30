@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-editing-refinements",
+  "number": 2,
+  "reason": "QA identificó cobertura parcial de límites de frases, cancelación y offsets de reproducción.",
+  "candidate": "f9b4058eda7f49b23470cede02301c90e2bc31795210e76c1198729824827dbd",
+  "date": "2026-12-30T12:33:58.401924+00:00"
+}

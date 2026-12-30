@@ -1,0 +1,23 @@
+{
+  "candidate": "f2ff9945de35c753db8df9b46ff44a296b71eb87950daba6d49144fbd55deb5e",
+  "reviewer": "principal",
+  "qa_coverage": "ee11207ec854e55aa31d7b1e68d5773a96645892e6fde3002bcbb83a212aca10",
+  "qa_notes": "QA ejecutó ambas suites sobre la candidata estable. La segunda corrección amplió casos de búsqueda, cancelación, frases y audio inaccesible. La matriz conserva los límites de acreditación y cobertura.",
+  "findings": [
+    {
+      "description": "Inserción de varios bloques, música, deshacer durante reproducción y frases tras recorte corregidos y comprobados en Chrome.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "El gate exige identificadores de pruebas estructuradas de las suites de navegador. Las suites actuales se ejecutan directamente y sus resultados quedan en la matriz diagnóstica.",
+      "blocking": true,
+      "resolved": false
+    },
+    {
+      "description": "QA identificó cobertura parcial de casos límite y cancelación. La aceptación visual y funcional sigue pendiente.",
+      "blocking": true,
+      "resolved": false
+    }
+  ]
+}

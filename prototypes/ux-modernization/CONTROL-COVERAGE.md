@@ -8,13 +8,13 @@ Referencia del inventario: `video_studio/ui.py`, `timeline_view.py`, `settings_u
 | --- | --- |
 | Vídeo con IA, imágenes y guion, edición manual, abrir | Menú Nuevo |
 | Título, guardar, música, volúmenes, voz, pronunciación, fundidos, subtítulos | Menú Proyecto |
-| Tema, idioma, configuración, ayuda e información | Cabecera y menú Más |
+| Tema, idioma, configuración, ayuda e información | Botones visibles de cabecera |
 | Inicio, reproducir/pausar, fin, volumen y silencio | Transporte de Vista previa |
 | Exportar, validar entradas, cancelar progreso | Botón junto al transporte y diálogo de exportación |
 | Captura, añadir bloque, reintentar narraciones, disolución | Barra de Línea temporal |
 | Dividir, vincular, deshacer, rehacer, marcas y ajuste automático, zoom | Barra de Línea temporal y atajos indicados |
 | Selección, desplazamiento, recorte, ajuste, enlaces y disolución de frontera | Clips, bordes y botones de enlace en la línea temporal |
-| Propiedades, detalles, historial y restauración | Inspector, menú contextual y pestaña Historial |
+| Propiedades, detalles, historial y restauración | Inspector, menú contextual e historial lateral |
 | Recursos, búsqueda y filtros | Panel Recursos |
 
 ## Pistas
@@ -22,10 +22,10 @@ Referencia del inventario: `video_studio/ui.py`, `timeline_view.py`, `settings_u
 | Pista | Acciones |
 | --- | --- |
 | Visual | Añadir imagen en el cursor; acceso adicional para vídeo. Selección y detalles del bloque. |
-| Audio vídeo | Activar/desactivar pista, volumen general y audio del clip mediante doble clic o menú contextual. |
-| Voz | Volumen de voz, detalles de narración y enlace con el visual y los subtítulos. |
+| Audio vídeo | Ojo de visibilidad y silencio, volumen general y audio del clip mediante doble clic o menú contextual. |
+| Narración | Ojo de visibilidad y silencio, volumen y enlace con el visual y los subtítulos. |
 | Subtítulos | Activar/desactivar, editar frases y estilo, muestra y enlaces con voz. |
-| Música | Activar/desactivar, volumen y añadir música. Doble clic abre el diálogo de música. |
+| Música | Ojo de visibilidad y silencio, volumen y añadir música. Doble clic abre el diálogo de música. |
 
 Los botones de vínculo distinguen visual y voz, vídeo y audio, y voz y subtítulos. Las fronteras contiguas ofrecen disolución. Los tres volúmenes de proyecto comparten valores entre sus accesos.
 

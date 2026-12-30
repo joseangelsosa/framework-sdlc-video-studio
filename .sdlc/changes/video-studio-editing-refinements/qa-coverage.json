@@ -1,0 +1,300 @@
+{
+  "refinement": "838b27f473aa25039d04085bfc07514ed65b3f2bdf6c91438cff7f3c412b8c45",
+  "candidate": "f2ff9945de35c753db8df9b46ff44a296b71eb87950daba6d49144fbd55deb5e",
+  "qa_notes": "La ficha v4 tiene revisión funcional vigente (ready, sin_dudas) y no contiene preguntas ni decisiones críticas con identificador. Se contrastaron además las decisiones de diseño sobre fotogramas, cadencia del historial, duración de la cama musical, vínculos y borradores. Los escenarios combinan varios resultados y no explicitan el comportamiento cuando no existe audio, ante límites de desplazamiento de pista o al intentar invertir o anular la duración de una frase. La revisión se limita al prototipo y a verificaciones automáticas con muestras locales. La aceptación visual y humana queda pendiente.",
+  "evidence": {
+    "browser": {
+      "runner": "Playwright y Google Chrome headless, servidor efímero en loopback",
+      "execution": "executed",
+      "results": [
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "exit_code": 0,
+          "state": "passed",
+          "stdout": "Ajustes de montaje verificados en Chrome."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify.cjs",
+          "exit_code": 0,
+          "state": "passed",
+          "stdout": "Prototipo verificado en Chrome."
+        }
+      ],
+      "limitation": "Los scripts ejecutan todas sus aserciones de forma secuencial y entregan código de salida, sin identificadores por escenario ni informe estructurado compatible con SDLC. Referencias de código consignadas en assertions, sin acreditación por el gate.",
+      "candidate_before": "f2ff9945de35c753db8df9b46ff44a296b71eb87950daba6d49144fbd55deb5e",
+      "candidate_after": "f2ff9945de35c753db8df9b46ff44a296b71eb87950daba6d49144fbd55deb5e",
+      "later_attempt": {
+        "candidate_before": "fd27f7719a5ca91155ec426320d962f28acbc32b4aff4064236102c09263c2a5",
+        "candidate_after": "1a236263eb049394c27716ba937d7fe5de84e5161da6ad6f86d6898c7678a7f6",
+        "results": [
+          {
+            "path": "prototypes/ux-modernization/verify-refinements.cjs",
+            "exit_code": 1,
+            "state": "failed",
+            "message": "Línea 95: El extremo se arrastra sobre la onda."
+          },
+          {
+            "path": "prototypes/ux-modernization/verify.cjs",
+            "exit_code": 0,
+            "state": "passed"
+          },
+          {
+            "mode": "exploratoria, Playwright en sesión efímera",
+            "exit_code": 0,
+            "state": "passed",
+            "verifies": [
+              "Búsqueda a 4 s e inicio de la primera voz con desplazamiento sincronizado y 1,8 s restantes.",
+              "Silencio y restauración por botón y pausa sin avance del cursor.",
+              "Bloqueo de voice-test.wav: mensaje de estado, cursor continúa y no se inicia ninguna fuente."
+            ]
+          }
+        ],
+        "limitation": "La candidata cambió durante esta ejecución. Los resultados orientan la revisión y no verifican ninguna de las dos huellas."
+      }
+    },
+    "unit": {
+      "report": ".sdlc/changes/video-studio-editing-refinements/checks/b35804d1-b2bd-404b-87c1-2194c60848cf.json",
+      "discovered": 285,
+      "executed": 285,
+      "passed": 285,
+      "skipped": 0,
+      "limitation": "El informe no contiene ejecuciones de las pruebas de navegador del prototipo.",
+      "candidate": "f2ff9945de35c753db8df9b46ff44a296b71eb87950daba6d49144fbd55deb5e",
+      "candidate_after": "f2ff9945de35c753db8df9b46ff44a296b71eb87950daba6d49144fbd55deb5e",
+      "state": "passed",
+      "current_candidate": true,
+      "failed": 0,
+      "not_run": 0,
+      "expected_failure": 0,
+      "unexpected_success": 0
+    },
+    "openspec": {
+      "report": ".sdlc/changes/video-studio-editing-refinements/checks/2f32198a-1489-4096-b162-53e724724290.json",
+      "state": "passed",
+      "limitation": "Valida la estructura OpenSpec.",
+      "candidate": "f2ff9945de35c753db8df9b46ff44a296b71eb87950daba6d49144fbd55deb5e",
+      "candidate_after": "f2ff9945de35c753db8df9b46ff44a296b71eb87950daba6d49144fbd55deb5e",
+      "current_candidate": true
+    }
+  },
+  "scenarios": {
+    "editing-refinements::Espacio y historial::Cambiar zoom": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 31,
+          "state": "passed",
+          "verifies": "Estabilidad de la altura del historial durante dos incrementos y cambio de posición del clip i3."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 49,
+          "state": "passed",
+          "verifies": "Una única entrada actual tras la inserción vinculada."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify.cjs",
+          "line": 34,
+          "state": "passed",
+          "verifies": "Valor alcanzado con un incremento de zoom."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify.cjs",
+          "line": 95,
+          "state": "passed",
+          "verifies": "Visibilidad de la primera entrada del historial."
+        }
+      ],
+      "verified": "partial",
+      "gaps": [
+        "Anchuras de los clips y conservación de posiciones expresadas en fotogramas e intervalo al cambiar la escala.",
+        "Posición del historial debajo de las pistas, orden inicio → actual tras varias acciones y navegación a estados anteriores, y posición del zoom junto al título y los fps."
+      ]
+    },
+    "editing-refinements::Edición temporal::Recortar e insertar": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 37,
+          "state": "passed",
+          "verifies": "Duración cambia al recortar, coincide aproximadamente con la marca final, se mantiene al activar automático y vuelve a 18 s tras dos operaciones de deshacer."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 46,
+          "state": "passed",
+          "verifies": "i3 queda antes de i2, alineación por pares imagen/voz en inserción vinculada y separación de i3 respecto de v3 con Alt."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 55,
+          "state": "passed",
+          "verifies": "Inserción antes de varios bloques conserva su orden relativo y la alineación de los pares i1/v1 e i2/v2."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 59,
+          "state": "passed",
+          "verifies": "Arrastrar el primer clip hacia la derecha lo sitúa después del segundo."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 62,
+          "state": "passed",
+          "verifies": "Añadir música crea dos clips de música sin solapamiento visible, con tolerancia de un píxel."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify.cjs",
+          "line": 42,
+          "state": "passed",
+          "verifies": "Movimiento alineado de i1/v1 en recorrido de regresión; inicio y duración originales tras deshacer movimiento y recorte."
+        }
+      ],
+      "verified": "partial",
+      "gaps": [
+        "Duración exacta esperada en fotogramas tras recorte e inserción; sincronía de la cama musical con el final.",
+        "Desplazamiento exacto de cada bloque afectado, ausencia de solapes en todos los carriles tras insertar, y estado explícito de cada vínculo.",
+        "Restauración de posiciones, duraciones y vínculos después de deshacer cada inserción; límites y rechazo o ajuste de un desplazamiento inválido."
+      ]
+    },
+    "editing-refinements::Reproducción local::Reproducir y buscar": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 66,
+          "state": "passed",
+          "verifies": "Se inician fuentes Web Audio con contexto en marcha. Buscar a 4 s reprograma fuentes, mantiene el control en Pausar y una fuente recibe desplazamiento de 4 s y duración restante de 1,8 s, con tolerancias de 20 y 30 ms."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 75,
+          "state": "passed",
+          "verifies": "La barra maestra reduce la ganancia a cero; guardar música al 45 % mantiene Pausar y una ganancia alcanza 0,45. Hay al menos una llamada stop registrada al final del recorrido."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 126,
+          "state": "passed",
+          "verifies": "Abortar la carga de la voz provoca aviso de muestra no disponible y el control pasa a Pausar."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify.cjs",
+          "line": 52,
+          "state": "passed",
+          "verifies": "El cursor se desplaza a 4 s y el reloj avanza al reproducir; posición visual coherente con el reloj."
+        }
+      ],
+      "verified": "partial",
+      "gaps": [
+        "Comprobar el aumento de llamadas stop al pausar tras haber buscado y que se detienen todas las fuentes y el avance del cursor.",
+        "Botón de silencio y recuperación del nivel previo, identificación del canal cuya ganancia cambia, niveles de las otras pistas y del clip.",
+        "Afirmar que sin muestra no se crean fuentes y que avanza el reloj, además del aviso y del estado del botón."
+      ]
+    },
+    "editing-refinements::Controles visuales::Editar subtítulos": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 83,
+          "state": "passed",
+          "verifies": "Color sugerido de contraste, elección manual del fondo y regeneración de la opacidad de la muestra."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 93,
+          "state": "passed",
+          "verifies": "El arrastre sobre la onda desplaza el inicio, el teclado aumenta un fotograma y el fin de la primera frase queda acotado por el comienzo de la segunda."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 110,
+          "state": "passed",
+          "verifies": "Guardar el nuevo texto lo muestra al inicio y buscar a 2,5 s muestra la segunda frase; al recortar un segundo el clip vinculado y reabrir el modal, el máximo pasa a 144 fotogramas."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 120,
+          "state": "passed",
+          "verifies": "Tipo range para cuatro controles de volumen."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify.cjs",
+          "line": 140,
+          "state": "passed",
+          "verifies": "Límites de tamaño en preferencias y cambios de tamaño y opacidad en la lectura de la muestra."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify.cjs",
+          "line": 172,
+          "state": "passed",
+          "verifies": "El borrador de texto se conserva al cambiar de narración y volver a la original, y se muestra al pulsar Mostrar."
+        }
+      ],
+      "verified": "partial",
+      "gaps": [
+        "Arrastrar el otro extremo y verificar actualización de la selección y lectura temporal, inicio limitado por fin previo y mínimo de un fotograma.",
+        "Comprobar el último extremo al límite de una narración recortada, persistir intervalos editados y verificar el fotograma exacto de cambio de frase.",
+        "Tamaño efectivo de la muestra del modal, persistencia de colores independientes e impacto en la mezcla de los volúmenes de voz, audio de vídeo y clip."
+      ]
+    },
+    "editing-refinements::Controles visuales::Cancelar": {
+      "decisions": [],
+      "tests": [],
+      "assertions": [
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 102,
+          "state": "passed",
+          "verifies": "Escape conserva el número de entradas del historial y al reabrir aparecen el fondo, el tamaño, la opacidad y el inicio de frase originales."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify-refinements.cjs",
+          "line": 123,
+          "state": "passed",
+          "verifies": "Cambiar el volumen de música a 12 y cancelar con Escape conserva el 45 guardado al reabrir."
+        },
+        {
+          "path": "prototypes/ux-modernization/verify.cjs",
+          "line": 201,
+          "state": "passed",
+          "verifies": "Al volver a abrir las preferencias, el volumen por defecto de voz conserva el 100 tras cancelar un cambio a 12."
+        }
+      ],
+      "verified": "partial",
+      "gaps": [
+        "Restauración tras cambiar realmente el color del texto, el extremo final y el texto de la frase.",
+        "Cancelación de otros volúmenes recién modificados en los paneles de pista y clip, y del borrador de subtítulos modificado con el botón Cancelar."
+      ]
+    }
+  },
+  "findings": [
+    {
+      "description": "Los cinco escenarios tienen aserciones escritas y superadas en ejecuciones directas de navegador, pero faltan informes estructurados vigentes que registren cada prueba. Las suites configuradas no acreditan el prototipo.",
+      "blocking": true,
+      "resolved": false
+    },
+    {
+      "description": "OpenSpec no concreta la excepción de audio no disponible, aunque la nueva prueba comprueba el aviso al bloquear la muestra, ni los límites de movimiento en pista y extremos inválidos. Persisten vacíos de aserciones en los cinco escenarios.",
+      "blocking": true,
+      "resolved": false
+    },
+    {
+      "description": "Se sustituyeron las duraciones fijas de frase por la duración del clip. La suite confirmó el máximo de 144 fotogramas tras recortar 30 fotogramas del primer clip vinculado.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Guardar el volumen de música actualiza la ganancia con la reproducción en marcha. La suite comprueba que al guardar 45 % el control permanece en Pausar y una ganancia llega a 0,45.",
+      "blocking": false,
+      "resolved": true
+    }
+  ]
+}

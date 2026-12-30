@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Corregir la experiencia de edición del prototipo según la revisión humana.",
+    "alcance": "Prototipo aislado, sin integración en el editor real.",
+    "actores": "Persona que edita el montaje.",
+    "reglas": "Historial estable y cronológico, precisión por fotogramas, vínculos y deshacer, audio local y borradores cancelables.",
+    "datos": "Clips, intervalos, muestras de audio y propiedades de subtítulos.",
+    "excepciones": "Límites de pista, audio no disponible, extremos inválidos y cancelación.",
+    "escenarios": "Zoom, recorte, inserción individual y vinculada, reproducción, selección de color y edición visual de frases.",
+    "fuentes": "Petición de la persona y prototipo local de video-studio-ux-modernization."
+  },
+  "preguntas": []
+}

@@ -31,7 +31,7 @@ async function main() {
     await page.locator('#theme').click();
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
     await page.locator('#theme').click();
-    await page.locator('#zoomIn').click(); assert.equal(await value('#zoom'), '66');
+    await page.locator('#zoomIn').click(); assert.equal(await value('#zoom'), '54');
     await page.locator('#zoomOut').click();
     const library = await box('#library'), gutter = await box('#leftGutter');
     await drag(gutter.x + 4, gutter.y + gutter.height / 2, 30, 0);
@@ -48,13 +48,13 @@ async function main() {
     await page.locator('#undo').click(); assert.equal(Number(await value('#propLength')), 5.8);
     await page.locator('[data-id=v2]').focus(); await page.keyboard.press('Enter');
     assert.match(await page.locator('#inspectorBody').innerText(), /Narración 02/);
-    b = await box('.ruler'); await page.mouse.click(b.x + 4 * 54, b.y + 12);
+    b = await box('.ruler'); await page.mouse.click(b.x + 4 * 42, b.y + 12);
     assert.equal(await page.locator('#current').innerText(), '00:04:00');
     await page.locator('#play').click(); await page.waitForTimeout(600); await page.locator('#play').click();
     const clock = await page.locator('#current').innerText(); assert.notEqual(clock, '00:04:00');
     const [minutes, seconds, frames] = clock.split(':').map(Number);
     const position = await page.locator('#playhead').evaluate(el => parseFloat(el.style.left));
-    assert.ok(Math.abs(position - (210 + (minutes * 60 + seconds + frames / 30) * 54)) < 1);
+    assert.ok(Math.abs(position - (210 + (minutes * 60 + seconds + frames / 30) * 42)) < 1);
     await page.locator('#markIn').click(); await page.locator('#undo').click();
     await page.locator('#export').click();
     assert.ok(await page.locator('#panelDialog').evaluate(el => el.open));
@@ -69,31 +69,32 @@ async function main() {
     };
     const cancel = async () => page.locator('#cancelPanel').click();
     const field = name => page.locator('[data-field='+name+']');
+    const slider = async (name,value) => field(name).evaluate((el,v)=>{
+      el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));
+    },value);
     assert.equal(await page.locator('.track-row').count(), 5);
     for (const [lane, controls] of [
       ['Visual', ['Añadir imagen','Añadir vídeo']],
-      ['Audio vídeo', ['Activar o desactivar audio de vídeo','Volumen de audio de vídeo']],
-      ['Voz', ['Volumen de voz']],
+      ['Audio vídeo', ['Volumen de audio de vídeo']],
+      ['Narración', ['Volumen de voz','Ocultar y silenciar · Narración']],
       ['Subtítulos', ['Activar o desactivar subtítulos','Editar subtítulos y estilo']],
-      ['Música', ['Activar o desactivar música','Volumen de música','Añadir música']]
+      ['Música', ['Volumen de música','Añadir música']]
     ]) {
       const row = page.locator('.track-row').filter({has:page.locator('.track-title', {hasText:lane})});
       for (const title of controls) assert.equal(await row.getByRole('button',{name:title,exact:true}).count(),1,title);
     }
-    await page.getByRole('button',{name:'Activar o desactivar música',exact:true}).click();
-    assert.ok(await page.locator('[data-id=m1]').evaluate(el=>el.classList.contains('off')));
-    await page.getByRole('button',{name:'Activar o desactivar música',exact:true}).click();
+    await page.locator('[data-visibility=music]').click();
+    assert.equal(await page.locator('[data-id=m1]').count(),0);
+    await page.locator('[data-visibility=music]').click();
     const pair=page.locator('.pair-btn').first();
     await pair.click();assert.equal(await pair.getAttribute('aria-pressed'),'false');
     await pair.click();assert.equal(await pair.getAttribute('aria-pressed'),'true');
     await page.locator('[data-id=va3]').dblclick();
     assert.equal(await page.locator('#panelTitle').innerText(),'Audio del clip de vídeo');
     await cancel();
-    await page.locator('[data-inspect=history]').click();
     assert.ok(await page.locator('[data-history="0"]').isVisible());
-    await page.locator('[data-inspect=properties]').click();
     await page.getByRole('button',{name:'Volumen de voz',exact:true}).click();
-    await field('voiceVolume').fill('37'); await page.locator('#savePanel').click();
+    await slider('voiceVolume',37); await page.locator('#savePanel').click();
     await open('voiceVolume'); assert.equal(await field('voiceVolume').inputValue(),'37'); await cancel();
     await page.locator('[data-command=dissolve].dissolve-btn').first().click();
     assert.equal(await page.locator('.dissolve-btn').first().getAttribute('aria-pressed'),'false');
@@ -136,12 +137,9 @@ async function main() {
     await page.locator('[data-settings-action=reset]').click();
     assert.equal(await field('scale').inputValue(),'70');assert.equal(await field('resolution').inputValue(),'720p');
     await page.locator('[data-sub=subtitles]').click();
-    await field('subSize').fill('9');assert.equal(await field('subSize').evaluate(el=>el.checkValidity()),false);
-    await page.locator('[data-sub=audio]').click();await page.locator('#savePanel').click();
-    assert.ok(await field('subSize').isVisible());assert.match(await page.locator('#panelMessage').innerText(),/válido/);
-    await field('subSize').fill('');await page.locator('[data-sub=audio]').click();
-    await page.locator('#savePanel').click();assert.ok(await field('subSize').isVisible());
-    await field('subSize').fill('6');await field('subOpacity').fill('35');
+    assert.equal(await field('subSize').getAttribute('type'),'range');
+    await slider('subSize',9);assert.equal(await field('subSize').inputValue(),'8');
+    await slider('subSize',6);await slider('subOpacity',35);
     assert.match(await page.locator('#settingsPreviewText').innerText(),/6 %.*35 %/);
     if(process.env.EVIDENCE_DIR) await page.screenshot({path:process.env.EVIDENCE_DIR+'/prototype-settings-visual.png'});
     await page.locator('[data-settings-action=reset]').click();
@@ -201,7 +199,7 @@ async function main() {
     assert.equal(await page.locator('#panelTitle').innerText(),'Voz del proyecto'); await cancel();
     await page.getByRole('button',{name:'Configuración de aplicación'}).click();
     await page.locator('[data-nav=projects]').click(); await page.locator('[data-sub=audio]').click();
-    await field('voiceVolume').fill('12'); await cancel();
+    await slider('voiceVolume',12); await cancel();
     await page.getByRole('button',{name:'Configuración de aplicación'}).click();
     await page.locator('[data-nav=projects]').click(); await page.locator('[data-sub=audio]').click();
     assert.equal(await field('voiceVolume').inputValue(),'100'); await cancel();
@@ -215,7 +213,7 @@ async function main() {
     await page.locator('[data-nav=projects]').click();await page.locator('[data-sub=audio]').click();
     await page.evaluate(()=>{HTMLMediaElement.prototype.play=function(){window.__sample=this;return Promise.resolve();};});
     await page.locator('[data-sample=music]').click();
-    await field('musicVolume').fill('45');
+    await slider('musicVolume',45);
     assert.equal(await page.evaluate(()=>window.__sample.volume),.45);
     await page.locator('[data-sub=voice]').click();await field('esSpeed').fill('');
     await field('language').selectOption('en-US');await page.locator('#savePanel').click();

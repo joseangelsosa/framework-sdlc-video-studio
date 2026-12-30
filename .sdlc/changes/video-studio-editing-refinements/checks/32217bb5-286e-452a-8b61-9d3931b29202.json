@@ -1,0 +1,19 @@
+{
+  "change": "video-studio-editing-refinements",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-30T12:32:52.944704+00:00",
+  "duration_seconds": 0.797,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "f9b4058eda7f49b23470cede02301c90e2bc31795210e76c1198729824827dbd",
+  "candidate_after": "f9b4058eda7f49b23470cede02301c90e2bc31795210e76c1198729824827dbd",
+  "local_log": ".sdlc/local/32217bb5-286e-452a-8b61-9d3931b29202.log",
+  "type": "generic"
+}

@@ -1,0 +1,28 @@
+{
+  "candidate": "47118b6c60d98e9f36c0644c0b0599bc126e254fe8c13b5a8dff756bc6b90aca",
+  "reviewer": "principal",
+  "qa_coverage": "1a5f1134d4db7d4abcf0d20b6f22210709256fe701b4d44c238c4240ef11daa1",
+  "qa_notes": "QA y revisión técnica ejecutaron tres suites de Chrome y pruebas exploratorias. Se verificaron reloj con pistas ocultas, carga independiente y geometría estrecha. La inteligibilidad requiere escucha humana.",
+  "findings": [
+    {
+      "description": "La desactivación de subtítulos interrumpía el reloj. Se corrigió el acceso al borrador y la continuidad del transporte.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "La voz esperaba la descarga de música. Se programan muestras de forma independiente y se protege la mezcla con un compresor.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "En un clip de Audio vídeo desactivado antes de reproducir, activarlo desde el inspector durante play requiere pausar y reanudar para oírlo.",
+      "blocking": false,
+      "resolved": false
+    },
+    {
+      "description": "El gate requiere informes estructurados por prueba de navegador y escenarios más explícitos para excepciones y seguimiento. Se conservan las evidencias diagnósticas.",
+      "blocking": true,
+      "resolved": false
+    }
+  ]
+}

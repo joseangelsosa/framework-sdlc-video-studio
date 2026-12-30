@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-audio-history-fix",
+  "number": 2,
+  "reason": "Revisión detectó que cambiar la activación de pistas interrumpe el transporte y buscar el final puede reiniciar la reproducción.",
+  "candidate": "4bd422749fc6447ee7aee219ef648174f657f3d0c1429eab9d3a730be571014a",
+  "date": "2026-12-30T12:49:35.026663+00:00"
+}
