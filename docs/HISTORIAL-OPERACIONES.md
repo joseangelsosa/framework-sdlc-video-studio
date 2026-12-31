@@ -10,7 +10,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | split | content_cut | Dividir · {target} |
 | dissolve | blur_on | Disolución de frontera · {target} |
 | video_audio | volume_up | Audio de vídeo · {target} |
-| video_audio_toggle | visibility | Activación de audio de vídeo · {target} |
+| video_audio_toggle | check_box | Activación de audio de vídeo · {target} |
 | video_volume | volume_up | Volumen de audio de vídeo · {target} |
 | volumes | tune | Volúmenes del proyecto |
 | add_block | add_circle | Añadir bloque · {target} |
@@ -41,8 +41,12 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | video_auto | movie | Intervalo del vídeo |
 | video_colors | gradient | Colores de fundido del vídeo |
 | subtitles | subtitles | Subtítulos · estilo o visibilidad |
+| subtitle_split | content_cut | Dividir frase de subtítulo · {target} |
+| subtitle_join | merge | Unir subtítulos · {target} |
+| subtitle_move | open_with | Desplazar frase de subtítulo · {target} |
+| subtitle_timing | schedule | Ajustar tiempo de subtítulo · {target} |
 | subtitles_toggle | visibility | Activación de subtítulos · {target} |
-| music_toggle | visibility | Activación de música · {target} |
+| music_toggle | check_box | Activación de música · {target} |
 
 ## Operaciones de archivo
 
@@ -52,7 +56,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | download_ai_bundle | folder_zip | Descargar paquetes para IA |
 | download_ai_full | download | Descargar ZIP con vídeo |
 | download_ai_text | download | Descargar ZIP sin vídeo |
-| open_project | folder_open | Abrir proyecto |
+| open_project | folder_open | Abrir proyecto · seleccionar ZIP |
 | save_project | save | Guardar proyecto |
 
 ## Operaciones de generación
@@ -71,6 +75,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 
 | Operación | Icono | Texto |
 |---|---|---|
+| timeline_zoom | zoom_in | Escala de la línea de tiempo |
 | screen_capture | screen_share | Capturar pantalla |
 | about | info_outline | Información de Video Studio |
 | theme | brightness_6 | Alternar tema claro y oscuro |
@@ -85,7 +90,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | create_ai | auto_awesome | Editar vídeo con prompt de IA |
 | create_images | collections | Crear vídeo desde imágenes y guion |
 | create_manual | movie_edit | Crear un proyecto de edición de vídeo |
-| open | folder_open | Abrir proyecto |
+| open | folder_open | Abrir proyecto · seleccionar ZIP |
 | save | save | Guardar proyecto |
 | voice | record_voice_over | Configurar voz del proyecto |
 | pronunciation | spellcheck | Configurar pronunciación del proyecto |

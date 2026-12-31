@@ -1,0 +1,13 @@
+{
+  "huella": "ba7b0ed1918295beb2af167f2a54757d72117d673a968b6ed45445fd057fafad",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Miniaturas de pista y audio de visor, sin cambiar exportación.",
+    "reglas": "Vídeo estático en pista y reproducción completa en visor.",
+    "escenarios": "Se contemplan cambios de clip y medios inválidos.",
+    "excepciones": "La ausencia de miniatura conserva etiqueta y el fallo de audio se avisa.",
+    "coherencia": "Diseño y tareas cubren los requisitos de caché y reproducción."
+  }
+}

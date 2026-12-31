@@ -1,0 +1,7 @@
+{
+  "change": "rascado-union-subtitulos",
+  "number": 2,
+  "reason": "La prueba de Chrome asumió que el centro del número coincide con la marca exacta. Se verificará la posición con tolerancia de píxeles.",
+  "candidate": "1148219db3936745ed549219fe181a4cc15b93884fd519a900f5b10f9764ada9",
+  "date": "2026-12-31T13:14:10.585674+00:00"
+}

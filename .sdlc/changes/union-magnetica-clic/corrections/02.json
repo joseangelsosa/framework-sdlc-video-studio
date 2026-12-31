@@ -1,0 +1,7 @@
+{
+  "change": "union-magnetica-clic",
+  "number": 2,
+  "reason": "El arnés buscaba el atributo de comando de deshacer en vez del identificador del botón real.",
+  "candidate": "2b101721d41c3668bb680489905aaf45a4a5e0ddce7828f5149b0c2029224f0e",
+  "date": "2026-12-31T13:51:40.839421+00:00"
+}

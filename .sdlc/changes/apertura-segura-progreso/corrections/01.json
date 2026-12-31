@@ -1,0 +1,7 @@
+{
+  "change": "apertura-segura-progreso",
+  "number": 1,
+  "reason": "OpenSpec exige conservar el escenario Espera sin medida en el requisito modificado.",
+  "candidate": "b164965c1a7c4acf7a971b0805a54a77e3423d803616467d32e3218239c380c7",
+  "date": "2026-12-31T12:23:01.322726+00:00"
+}

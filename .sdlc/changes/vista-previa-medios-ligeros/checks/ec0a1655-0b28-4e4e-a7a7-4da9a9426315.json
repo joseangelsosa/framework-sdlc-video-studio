@@ -1,0 +1,19 @@
+{
+  "change": "vista-previa-medios-ligeros",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T12:01:04.811544+00:00",
+  "duration_seconds": 0.336,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "5ea4de2723e675f30bddcfb77066400ce99822e72691314a6f6a8b949391d0f4",
+  "candidate_after": "5ea4de2723e675f30bddcfb77066400ce99822e72691314a6f6a8b949391d0f4",
+  "local_log": ".sdlc/local/ec0a1655-0b28-4e4e-a7a7-4da9a9426315.log",
+  "type": "generic"
+}

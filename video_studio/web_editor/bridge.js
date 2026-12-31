@@ -20,10 +20,12 @@
     if (xhr.status >= 400) throw Error(data.detail || data.error || 'Operación fallida');
     return data;
   }
-  async function upload(kind, key, scene, frame) {
+  async function upload(kind, key, scene, frame, replacement={}) {
     const file = files.get(key);
     if (!file) throw Error('Selecciona un archivo');
     const params = new URLSearchParams({kind, filename:file.name, scene:scene||'', frame:String(frame||0)});
+    if(replacement.replaceToken) params.set('replaceToken',replacement.replaceToken);
+    if(replacement.discard) params.set('discard','true');
     const response = await fetch('/api/upload?'+params, {method:'POST',
       headers:{'X-Video-Studio':'1'}, body:file});
     const result = await response.json();
@@ -61,10 +63,11 @@
     a.href=url;a.download=variant==='proxy'?'VideoStudio-analisis.mp4':'VideoStudio-IA.zip';a.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  async function importSession() {
+  async function importSession(replacement={}) {
     const id=await prepare(), file=files.get('fileName');
     if(!file) throw Error('Selecciona el ZIP de respuesta');
-    const r=await fetch('/api/import-session?'+new URLSearchParams({id}),{method:'POST',
+    const params=new URLSearchParams({id,...replacement});
+    const r=await fetch('/api/import-session?'+params,{method:'POST',
       headers:{'X-Video-Studio':'1'},body:file});
     const result=await r.json();if(!r.ok) throw Error(result.detail||'ZIP inválido');return result;
   }
@@ -105,5 +108,5 @@
       const result=await r.json();if(!r.ok) throw Error(result.detail||'Captura inválida');return result;
     } finally {stream.getTracks().forEach(t=>t.stop());}
   }
-  window.realTransport = {get, request, upload, download, packageDownload, importSession, capture, prepare, clear:()=>files.clear()};
+  window.realTransport = {get, request, upload, download, packageDownload, importSession, capture, prepare, clear:()=>{files.clear();preparedFile=null;preparationId=null;}};
 })();

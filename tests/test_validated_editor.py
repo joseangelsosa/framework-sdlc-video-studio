@@ -30,6 +30,104 @@ class ValidatedEditorTests(unittest.TestCase):
     def action(self, name, **data):
         return self.client.post("/api/action", json={"name": name, "data": data}, headers=self.headers)
 
+    @unittest.skipUnless(shutil.which("ffprobe"), "FFprobe necesario para importar audio")
+    def test_unlinked_subtitle_move_undo_and_reopen(self):
+        import wave
+        self.action("new", title="Desvincular")
+        state = self.action("block").json()
+        image = next(c for c in state["clips"] if c["type"] == "image")
+        self.action("settings", panel="clip", values={"clipId":image["id"], "script":"Una frase completa"})
+        audio = io.BytesIO()
+        with wave.open(audio, "wb") as stream:
+            stream.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
+            stream.writeframes(b"\0\0" * 120000)
+        response = self.client.post("/api/upload", params={"kind":"audio", "filename":"voz.wav",
+                                    "scene":image["group"]}, content=audio.getvalue(), headers=self.headers)
+        self.assertEqual(response.status_code, 200, response.text)
+        state = response.json()
+        sub = next(c for c in state["clips"] if c["type"] == "subtitle")
+        voice = next(c for c in state["clips"] if c["type"] == "voice")
+        row = state["subtitleDisplay"][0]
+        self.assertEqual(self.action("subtitle_place", id=sub["id"], index=0,
+                                     start=180, end=180+row["end"]-row["start"]).status_code, 400)
+        self.assertEqual(self.action("subtitle_link", id=sub["id"]).status_code, 200)
+        response = self.action("subtitle_place", id=sub["id"], index=0,
+                               start=180, end=180+row["end"]-row["start"])
+        self.assertEqual(response.status_code, 200, response.text)
+        moved = response.json()
+        self.assertEqual(moved["subtitleDisplay"][0]["start"], 180)
+        same_voice = next(c for c in moved["clips"] if c["id"] == voice["id"])
+        self.assertEqual((same_voice["start"], same_voice["end"]), (voice["start"], voice["end"]))
+        undone = self.action("history", index=len(moved["history"])-1).json()
+        self.assertEqual(undone["subtitleDisplay"][0]["start"], row["start"])
+        archive = self.client.post("/api/save", headers=self.headers)
+        opened = self.client.post("/api/upload", params={"kind":"open", "filename":"prueba.zip"},
+                                  content=archive.content, headers=self.headers)
+        self.assertEqual(opened.status_code, 200, opened.text)
+        self.assertEqual(opened.json()["subtitleDisplay"], undone["subtitleDisplay"])
+
+    def test_subtitle_split_join_and_undo(self):
+        self.action("new", title="Gestos")
+        state = self.action("block").json()
+        image = next(c for c in state["clips"] if c["type"] == "image")
+        state = self.action("settings", panel="clip", values={
+            "clipId":image["id"], "script":"Una frase completa aquí"}).json()
+        sub = next(c for c in state["clips"] if c["type"] == "subtitle")
+        response = self.action("subtitle_split", id=sub["id"], index=0, frame=60)
+        self.assertEqual(response.status_code, 200, response.text)
+        divided = response.json()
+        self.assertEqual(len(divided["subtitleDisplay"]), 2)
+        response = self.action("subtitle_join", id=sub["id"], index=1)
+        self.assertEqual(response.status_code, 200, response.text)
+        joined = response.json()
+        self.assertEqual(joined["subtitleDisplay"][0]["text"], "Una frase completa aquí")
+        undone = self.action("history", index=len(joined["history"])-1)
+        self.assertEqual(undone.status_code, 200, undone.text)
+        self.assertEqual(undone.json()["subtitleDisplay"], divided["subtitleDisplay"])
+
+    def test_ruler_scrub_is_silent_and_local_until_release(self):
+        source = Path("video_studio/web_editor/studio.js").read_text()
+        scrub = source.split("function scrubRuler(", 1)[1].split("function limits(", 1)[0]
+        self.assertIn("stop();", scrub)
+        self.assertIn("updateClock();", scrub)
+        self.assertIn("pointermove", scrub)
+        self.assertIn("real('seek'", scrub)
+        self.assertNotIn("syncMedia()", scrub)
+
+    def test_subtitle_track_timing_and_persistence(self):
+        self.action("new", title="Frases")
+        state = self.action("block").json()
+        image = next(c for c in state["clips"] if c["type"] == "image")
+        response = self.action("settings", panel="clip", values={"clipId":image["id"], "script":"Uno. Dos."})
+        self.assertEqual(response.status_code, 200, response.text)
+        state = response.json()
+        sub = next(c for c in state["clips"] if c["type"] == "subtitle")
+        cues = state["subtitles"][sub["id"]]["cues"]
+        self.assertEqual(len(cues), 2)
+        end = round(cues[0]["end"] * 30)
+        response = self.action("subtitle_cue", id=sub["id"], index=0, start=1, end=end)
+        self.assertEqual(response.status_code, 200, response.text)
+        state = response.json()
+        self.assertAlmostEqual(state["subtitles"][sub["id"]]["cues"][0]["start"], 1/30)
+        invalid = self.action("subtitle_cue", id=sub["id"], index=0, start=1, end=end+1)
+        self.assertEqual(invalid.status_code, 400)
+        archive = self.client.post("/api/save", headers=self.headers)
+        opened = self.client.post("/api/upload", params={"kind":"open", "filename":"frases.zip"},
+                                  content=archive.content, headers=self.headers)
+        self.assertEqual(opened.status_code, 200, opened.text)
+        self.assertEqual(opened.json()["subtitles"][sub["id"]]["cues"], state["subtitles"][sub["id"]]["cues"])
+
+    def test_subtitle_track_geometry_and_style(self):
+        import subprocess
+        if shutil.which("node"):
+            subprocess.run(["node", "tests/subtitle_track.js"], check=True, timeout=15)
+        static = Path("video_studio/web_editor")
+        self.assertIn("subtitleDisplay.filter", (static / "studio.js").read_text())
+        self.assertIn("SubtitleTrack.place", (static / "studio.js").read_text())
+        self.assertIn("1cqh", (static / "studio.css").read_text())
+        self.assertNotIn("subBgColor", (static / "panels.js").read_text())
+        self.assertIn("subtitle-list", (static / "panels.js").read_text())
+
     def test_primary_shell_and_local_origin(self):
         page = self.client.get("/")
         self.assertIn('id="timelineScroll"', page.text)
@@ -148,7 +246,7 @@ class ValidatedEditorTests(unittest.TestCase):
         self.assertEqual(self.client.get(url).status_code, 404)
         self.assertEqual(self.client.post("/api/preview", json={"token":state["token"], "revision":state["revision"],
                          "id":voice["id"]}, headers=self.headers).status_code, 400)
-        self.action("new", title="Otro")
+        self.action("new", title="Otro", replaceToken=state["token"], discard=True)
         self.assertEqual(self.client.get(url).status_code, 404)
         self.assertEqual(self.client.post("/api/preview", json={"token":state["token"], "revision":state["revision"], "id":voice["id"]},
                                           headers=self.headers).status_code, 400)
@@ -168,3 +266,72 @@ class ValidatedEditorTests(unittest.TestCase):
         response = self.client.post("/api/export", json={"resolution":"360p"}, headers=self.headers)
         self.assertEqual(response.status_code, 200, response.text)
         self.assertTrue(Path(response.json()["path"]).is_file())
+
+    def test_replacement_requires_decision_and_preserves_failed_open(self):
+        state = self.action("new", title="Original").json()
+        token = state["token"]
+        self.assertEqual(self.action("new", title="Nuevo").status_code, 400)
+        self.assertEqual(self.action("new", title="Nuevo", replaceToken="old", discard=True).status_code, 400)
+        failed = self.client.post("/api/upload", params={"kind":"open", "filename":"bad.zip",
+            "replaceToken":token, "discard":"true"}, content=b"invalid", headers=self.headers)
+        self.assertEqual(failed.status_code, 400)
+        self.assertEqual(self.client.get("/api/state").json()["token"], token)
+        result = self.action("new", title="Nuevo", replaceToken=token, discard=True)
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertNotEqual(result.json()["token"], token)
+
+    def test_save_allows_replacement_without_discard(self):
+        state = self.action("new", title="Original").json()
+        saved = self.client.post("/api/save", headers=self.headers)
+        self.assertEqual(saved.status_code, 200)
+        result = self.action("new", title="Nuevo", replaceToken=state["token"])
+        self.assertEqual(result.status_code, 200, result.text)
+
+    def test_export_progress_is_available(self):
+        self.assertEqual(self.client.get("/api/progress/unknown").json(), {})
+        self.action("settings", panel="settings", values={"exportsPath":self.temp.name})
+        self.action("new", title="Progreso")
+        def render(*args, **kwargs):
+            kwargs["progress"](.5, "Codificando")
+            report = self.client.get("/api/progress/test-job").json()
+            self.assertEqual(report["fraction"], .5)
+            self.assertEqual(report["message"], "Codificando")
+        with patch("video_studio.web_editor.app.render_timeline", side_effect=render):
+            result = self.client.post("/api/export", json={"job":"test-job"}, headers=self.headers)
+        self.assertEqual(result.status_code, 200)
+
+    def test_direct_project_picker(self):
+        import subprocess
+        if not shutil.which("node"):
+            self.skipTest("Node no disponible")
+        subprocess.run(["node", "tests/direct_project_open.js"], check=True, timeout=15)
+
+    def test_timeline_scale_and_saved_view(self):
+        import subprocess
+        if shutil.which("node"):
+            subprocess.run(["node", "tests/timeline_scale.js"], check=True, timeout=15)
+        state = self.action("new", title="Escala").json()
+        self.assertEqual(self.action("zoom", scale=0).status_code, 400)
+        result = self.action("zoom", scale=1)
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertEqual(result.json()["scale"], 1)
+        archive = self.client.post("/api/save", headers=self.headers)
+        self.assertEqual(archive.status_code, 200)
+        opened = self.client.post("/api/upload", params={"kind":"open","filename":"scale.zip"},
+                                  content=archive.content, headers=self.headers)
+        self.assertEqual(opened.status_code, 200, opened.text)
+        self.assertEqual(opened.json()["scale"], 1)
+
+    def test_audio_track_controls_and_volume_inclusion(self):
+        import subprocess
+        if shutil.which("node"):
+            subprocess.run(["node", "tests/track_controls.js"], check=True, timeout=15)
+        self.action("new", title="Audio")
+        result = self.action("settings", panel="videoVolume", values={"videoEnabled":False,"videoVolume":35})
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertFalse(result.json()["enabled"]["video_audio"])
+        self.assertEqual(result.json()["config"]["volumes"]["videoVolume"], 35)
+        result = self.action("settings", panel="musicVolume", values={"musicEnabled":False,"musicVolume":45})
+        self.assertFalse(result.json()["enabled"]["music"])
+        result = self.action("settings", panel="musicVolume", values={"musicEnabled":True})
+        self.assertTrue(result.json()["enabled"]["music"])

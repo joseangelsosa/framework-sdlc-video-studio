@@ -1,0 +1,6 @@
+{
+  "candidate": "514eaa83f3a129d815e4345beee553bf007614998eac766d3ffbf2157a1e2526",
+  "findings": [],
+  "qa_coverage": "6962bffbff385fc5c97b7bd9fe92ddd28e205049b8ac0aca7f099954aac926d7",
+  "qa_notes": "Unitarias y OpenSpec superados. Se contrastaron rechazo de reemplazo, apertura fallida, guardado y consulta independiente de progreso. La elección visual queda para prueba manual."
+}

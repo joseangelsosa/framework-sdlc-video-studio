@@ -1,0 +1,3 @@
+- [x] Servir miniaturas estáticas y usarlas en la pista.
+- [x] Mejorar la carga y recuperación del audio.
+- [x] Actualizar ayuda y comprobar escenarios.

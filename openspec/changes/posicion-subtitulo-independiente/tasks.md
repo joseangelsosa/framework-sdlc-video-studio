@@ -1,0 +1,4 @@
+- [x] Revisar división y unión y evitar duplicaciones de fragmentos.
+- [x] Permitir mover frases desvinculadas en el montaje y guardar su posición.
+- [x] Verificar vista previa, exportación, deshacer y reapertura.
+- [x] Actualizar ayuda e historial y ejecutar comprobaciones SDLC.

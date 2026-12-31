@@ -66,6 +66,12 @@ def split_clips(project, ids, frame):
                         offset=clip.offset + at - clip.start if clip.kind != "image" else clip.offset,
                         automatic=False)
         result.extend((left, right))
+    # Las escenas divididas conservan el audio fuente y reparten sus frases.
+    from video_studio.subtitles import split_scene_cues
+    for clip in project.clips:
+        if clip.kind == "audio" and clip.id in cuts and clip.scene_id in added:
+            cut = clip.offset + cuts[clip.id] - clip.start
+            split_scene_cues(scenes[clip.scene_id], added[clip.scene_id], cut, project.clips)
     controls = dict(project.video_audio_controls)
     for original, right in zip([c for c in project.clips if c.id in cuts],
                                [result[i + 1] for i, c in enumerate(result[:-1]) if c.id in cuts]):

@@ -33,7 +33,7 @@
     "sdlc-revisor": "gpt-6.2-sol"
   },
   "publication": {
-    "branch": "revision/vista-previa-en-vivo",
+    "branch": "feature/video-studio-ux-integration",
     "exclude": [],
     "owner": "joseangelsosa",
     "prefix": "",

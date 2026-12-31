@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Recorrer la vista previa en pausa y editar frases sin repetir texto.",
+    "alcance": "Regla del montaje, división y unión magnética de subtítulos, persistencia y exportación.",
+    "actores": "Persona que edita el montaje.",
+    "reglas": "La búsqueda en pausa no emite audio. La unión conserva orden y duración. S divide el texto.",
+    "datos": "Cursor, frases de origen, clips de voz y proyecto.",
+    "excepciones": "Frases cortas, recortes, escenas distintas y deshacer.",
+    "escenarios": "Recorrido, división, unión y persistencia.",
+    "fuentes": "Petición de la persona y contratos actuales de montaje."
+  },
+  "preguntas": []
+}

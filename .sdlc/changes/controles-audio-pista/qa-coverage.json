@@ -1,0 +1,32 @@
+{
+  "refinement": "d7b367a83f107605a2dba29b55ff080a3359b22cff21296373e510f524b56a52",
+  "scenarios": {
+    "track-control-layout::Altavoz único por pista::Audio vídeo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_audio_track_controls_and_volume_inclusion"
+        }
+      ]
+    },
+    "track-control-layout::Altavoz único por pista::Música": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_audio_track_controls_and_volume_inclusion"
+        }
+      ]
+    },
+    "track-control-layout::Altavoz único por pista::Activación de audio": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_audio_track_controls_and_volume_inclusion"
+        }
+      ]
+    }
+  }
+}

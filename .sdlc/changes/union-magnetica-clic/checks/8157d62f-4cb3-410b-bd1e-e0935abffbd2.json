@@ -1,0 +1,19 @@
+{
+  "change": "union-magnetica-clic",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T13:54:24.379605+00:00",
+  "duration_seconds": 0.361,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "0bc5785fe02110c8793d528f1dd7b4d5f96edbff74c80508db711a5364c243b8",
+  "candidate_after": "0bc5785fe02110c8793d528f1dd7b4d5f96edbff74c80508db711a5364c243b8",
+  "local_log": ".sdlc/local/8157d62f-4cb3-410b-bd1e-e0935abffbd2.log",
+  "type": "generic"
+}

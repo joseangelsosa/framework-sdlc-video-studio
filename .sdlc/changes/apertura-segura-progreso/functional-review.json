@@ -1,0 +1,13 @@
+{
+  "huella": "c6dc5d10e66aeb19cfa6019c16116e45c68179ccb1358918627584c6a2617312",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Apertura y operaciones con espera en editor web.",
+    "reglas": "Se protege el proyecto modificado y se libera tras una apertura válida.",
+    "escenarios": "Guardar, descartar, cancelar, error y exportación.",
+    "excepciones": "Un guardado o archivo fallido conserva la sesión.",
+    "coherencia": "Se conserva el escenario de espera indeterminada de la especificación vigente."
+  }
+}

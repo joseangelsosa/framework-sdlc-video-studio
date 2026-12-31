@@ -1,0 +1,6 @@
+{
+  "candidate": "5ea4de2723e675f30bddcfb77066400ce99822e72691314a6f6a8b949391d0f4",
+  "findings": [],
+  "qa_coverage": "15e8e063d62158e54f1c775c9ed4e2033cb9876c492e47b0396ff4ce22c8ba5d",
+  "qa_notes": "Unitarias y OpenSpec ejecutados. Miniaturas verificadas con imágenes y extracción simulada; continuidad de audio verificada con Web Audio simulado. Falta escuchar el proyecto real en el navegador."
+}

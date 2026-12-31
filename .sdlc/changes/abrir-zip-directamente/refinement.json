@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Simplificar la apertura de proyectos.",
+    "alcance": "Selector ZIP del editor web.",
+    "actores": "Persona que edita.",
+    "reglas": "Abrir muestra el selector y seleccionar inicia la carga con protección de cambios.",
+    "datos": "Archivo ZIP y token de sesión.",
+    "excepciones": "Cancelar o fallar la validación conserva el proyecto.",
+    "escenarios": "Selección, cancelación y ZIP inválido.",
+    "fuentes": "Petición de la persona y flujo actual del editor."
+  },
+  "preguntas": []
+}

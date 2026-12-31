@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Unir subtítulos con un clic sin desplazarlos.",
+    "alcance": "Control contextual en la pista de subtítulos.",
+    "actores": "Persona que edita el montaje.",
+    "reglas": "Se une la frase seleccionada con la anterior usando la operación existente.",
+    "datos": "Texto y tiempos de las frases visibles.",
+    "excepciones": "Primera frase, solapamientos y deshacer.",
+    "escenarios": "Seleccionar y unir, primera frase y deshacer.",
+    "fuentes": "Petición de la persona y gesto de unión existente."
+  },
+  "preguntas": []
+}

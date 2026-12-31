@@ -9,6 +9,8 @@ import webbrowser
 import uvicorn
 from pathlib import Path
 import tempfile
+import shutil
+import time
 from uuid import uuid4
 from threading import RLock
 
@@ -56,6 +58,22 @@ def create_app():
     lock = RLock()
     preparation = {}
     previews = {}
+    progress_lock = RLock()
+    progress_jobs = {}
+
+    resource_token = session.editor.state["track_token"]
+
+    def current_state(result=None):
+        nonlocal resource_token
+        token = session.editor.state["track_token"]
+        if token != resource_token:
+            previews.clear()
+            folder = session.editor.workspace.path / "preparation"
+            if folder.exists():
+                shutil.rmtree(folder)
+            preparation.clear()
+            resource_token = token
+        return result if result is not None else session.state()
 
     @app.middleware("http")
     async def local_requests(request, call_next):
@@ -100,20 +118,46 @@ def create_app():
     @app.get("/api/state")
     def state():
         with lock:
-            return session.state()
+            return current_state()
 
     @app.post("/api/action")
     def action(body: dict):
         try:
             with lock:
-                return session.action(body["name"], body.get("data", {}))
+                result = session.action(body["name"], body.get("data", {}))
+                return current_state(result)
         except (ValueError, KeyError, TypeError, StopIteration, OSError, RuntimeError) as exc:
             raise HTTPException(400, detail=str(exc) or "Operación inválida") from exc
+
+    @app.get("/api/thumbnail/{key}")
+    def thumbnail(key: str):
+        from video_studio.video_thumbnails import image_thumbnail, video_thumbnail
+        try:
+            with lock:
+                if not session.project:
+                    raise ValueError("Sin proyecto")
+                clip = session.clip(key)
+                if clip.kind not in ("image", "video"):
+                    raise ValueError("Recurso inválido")
+                scene = next(s for s in session.project.scenes if s.id == clip.scene_id)
+                ref = getattr(scene, clip.kind)
+                root = session.editor.root
+                ffmpeg = session.preferences["tools"]["ffmpeg"]
+                kind = clip.kind
+            path = (video_thumbnail(root, ref, 0, ffmpeg) if kind == "video"
+                    else image_thumbnail(root, ref))
+            if not path:
+                raise ValueError("Miniatura ausente")
+            return FileResponse(path, media_type="image/png")
+        except (ValueError, KeyError, StopIteration, OSError) as exc:
+            raise HTTPException(404, detail="Miniatura ausente") from exc
 
     @app.get("/api/media/{key:path}")
     def media(key: str):
         try:
             with lock:
+                if not session.project:
+                    raise ValueError("Sin proyecto")
                 path = session.media(key)
                 if not path.is_file():
                     raise ValueError("Recurso ausente")
@@ -133,7 +177,7 @@ def create_app():
                     raise ValueError("Sesión de reproducción vencida")
                 project, root = deepcopy(session.project), session.editor.root
                 clip = session.clip(key)
-                base = clip.offset if clip.kind in ("video", "video_audio") else 0
+                base = clip.offset / 30 if clip.kind in ("video", "video_audio") else 0
                 ffmpeg = session.preferences["tools"]["ffmpeg"]
             path = prepare_media(project, root, key, ffmpeg)
             with lock:
@@ -159,7 +203,8 @@ def create_app():
             return FileResponse(path)
 
     @app.post("/api/upload")
-    async def upload(request: Request, kind: str, filename: str, scene: str = "", frame: int = 0):
+    async def upload(request: Request, kind: str, filename: str, scene: str = "", frame: int = 0,
+                     replaceToken: str | None = None, discard: bool = False):
         data = await request.body()
         if len(data) > 1024 * 1024 * 1024:
             raise HTTPException(413, detail="Archivo demasiado grande")
@@ -179,6 +224,7 @@ def create_app():
                 e = session.editor
                 probe = session.preferences["tools"]["ffprobe"]
                 if kind in ("open", "images"):
+                    session.require_replacement(replaceToken, discard)
                     with tempfile.TemporaryDirectory() as tmp:
                         if kind == "open":
                             path = Path(tmp) / "project.zip"
@@ -203,7 +249,7 @@ def create_app():
                     e.import_music(filename, data, probe)
                 else:
                     raise ValueError("Tipo de recurso inválido")
-                return session.state()
+                return current_state()
         except (ValueError, KeyError, TypeError, StopIteration, OSError, RuntimeError) as exc:
             raise HTTPException(400, detail=str(exc) or "Archivo inválido") from exc
 
@@ -279,18 +325,19 @@ def create_app():
                 raise HTTPException(400, detail=str(exc)) from exc
 
     @app.post("/api/import-session")
-    async def import_session(request: Request, id: str):
+    async def import_session(request: Request, id: str, replaceToken: str | None = None, discard: bool = False):
         from video_studio.session_video import create_from_session
         data = await request.body()
         with lock:
             try:
+                session.require_replacement(replaceToken, discard)
                 if id != preparation.get("id"):
                     raise ValueError("Prepara primero el vídeo original")
                 tools = session.preferences["tools"]
                 project, root = create_from_session(data, session.editor.workspace.path, tools["ffprobe"],
                     preparation["original"], id, tools["ffmpeg"])
                 session.editor.activate(project, root)
-                return session.state()
+                return current_state()
             except (ValueError, KeyError, OSError, RuntimeError) as exc:
                 raise HTTPException(400, detail=str(exc)) from exc
 
@@ -309,8 +356,23 @@ def create_app():
             except (ValueError, OSError, RuntimeError) as exc:
                 raise HTTPException(400, detail=str(exc)) from exc
 
+    @app.get("/api/progress/{job}")
+    def progress_status(job: str):
+        with progress_lock:
+            return progress_jobs.get(job, {}).copy()
+
     @app.post("/api/export")
     def export(body: dict):
+        job = str(body.get("job", ""))[:64]
+        def progress(fraction, message):
+            if job:
+                with progress_lock:
+                    now = time.monotonic()
+                    for key in list(progress_jobs):
+                        if now - progress_jobs[key]["time"] > 600:
+                            del progress_jobs[key]
+                    progress_jobs[job] = dict(fraction=fraction, message=message, time=now)
+        progress(0, "Validando entradas")
         with lock:
             try:
                 if not session.project:
@@ -325,7 +387,7 @@ def create_app():
                     index += 1
                 tools = session.preferences["tools"]
                 render_timeline(session.project, session.editor.root, path, tools["ffmpeg"], tools["ffprobe"],
-                                body.get("resolution", "720p"))
+                                body.get("resolution", "720p"), progress=progress)
                 return {"path": str(path)}
             except (ValueError, OSError, RuntimeError) as exc:
                 raise HTTPException(400, detail=str(exc)) from exc
@@ -337,7 +399,7 @@ def create_app():
     @app.get("/{filename}")
     def static_file(filename: str):
         allowed = {"studio.css", "studio.js", "panels.js", "bridge.js",
-                   "landscape.svg"}
+                   "landscape.svg", "timeline_scale.js", "subtitle_track.js"}
         if filename not in allowed:
             raise HTTPException(404)
         return FileResponse(STATIC / filename)

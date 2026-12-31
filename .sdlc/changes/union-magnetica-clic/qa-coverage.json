@@ -1,0 +1,36 @@
+{
+  "refinement": "e67cea8a9380d60b32a83847023fbe1a3d79254f26bbcf879c4f8d29957bf5b9",
+  "scenarios": {
+    "subtitle-join::Unión por clic::Seleccionar y unir": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_subtitle_track_geometry_and_style"
+        },
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_subtitle_split_join_and_undo"
+        }
+      ]
+    },
+    "subtitle-join::Unión por clic::Primera frase": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_subtitle_track_geometry_and_style"
+        }
+      ]
+    },
+    "subtitle-join::Unión por clic::Deshacer": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_subtitle_split_join_and_undo"
+        }
+      ]
+    }
+  }
+}

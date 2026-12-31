@@ -171,7 +171,8 @@ class SubtitleSplitTests(unittest.TestCase):
         self.assertEqual([(c.start, c.end, c.offset) for c in voices], [(10, 25, 0), (25, 70, 15)])
         right_scene = next(s for s in project.scenes if s.id == voices[1].scene_id)
         right_scene.subtitle_cues[0]["text"] = "Cambio"
-        self.assertEqual(scene.subtitle_cues[0]["text"], "Una frase")
+        self.assertEqual(scene.subtitle_cues[0]["text"], "Una")
+        self.assertEqual(right_scene.subtitle_cues[0]["text"], "Cambio")
 
 class SplitExceptionTests(unittest.TestCase):
     def test_link_outside_cut_remains_unchanged(self):

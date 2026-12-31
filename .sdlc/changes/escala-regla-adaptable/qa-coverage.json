@@ -1,0 +1,32 @@
+{
+  "refinement": "e4a0052704be1b11bb87ca6b7b82b15bb527defe8f6f820124b54b1f50d7f5fa",
+  "scenarios": {
+    "timeline-ruler::Escala y regla adaptables::Zoom reducido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_timeline_scale_and_saved_view"
+        }
+      ]
+    },
+    "timeline-ruler::Escala y regla adaptables::Etiquetas legibles": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_timeline_scale_and_saved_view"
+        }
+      ]
+    },
+    "timeline-ruler::Escala y regla adaptables::Escala guardada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_timeline_scale_and_saved_view"
+        }
+      ]
+    }
+  }
+}

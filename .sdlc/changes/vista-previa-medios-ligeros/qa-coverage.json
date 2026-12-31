@@ -1,0 +1,45 @@
+{
+  "refinement": "ba7b0ed1918295beb2af167f2a54757d72117d673a968b6ed45445fd057fafad",
+  "scenarios": {
+    "preview-cache::Miniaturas ligeras en el montaje::Vídeo en la pista": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_track_thumbnails.TrackThumbnailTests.test_video_uses_first_frame_and_reuses_cache"
+        },
+        {
+          "check": "unit",
+          "id": "test_track_thumbnails.TrackThumbnailTests.test_image_is_reduced_and_cached_until_source_changes"
+        }
+      ]
+    },
+    "preview-cache::Miniaturas ligeras en el montaje::Recurso ausente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_track_thumbnails.TrackThumbnailTests.test_missing_and_outside_resources"
+        }
+      ]
+    },
+    "preview-cache::Continuidad del audio::Cambio de bloque": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_track_thumbnails.TrackAudioTests.test_audio_continues_across_clip_boundary"
+        }
+      ]
+    },
+    "preview-cache::Continuidad del audio::Audio incompatible": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_prepare_only_requested_media_and_cache"
+        }
+      ]
+    }
+  }
+}

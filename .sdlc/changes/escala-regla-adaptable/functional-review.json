@@ -1,0 +1,13 @@
+{
+  "huella": "e4a0052704be1b11bb87ca6b7b82b15bb527defe8f6f820124b54b1f50d7f5fa",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Controles de escala y regla del editor web.",
+    "reglas": "Rango 1 a 160 existente y marcas separadas sin sufijo.",
+    "escenarios": "Zoom mínimo, etiquetas y reapertura.",
+    "excepciones": "Montaje vacío y límites conservan tiempos.",
+    "coherencia": "Se reutiliza la escala del editor guardada en el proyecto."
+  }
+}

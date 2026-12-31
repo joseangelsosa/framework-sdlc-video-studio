@@ -1,0 +1,7 @@
+{
+  "change": "rascado-union-subtitulos",
+  "number": 1,
+  "reason": "La prueba antigua esperaba texto duplicado al dividir; se actualizará al contrato nuevo. La invocación por módulo no incluye las importaciones de la suite discover.",
+  "candidate": "fb80ed80456adcb4f2ffa3d4f975429d54f9162119bf95ba883f7ff623e311b7",
+  "date": "2026-12-31T13:10:13.621468+00:00"
+}

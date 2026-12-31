@@ -1,0 +1,3 @@
+- [x] Retirar los dos botones de la pista.
+- [x] Actualizar ayuda y catálogo.
+- [x] Comprobar los controles restantes.

@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Reducir el coste de las pistas y recuperar la continuidad del audio.",
+    "alcance": "Miniaturas estáticas, carga y recuperación de audio en el visor web.",
+    "actores": "Persona que edita un proyecto.",
+    "reglas": "Vídeo estático en pista y reproducción completa en visor. Audio sincronizado con el cursor.",
+    "datos": "Recursos locales, offsets y tiempos de clips.",
+    "excepciones": "Conservar etiqueta si falta miniatura. Avisar si falla el audio compatible.",
+    "escenarios": "Proyecto existente con vídeos y varios audios, cambio de bloque y recurso inválido.",
+    "fuentes": "Petición de la persona y código del editor web."
+  },
+  "preguntas": []
+}

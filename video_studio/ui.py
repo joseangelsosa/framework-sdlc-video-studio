@@ -1631,6 +1631,9 @@ def build_editor():
                 if kind == "audio":
                     scene.narration = snapshot.narration
                     scene.subtitle_cues = None
+                    scene.subtitle_extensions.clear()
+                    scene.subtitle_breaks.clear()
+                    scene.subtitle_positions.clear()
                     if not scene.narration_target_frames:
                         resize_automatic(project, scene.id, frames(duration))
                 else:
@@ -1907,6 +1910,9 @@ def build_editor():
             def script_changed(event):
                 scene.script = event.value
                 scene.subtitle_cues = None
+                scene.subtitle_extensions.clear()
+                scene.subtitle_breaks.clear()
+                scene.subtitle_positions.clear()
                 status_label.text = narration.narration_status(scene, project.narration_defaults, project.pronunciations)
                 save("script", scene_ids=[scene.id])
                 tracks.refresh()

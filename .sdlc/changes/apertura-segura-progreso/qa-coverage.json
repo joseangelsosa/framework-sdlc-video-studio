@@ -1,0 +1,59 @@
+{
+  "refinement": "c6dc5d10e66aeb19cfa6019c16116e45c68179ccb1358918627584c6a2617312",
+  "scenarios": {
+    "project-replacement::Sustitución segura::Guardar antes de abrir": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_save_allows_replacement_without_discard"
+        }
+      ]
+    },
+    "project-replacement::Sustitución segura::Descartar o cancelar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_replacement_requires_decision_and_preserves_failed_open"
+        }
+      ]
+    },
+    "project-replacement::Sustitución segura::Apertura fallida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_replacement_requires_decision_and_preserves_failed_open"
+        }
+      ]
+    },
+    "operation-progress::Estado persistente::Operación prolongada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_export_progress_is_available"
+        }
+      ]
+    },
+    "operation-progress::Estado persistente::Error": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_replacement_requires_decision_and_preserves_failed_open"
+        }
+      ]
+    },
+    "operation-progress::Estado persistente::Espera sin medida": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_export_progress_is_available"
+        }
+      ]
+    }
+  }
+}

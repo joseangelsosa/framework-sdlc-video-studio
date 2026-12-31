@@ -32,6 +32,9 @@ class Scene:
     video_has_audio: bool = False
     split_fragment: bool = False
     narration_target_frames: int = 0
+    subtitle_extensions: dict[str, int] = field(default_factory=dict)
+    subtitle_breaks: dict[str, str] = field(default_factory=dict)
+    subtitle_positions: dict[str, dict] = field(default_factory=dict)
 
 
 @dataclass
@@ -114,6 +117,15 @@ class Project:
                      scene.pending_image, scene.image_prompt)) or not isinstance(scene.narration, dict)
                or not isinstance(scene.voice_settings, dict) or type(scene.linked) is not bool for scene in scenes):
             raise ValueError("Datos de escena inválidos")
+        if any(not isinstance(s.subtitle_extensions, dict) or not isinstance(s.subtitle_breaks, dict)
+               or any(not k.isdigit() or type(v) is not int or v < 0 for k, v in s.subtitle_extensions.items())
+               or any(not k.isdigit() or v not in ("", " ") for k, v in s.subtitle_breaks.items())
+               or not isinstance(s.subtitle_positions, dict)
+               or any(not k.isdigit() or not isinstance(v, dict) or type(v.get("offset")) is not int
+                      or type(v.get("duration")) is not int or v["duration"] < 1
+                      for k, v in s.subtitle_positions.items())
+               for s in scenes):
+            raise ValueError("Metadatos de subtítulos inválidos")
         if any(type(scene.narration_target_frames) is not int or scene.narration_target_frames < 0 for scene in scenes):
             raise ValueError("Duración de narración inválida")
         if any(type(scene.visual_only) is not bool for scene in scenes):

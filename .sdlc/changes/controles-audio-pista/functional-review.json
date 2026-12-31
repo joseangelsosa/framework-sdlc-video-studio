@@ -1,0 +1,13 @@
+{
+  "huella": "d7b367a83f107605a2dba29b55ff080a3359b22cff21296373e510f524b56a52",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Controles de Audio vídeo y Música.",
+    "reglas": "Un altavoz de volumen y un ojo por pista.",
+    "escenarios": "Se conservan añadir música y los controles de volumen.",
+    "excepciones": "La activación existente se puede recuperar desde el diálogo de volumen.",
+    "coherencia": "La visibilidad y la inclusión de audio conservan sus estados independientes."
+  }
+}

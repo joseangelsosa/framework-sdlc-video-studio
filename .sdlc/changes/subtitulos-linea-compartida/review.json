@@ -1,0 +1,6 @@
+{
+  "candidate": "934285f050ef22c1b9c683ffe7973ee4fed93d2adb4566f6647c1e3503c4211d",
+  "findings": [],
+  "qa_coverage": "628cf34a651099c465d741f2dc93b2aa71617a07416c2879356144eaa9118f5e",
+  "qa_notes": "Revisión principal de la ficha y los cinco escenarios. 316 pruebas unitarias y OpenSpec estricto superados. Chrome aislado confirmó 15 frases, desplazamiento y ajuste de la última en cinco minutos, y muestra proporcional. Dos intentos del arnés situaron el puntero sobre el historial; se corrigió el centrado y se verificó el elemento bajo el puntero. Aceptación visual pendiente."
+}

@@ -1,0 +1,13 @@
+{
+  "huella": "e67cea8a9380d60b32a83847023fbe1a3d79254f26bbcf879c4f8d29957bf5b9",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Control contextual en la pista de subtítulos.",
+    "reglas": "La frase seleccionada se une con la anterior sin modificar la voz.",
+    "escenarios": "Selección, primera frase y deshacer.",
+    "excepciones": "Se oculta si no hay anterior o los intervalos se solapan.",
+    "coherencia": "Se reutiliza la operación de unión validada del servidor."
+  }
+}

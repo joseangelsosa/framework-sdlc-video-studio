@@ -51,6 +51,14 @@ class OperationCatalogTests(unittest.TestCase):
         for operation in ("link_subtitle", "unlink_subtitle"):
             self.assertIn("voz y subtítulos", OPERATIONS[operation].template)
 
+    def test_subtitle_split_and_join_are_documented(self):
+        for key, word in (("subtitle_split", "Dividir"), ("subtitle_join", "Unir"), ("subtitle_move", "Desplazar")):
+            self.assertIn(word, describe(key, self.project).text)
+
+    def test_subtitle_timing_is_documented(self):
+        self.assertEqual(OPERATIONS["subtitle_timing"].icon, "schedule")
+        self.assertIn("Ajustar tiempo de subtítulo", describe("subtitle_timing", self.project).text)
+
     def test_file_operations_are_documented_and_wired(self):
         source = (ROOT / "video_studio/ui.py").read_text()
         self.assertEqual(FILE_OPERATIONS["open_project"].icon, "folder_open")

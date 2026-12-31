@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Proteger la sesión al abrir otro proyecto y mostrar las esperas.",
+    "alcance": "Apertura, creación, importación, guardado y exportación web.",
+    "actores": "Persona que edita.",
+    "reglas": "Guardar, descartar o cancelar si hay cambios. Liberar solo después de abrir correctamente.",
+    "datos": "Token de sesión, estado de cambios y progreso de operación.",
+    "excepciones": "Un archivo inválido o un guardado fallido conserva la sesión.",
+    "escenarios": "Reemplazo con cambios, cancelación, archivo inválido y exportación prolongada.",
+    "fuentes": "Petición de la persona y código de sesión y render."
+  },
+  "preguntas": []
+}

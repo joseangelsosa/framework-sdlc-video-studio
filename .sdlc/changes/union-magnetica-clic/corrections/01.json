@@ -1,0 +1,7 @@
+{
+  "change": "union-magnetica-clic",
+  "number": 1,
+  "reason": "La prueba de Chrome abrió el diálogo por doble clic al seleccionar dos veces el mismo bloque; separar los clics del arnés.",
+  "candidate": "bee68e4ef48be3613dde5e3aee9694a3aa10d6840ff124037c954f8a4f2a292a",
+  "date": "2026-12-31T13:51:27.241248+00:00"
+}

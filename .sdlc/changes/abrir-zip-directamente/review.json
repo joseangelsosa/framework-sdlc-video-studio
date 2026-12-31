@@ -1,0 +1,6 @@
+{
+  "candidate": "cfc2fb623954fa4a19c3f04e0496be2127fa8d4b195fe1ce7279cb22527beb54",
+  "findings": [],
+  "qa_coverage": "16004125fb350275bc9e3922f467721d0af96aec80d6656c897b76f85d3eb3c5",
+  "qa_notes": "Unitarias y OpenSpec superados. El selector se comprobó con DOM simulado y la apertura inválida mediante API. Queda la interacción con el selector nativo para revisión manual."
+}

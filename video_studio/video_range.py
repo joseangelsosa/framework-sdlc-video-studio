@@ -3,7 +3,11 @@ from dataclasses import replace
 
 
 def montage_end(project):
-    return max((c.end for c in project.clips or []), default=0)
+    end = max((c.end for c in project.clips or []), default=0)
+    if any(s.subtitle_positions or s.subtitle_extensions for s in project.scenes):
+        from video_studio.subtitles import display_cues
+        end = max(end, max((r["end"] for r in display_cues(project)), default=0))
+    return end
 
 
 def automatic_range(project):
@@ -14,7 +18,11 @@ def automatic_range(project):
 def current_bounds(project):
     if automatic_range(project):
         clips = project.clips or []
-        return min((c.start for c in clips), default=0), max((c.end for c in clips), default=0)
+        start = min((c.start for c in clips), default=0)
+        if any(s.subtitle_positions for s in project.scenes):
+            from video_studio.subtitles import display_cues
+            start = min(start, min((r["start"] for r in display_cues(project)), default=start))
+        return start, montage_end(project)
     return project.video_start, project.video_end if project.video_end is not None else montage_end(project)
 
 

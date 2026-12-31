@@ -1,0 +1,19 @@
+{
+  "change": "controles-audio-pista",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T12:42:33.603292+00:00",
+  "duration_seconds": 0.357,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "a2ce9c4cccd6a0fb12f6d9ad310660063e44a44ce9b543efed3a9738183e3ea0",
+  "candidate_after": "a2ce9c4cccd6a0fb12f6d9ad310660063e44a44ce9b543efed3a9738183e3ea0",
+  "local_log": ".sdlc/local/bf4a7b38-d899-4284-9a4f-050c730cb703.log",
+  "type": "generic"
+}

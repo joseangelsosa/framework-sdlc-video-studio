@@ -1,0 +1,19 @@
+{
+  "change": "rascado-union-subtitulos",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T13:16:12.971425+00:00",
+  "duration_seconds": 0.364,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "8806f0810dd37e5c2d96cbbf494915541b8340eda823d274a3d8baa5e83fde36",
+  "candidate_after": "8806f0810dd37e5c2d96cbbf494915541b8340eda823d274a3d8baa5e83fde36",
+  "local_log": ".sdlc/local/630f2776-838d-467c-be80-fb6914b930b3.log",
+  "type": "generic"
+}

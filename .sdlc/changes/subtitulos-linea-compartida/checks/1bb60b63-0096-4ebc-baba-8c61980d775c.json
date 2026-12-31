@@ -1,0 +1,19 @@
+{
+  "change": "subtitulos-linea-compartida",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T13:01:21.339054+00:00",
+  "duration_seconds": 0.352,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "934285f050ef22c1b9c683ffe7973ee4fed93d2adb4566f6647c1e3503c4211d",
+  "candidate_after": "934285f050ef22c1b9c683ffe7973ee4fed93d2adb4566f6647c1e3503c4211d",
+  "local_log": ".sdlc/local/1bb60b63-0096-4ebc-baba-8c61980d775c.log",
+  "type": "generic"
+}

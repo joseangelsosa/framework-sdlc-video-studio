@@ -15,9 +15,11 @@ from video_studio.project import asset_path
 from video_studio.timeline import editor_clips, edit_clip, delete_clips
 from video_studio.ripple import move_with_feedback, toggle_link, toggle_subtitle_link
 from video_studio.clip_splitting import split_clips
-from video_studio.video_range import set_automatic, set_boundary, current_bounds
+from video_studio.video_range import set_automatic, set_boundary, current_bounds, montage_end
 from video_studio.video_clips import dissolve_key, dissolve_enabled
-from video_studio.subtitles import Cue, source_duration, validate_cues, scene_cues
+from video_studio.operation_catalog import describe
+from video_studio.subtitles import (Cue, source_duration, validate_cues, scene_cues, display_cues,
+    split_display_cue, join_display_cues, validate_display, place_display_cue, place_display_group)
 
 
 class WebSession:
@@ -26,6 +28,7 @@ class WebSession:
         self.editor = ModernSession()
         self.preferences = app_settings.settings()
         self.peaks = {}
+        self.resource_token = None
         self.visibility = dict(voice=True, music=True, video_audio=True, subtitle=True)
 
     @property
@@ -53,6 +56,13 @@ class WebSession:
                         voice.subtitle_linked = False
         project.block_links = [pair for pair in project.block_links if not scenes.intersection(pair)]
 
+    def require_replacement(self, token=None, discard=False):
+        current = self.editor.state["track_token"]
+        if token is not None and token != current:
+            raise ValueError("La sesión ha cambiado. Reintenta la apertura.")
+        if self.project and is_dirty(self.editor.state) and not (discard and token == current):
+            raise ValueError("Guarda o confirma el descarte del proyecto actual.")
+
     def preferences_view(self):
         prefs = self.preferences
         new = prefs["new_project"]
@@ -70,11 +80,15 @@ class WebSession:
                     subOpacity=round(new["subtitle_opacity"]*100))
 
     def state(self):
+        token = self.editor.state["track_token"]
+        if token != self.resource_token:
+            self.peaks.clear()
+            self.resource_token = token
         p = self.project
         config = {"settings": self.preferences_view(), "language": {"uiLanguage": self.preferences["language"].upper()}}
         if not p:
-            return dict(token=None, revision=None, title="Sin proyecto", clips=[], assets=[], selected=[], history=[], cursor=0,
-                        head=0, bounds=[0, 0], automatic=True, config=config, visible={}, subtitles={}, dirty=False)
+            return dict(token=None, revision=None, scale=None, title="Sin proyecto", clips=[], assets=[], selected=[], history=[], cursor=0,
+                        head=0, bounds=[0, 0], automatic=True, config=config, visible={}, subtitles={}, subtitleDisplay=[], dirty=False)
         scenes = {s.id: s for s in p.scenes}
         rows, assets, subtitles = [], {}, {}
         for c in editor_clips(p):
@@ -89,7 +103,8 @@ class WebSession:
                             "video_audio":"Audio vídeo", "music":"Música"}.get(kind, kind)
             url = "/api/media/" + quote(c.id, safe="") + "?v=" + quote(ref, safe="") if ref else ""
             row = dict(id=c.id, type=kind, name=name[:100], start=c.start, end=c.end,
-                       source=c.offset, group=c.scene_id or None, src=url, media="video" if c.kind == "video" else "",
+                       source=c.offset, group=c.scene_id or None, src=url,
+                       thumbnail=("/api/thumbnail/" + quote(c.id, safe="") + "?v=" + quote(ref, safe="")) if kind == "image" and ref else "", media="video" if c.kind == "video" else "",
                        subLinked=getattr(c, "subtitle_linked", True), linked=bool(scene and scene.linked),
                        followsEnd=c.kind == "music" and c.automatic, script=scene.script if scene else "")
             if c.kind == "video_audio":
@@ -100,19 +115,24 @@ class WebSession:
             if kind == "subtitle" and scene:
                 subtitles[c.id] = dict(duration=(c.end-c.start)/30, offset=c.offset/30,
                     peaks=self.wave(ref, "audio") if ref else [],
-                    cues=[dict(start=x.start/30, end=x.end/30, text=x.text) for x in scene_cues(scene, p.clips or [])])
+                    cues=[dict(start=x.start/30, end=x.end/30, text=x.text,
+                               tail=scene.subtitle_extensions.get(str(x.start), 0)
+                               if x.end == c.offset+c.end-c.start else 0)
+                          for x in scene_cues(scene, p.clips or [])])
             rows.append(row)
             if c.kind in ("image", "video", "audio", "music") and ref:
-                assets[ref] = dict(id=c.id, name=name, type="image" if kind == "image" else "audio", src=url)
+                assets[ref] = dict(id=c.id, name=name, type="image" if kind == "image" else "audio", src=url,
+                                   thumbnail=row.get("thumbnail", ""))
         start, end = current_bounds(p)
         config.update(volumes=dict(voiceVolume=round(p.voice_volume*100), musicVolume=round(p.music_volume*100),
-                                   videoVolume=round(p.video_volume*100)),
+                                   videoVolume=round(p.video_volume*100), musicEnabled=p.music_enabled, videoEnabled=p.video_enabled),
                       subtitles=dict(subSize=p.subtitle_size, subColor="Negro" if p.subtitle_color == "black" else "Blanco",
                                      subOpacity=round(p.subtitle_opacity*100)),
                       title=dict(title=p.title), fades=dict(startColor=p.start_color, endColor=p.end_color),
                       pronunciation=dict(terms=[dict(term=k, reading=v) for k,v in p.pronunciations.items()]),
                       voice=narration.voice_preferences(p.narration_defaults))
-        return dict(token=self.editor.state["track_token"], revision=fingerprint(p), title=p.title, clips=rows, assets=list(assets.values()), subtitles=subtitles, dirty=is_dirty(self.editor.state),
+        return dict(token=self.editor.state["track_token"], revision=fingerprint(p), scale=self.editor.state["scale"], title=p.title, clips=rows, assets=list(assets.values()), subtitles=subtitles,
+                    subtitleDisplay=display_cues(p), dirty=is_dirty(self.editor.state),
                     selected=self.editor.state["selected_ids"], head=p.playhead_frame,
                     bounds=[start, end], automatic=p.video_auto is not False,
                     history=[a.label for a in self.editor.history.actions], cursor=self.editor.history.cursor,
@@ -169,7 +189,9 @@ class WebSession:
             frame = data["frame"]
             if type(frame) is not int or frame < 0:
                 raise ValueError("Posición inválida")
-            p.playhead_frame = min(frame, max((c.end for c in p.clips or []), default=0))
+            p.playhead_frame = min(frame, montage_end(p))
+        if name in ("new", "legacy"):
+            self.require_replacement(data.get("replaceToken"), data.get("discard", False))
         if name == "new":
             e.create(data.get("title") or "Mi vídeo", preferences=self.preferences)
             self.visibility = dict(voice=True, music=True, video_audio=True, subtitle=True)
@@ -185,10 +207,16 @@ class WebSession:
             self.settings(data["panel"], data["values"])
         elif not p:
             raise ValueError("Crea o abre un proyecto primero")
+        elif name == "zoom":
+            scale = data.get("scale")
+            if type(scale) is not int or not 1 <= scale <= 160:
+                raise ValueError("Escala inválida")
+            e.state["scale"] = scale
+            e.persist()
         elif name == "select":
             e.select(ids, ids[0] if ids else None)
         elif name == "seek":
-            p.playhead_frame = max(0, min(int(data["frame"]), max((c.end for c in p.clips or []), default=0)))
+            p.playhead_frame = max(0, min(int(data["frame"]), montage_end(p)))
         elif name == "block":
             scene = e.add_block()
             clip = next(c for c in editor_clips(p) if c.scene_id == scene.id and c.kind == "image")
@@ -208,7 +236,9 @@ class WebSession:
             p.__dict__.update(draft.__dict__)
             e.changed("Recortar clip")
         elif name == "split":
-            split_clips(p, ids, p.playhead_frame)
+            draft = deepcopy(p)
+            split_clips(draft, ids, p.playhead_frame)
+            p.__dict__.update(draft.__dict__)
             e.changed("Dividir clips")
         elif name == "delete":
             delete_clips(p, ids)
@@ -227,6 +257,57 @@ class WebSession:
             from video_studio.ripple import validate_links
             validate_links(p)
             e.changed("Vincular bloque")
+        elif name == "subtitle_group_place":
+            draft = deepcopy(p)
+            place_display_group(draft, data["id"], data["delta"])
+            self.project.__dict__.update(draft.__dict__)
+            entry = describe("subtitle_move", self.project, clip_ids=[data["id"]])
+            e.changed(entry.text, entry.icon)
+        elif name == "subtitle_place":
+            draft = deepcopy(p)
+            place_display_cue(draft, data["id"], data["index"], data["start"], data["end"])
+            self.project.__dict__.update(draft.__dict__)
+            entry = describe("subtitle_move", self.project, clip_ids=[data["id"]])
+            e.changed(entry.text, entry.icon)
+        elif name == "subtitle_cue":
+            p = deepcopy(p)
+            clip = next(c for c in editor_clips(p) if c.id == data["id"])
+            if clip.kind != "subtitle":
+                raise ValueError("Selecciona una frase de subtítulo")
+            scene = next(s for s in p.scenes if s.id == clip.scene_id)
+            cues = scene_cues(scene, p.clips or [])
+            index, start, end = data["index"], data["start"], data["end"]
+            if any(type(n) is not int for n in (index, start, end)) or not 0 <= index < len(cues):
+                raise ValueError("Tiempo de subtítulo inválido")
+            old_start = cues[index].start
+            tail = data.get("tail", scene.subtitle_extensions.get(str(old_start), 0))
+            if type(tail) is not int or tail < 0:
+                raise ValueError("Extensión de subtítulo inválida")
+            cues[index] = Cue(start, end, cues[index].text)
+            validate_cues(cues, source_duration(scene, p.clips or []))
+            scene.subtitle_extensions.pop(str(old_start), None)
+            if str(old_start) in scene.subtitle_positions and start != old_start:
+                scene.subtitle_positions[str(start)] = scene.subtitle_positions.pop(str(old_start))
+            if tail: scene.subtitle_extensions[str(start)] = tail
+            if str(old_start) in scene.subtitle_breaks and start != old_start:
+                scene.subtitle_breaks[str(start)] = scene.subtitle_breaks.pop(str(old_start))
+            scene.subtitle_cues = [asdict(cue) for cue in cues]
+            validate_display(p)
+            self.project.__dict__.update(p.__dict__)
+            entry = describe("subtitle_timing", self.project, clip_ids=[clip.id])
+            e.changed(entry.text, entry.icon)
+        elif name in ("subtitle_split", "subtitle_join"):
+            draft = deepcopy(p)
+            if name == "subtitle_split":
+                split_display_cue(draft, data["id"], data["index"], data["frame"])
+                operation = "subtitle_split"
+            else:
+                join_display_cues(draft, data["id"], data["index"])
+                operation = "subtitle_join"
+            validate_display(draft)
+            self.project.__dict__.update(draft.__dict__)
+            entry = describe(operation, self.project, clip_ids=[data["id"]])
+            e.changed(entry.text, entry.icon)
         elif name == "subtitle_link":
             toggle_subtitle_link(p, data["id"].removeprefix("subtitle:"))
             e.changed("Vincular subtítulos")
@@ -303,6 +384,9 @@ class WebSession:
                 raise ValueError("Escribe un título")
             p.title = title
         elif panel in ("volumes", "voiceVolume", "musicVolume", "videoVolume"):
+            for key, attr in (("musicEnabled", "music_enabled"), ("videoEnabled", "video_enabled")):
+                if key in v:
+                    setattr(p, attr, bool(v[key]))
             for key, attr in (("voiceVolume","voice_volume"), ("musicVolume","music_volume"), ("videoVolume","video_volume")):
                 if key in v:
                     setattr(p, attr, max(0, min(100, float(v[key])))/100)
@@ -317,6 +401,10 @@ class WebSession:
                 cues = [Cue(round(float(r["start"])*30), round(float(r["end"])*30), str(r["text"])) for r in rows]
                 validate_cues(cues, source_duration(scene, p.clips))
                 scene.subtitle_cues = [asdict(cue) for cue in cues]
+                starts = {str(cue.start) for cue in cues}
+                scene.subtitle_extensions = {k:v for k,v in scene.subtitle_extensions.items() if k in starts}
+                scene.subtitle_breaks = {k:v for k,v in scene.subtitle_breaks.items() if k in starts}
+                scene.subtitle_positions = {k:v for k,v in scene.subtitle_positions.items() if k in starts}
         elif panel == "fades":
             from video_studio.fade_colors import valid_color
             for key, attr in (("startColor", "start_color"), ("endColor", "end_color")):
@@ -341,6 +429,9 @@ class WebSession:
             if script != s.script:
                 s.script = script
                 s.subtitle_cues = None
+                s.subtitle_extensions.clear()
+                s.subtitle_breaks.clear()
+                s.subtitle_positions.clear()
             if "language" in v:
                 s.voice_settings = {"language":v["language"], "voice":v.get("voice"), "speed":float(v.get("speed", 1))}
         else:

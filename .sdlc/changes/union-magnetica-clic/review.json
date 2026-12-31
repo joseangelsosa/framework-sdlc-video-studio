@@ -1,0 +1,6 @@
+{
+  "candidate": "0bc5785fe02110c8793d528f1dd7b4d5f96edbff74c80508db711a5364c243b8",
+  "findings": [],
+  "qa_coverage": "c69b9f8a23083f96fe5a16f2010d48c54c4027dc1e692af0da3420bc2a01aaf1",
+  "qa_notes": "Revisión de los tres escenarios. Chrome aislado verificó el imán contextual, el texto, los tiempos, la voz y deshacer. Pruebas unitarias y OpenSpec estricto superados. Se corrigieron dos selectores del arnés y se completó la escritura del catálogo generado."
+}

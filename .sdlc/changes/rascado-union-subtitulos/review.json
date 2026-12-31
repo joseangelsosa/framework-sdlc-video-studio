@@ -1,0 +1,6 @@
+{
+  "candidate": "8806f0810dd37e5c2d96cbbf494915541b8340eda823d274a3d8baa5e83fde36",
+  "findings": [],
+  "qa_coverage": "b4def161a563e1f1413a7c03918400b781fe6058bc73d2580cad52dc33b73f53",
+  "qa_notes": "Revisión principal de los cinco escenarios. 324 pruebas unitarias, OpenSpec estricto y Chrome aislado superados. Chrome verificó clic, arrastre sin audio, S y unión magnética. La suite cubre división de palabras, escenas distintas, persistencia y deshacer. Dos ciclos corrigieron expectativas de pruebas anteriores y la tolerancia de coordenadas del arnés. Aceptación visual pendiente."
+}

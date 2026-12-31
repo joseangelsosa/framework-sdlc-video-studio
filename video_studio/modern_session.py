@@ -123,6 +123,9 @@ class ModernSession:
                 resize_automatic(self.project, scene.id, frames(duration))
             scene.narration = draft.narration
             scene.subtitle_cues = None
+            scene.subtitle_extensions.clear()
+            scene.subtitle_breaks.clear()
+            scene.subtitle_positions.clear()
         setattr(scene, kind, getattr(draft, kind))
         if kind == "image":
             scene.pending_image = ""

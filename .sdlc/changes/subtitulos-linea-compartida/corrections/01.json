@@ -1,0 +1,7 @@
+{
+  "change": "subtitulos-linea-compartida",
+  "number": 1,
+  "reason": "La prueba de navegador situó el borde final fuera de la zona visible al desplazar cinco minutos.",
+  "candidate": "19853aa902ae6774b044e7542444389e20096fc7272829946d0f825af7a1026b",
+  "date": "2026-12-31T12:59:40.567468+00:00"
+}

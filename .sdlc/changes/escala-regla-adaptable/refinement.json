@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Ampliar la reducción y mejorar la lectura de la regla.",
+    "alcance": "Controles de zoom, regla web y escala guardada.",
+    "actores": "Persona que edita.",
+    "reglas": "Rango 1–160 píxeles por segundo. Etiquetas sin sufijo con intervalo adaptable.",
+    "datos": "Escala de vista y tiempos de clips en fotogramas.",
+    "excepciones": "Montaje vacío y límites del zoom conservan navegación.",
+    "escenarios": "Reducir, ampliar y reabrir con escala guardada.",
+    "fuentes": "Petición de la persona y controles actuales del editor."
+  },
+  "preguntas": []
+}

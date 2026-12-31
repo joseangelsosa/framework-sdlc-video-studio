@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Mover frases desvinculadas y evitar texto duplicado al dividir y unir.",
+    "alcance": "Pista de subtítulos, datos del proyecto, vista previa y exportación.",
+    "actores": "Persona que edita el montaje.",
+    "reglas": "La voz no se mueve al arrastrar una frase desvinculada. El texto se conserva una vez.",
+    "datos": "Frases de origen, posición de montaje, vínculo de narración.",
+    "excepciones": "Fragmentos antiguos, límites, solapamientos y deshacer.",
+    "escenarios": "Dividir y unir, mover fuera de voz, guardar y reabrir.",
+    "fuentes": "Petición de la persona y comportamiento del editor actual."
+  },
+  "preguntas": []
+}

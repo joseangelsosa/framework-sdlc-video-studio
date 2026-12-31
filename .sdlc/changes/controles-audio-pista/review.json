@@ -1,0 +1,6 @@
+{
+  "candidate": "a2ce9c4cccd6a0fb12f6d9ad310660063e44a44ce9b543efed3a9738183e3ea0",
+  "findings": [],
+  "qa_coverage": "743786e977c5a7c5b2b39fdd52df37e48fb552b86aa3454889ab8e4c0b8063f4",
+  "qa_notes": "Unitarias y OpenSpec superados. Se comprobaron las acciones por pista y la inclusión de audio mediante los diálogos de volumen. Pendiente revisión visual."
+}

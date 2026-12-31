@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Eliminar altavoces duplicados.",
+    "alcance": "Controles visibles de Audio vídeo y Música.",
+    "actores": "Persona que edita.",
+    "reglas": "Un altavoz por pista para volumen, con ojo separado.",
+    "datos": "Definiciones de acciones de pista.",
+    "excepciones": "Conservar los demás botones y su funcionamiento.",
+    "escenarios": "Audio vídeo y Música con un solo altavoz.",
+    "fuentes": "Petición e imagen de la persona, código del editor."
+  },
+  "preguntas": []
+}

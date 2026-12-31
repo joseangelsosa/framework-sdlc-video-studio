@@ -1,0 +1,19 @@
+{
+  "change": "apertura-segura-progreso",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T12:22:34.483000+00:00",
+  "duration_seconds": 0.354,
+  "exit_code": 1,
+  "result": "failed",
+  "candidate": "da64c01b1204e515b83e2bb5227bdde2bd480c7e7ee7b38601ea0a8612f0c62e",
+  "candidate_after": "da64c01b1204e515b83e2bb5227bdde2bd480c7e7ee7b38601ea0a8612f0c62e",
+  "local_log": ".sdlc/local/4ac3b054-8ab8-42f3-b414-3c1264550d0e.log",
+  "type": "generic"
+}

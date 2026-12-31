@@ -1,0 +1,19 @@
+{
+  "change": "escala-regla-adaptable",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T12:36:01.963572+00:00",
+  "duration_seconds": 0.337,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "acdcb6099077ee9166fa875d37cf2fb87cf2b50fd0666184351597a3bb692083",
+  "candidate_after": "acdcb6099077ee9166fa875d37cf2fb87cf2b50fd0666184351597a3bb692083",
+  "local_log": ".sdlc/local/c892f237-f77f-498e-a28e-3383ec5454b5.log",
+  "type": "generic"
+}

@@ -1,0 +1,6 @@
+{
+  "candidate": "acdcb6099077ee9166fa875d37cf2fb87cf2b50fd0666184351597a3bb692083",
+  "findings": [],
+  "qa_coverage": "09bd22465ec5891e3267e18728e10d228d4db494c150279d360e8618f40364c6",
+  "qa_notes": "Unitarias y OpenSpec superados. Se comprobaron límites, separación de marcas y persistencia de escala. Legibilidad visual pendiente de aceptación."
+}

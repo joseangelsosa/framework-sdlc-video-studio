@@ -1,0 +1,6 @@
+{
+  "candidate": "2aedbff21952558ed3467eae4010e766f09344f9335ffcb6122451b8ecd6810d",
+  "findings": [],
+  "qa_coverage": "a0bb21a076fa51869d3979b2a609c0684a8710c87641ede43636ee7def7da405",
+  "qa_notes": "Revisión principal de los escenarios de texto y posición. 333 pruebas unitarias, OpenSpec estricto, comprobaciones de ayuda y tres pruebas en Chrome aislado superadas. Se verificaron división, unión, persistencia, exportación y movimiento sin desplazar la narración. Un ciclo de corrección actualizó una expectativa estática anterior. Aceptación visual pendiente."
+}

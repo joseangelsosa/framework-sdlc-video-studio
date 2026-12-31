@@ -1,0 +1,3 @@
+- [x] Añadir control contextual de imán y recurso SVG.
+- [x] Verificar unión, deshacer y accesibilidad mediante pruebas.
+- [x] Actualizar ayuda, catálogo e historial y ejecutar comprobaciones.

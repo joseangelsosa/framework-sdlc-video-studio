@@ -1,0 +1,7 @@
+{
+  "change": "posicion-subtitulo-independiente",
+  "number": 1,
+  "reason": "Una prueba estática esperaba el renderizado anterior de ocurrencias; se actualizará para comprobar la composición de posiciones independientes.",
+  "candidate": "6c48fea97b9a8a4102e531f48c262331e7602b54e4c7843e08fccdc1462b4850",
+  "date": "2026-12-31T13:28:21.561101+00:00"
+}

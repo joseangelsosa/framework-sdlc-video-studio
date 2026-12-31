@@ -1,0 +1,50 @@
+{
+  "refinement": "567280ded0b72240b4cb1a3b5bf685ff6dac9e7fe88922c4686c7b2946c25506",
+  "scenarios": {
+    "subtitle-editor::Muestra proporcional::Contraste": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_subtitle_track_geometry_and_style"
+        }
+      ]
+    },
+    "subtitle-editor::Posición en montaje::Audio largo": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_subtitle_track_geometry_and_style"
+        }
+      ]
+    },
+    "subtitle-editor::Posición en montaje::Varios clips": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_subtitle_track_timing_and_persistence"
+        }
+      ]
+    },
+    "subtitle-editor::Posición en montaje::Límites de frase": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_subtitle_track_geometry_and_style"
+        }
+      ]
+    },
+    "subtitle-editor::Texto de frases::Lista completa": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_subtitle_track_geometry_and_style"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "change": "abrir-zip-directamente",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T12:30:54.326667+00:00",
+  "duration_seconds": 0.345,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "cfc2fb623954fa4a19c3f04e0496be2127fa8d4b195fe1ce7279cb22527beb54",
+  "candidate_after": "cfc2fb623954fa4a19c3f04e0496be2127fa8d4b195fe1ce7279cb22527beb54",
+  "local_log": ".sdlc/local/fb82b892-6a0a-49ef-8600-049166c30d6b.log",
+  "type": "generic"
+}

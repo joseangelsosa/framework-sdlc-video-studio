@@ -23,7 +23,7 @@ OPERATIONS = {
     "split": Operation("content_cut", "Dividir · {target}"),
     "dissolve": Operation("blur_on", "Disolución de frontera · {target}"),
     "video_audio": Operation("volume_up", "Audio de vídeo · {target}"),
-    "video_audio_toggle": Operation("visibility", "Activación de audio de vídeo · {target}"),
+    "video_audio_toggle": Operation("check_box", "Activación de audio de vídeo · {target}"),
     "video_volume": Operation("volume_up", "Volumen de audio de vídeo · {target}"),
     "volumes": Operation("tune", "Volúmenes del proyecto"),
     "add_block": Operation("add_circle", "Añadir bloque · {target}"),
@@ -54,8 +54,12 @@ OPERATIONS = {
     "video_auto": Operation("movie", "Intervalo del vídeo"),
     "video_colors": Operation("gradient", "Colores de fundido del vídeo"),
     "subtitles": Operation("subtitles", "Subtítulos · estilo o visibilidad"),
+    "subtitle_split": Operation("content_cut", "Dividir frase de subtítulo · {target}"),
+    "subtitle_join": Operation("merge", "Unir subtítulos · {target}"),
+    "subtitle_move": Operation("open_with", "Desplazar frase de subtítulo · {target}"),
+    "subtitle_timing": Operation("schedule", "Ajustar tiempo de subtítulo · {target}"),
     "subtitles_toggle": Operation("visibility", "Activación de subtítulos · {target}"),
-    "music_toggle": Operation("visibility", "Activación de música · {target}"),
+    "music_toggle": Operation("check_box", "Activación de música · {target}"),
 }
 
 # Las operaciones de archivo pertenecen a la sesión y no al historial reversible.
@@ -64,7 +68,7 @@ FILE_OPERATIONS = {
     "download_ai_bundle": Operation("folder_zip", "Descargar paquetes para IA"),
     "download_ai_full": Operation("download", "Descargar ZIP con vídeo"),
     "download_ai_text": Operation("download", "Descargar ZIP sin vídeo"),
-    "open_project": Operation("folder_open", "Abrir proyecto"),
+    "open_project": Operation("folder_open", "Abrir proyecto · seleccionar ZIP"),
     "save_project": Operation("save", "Guardar proyecto"),
 }
 
@@ -79,6 +83,7 @@ RENDER_OPERATIONS = {
 }
 
 APPLICATION_OPERATIONS = {
+    "timeline_zoom": Operation("zoom_in", "Escala de la línea de tiempo"),
     "screen_capture": Operation("screen_share", "Capturar pantalla"),
     "about": Operation("info_outline", "Información de Video Studio"),
     "theme": Operation("brightness_6", "Alternar tema claro y oscuro"),

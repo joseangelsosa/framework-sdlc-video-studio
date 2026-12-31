@@ -1,0 +1,4 @@
+- [x] Implementar el recorrido de la regla en pausa.
+- [x] Implementar división de texto y unión magnética de frases.
+- [x] Verificar persistencia, exportación y casos límite.
+- [x] Actualizar ayuda e historial de operaciones.

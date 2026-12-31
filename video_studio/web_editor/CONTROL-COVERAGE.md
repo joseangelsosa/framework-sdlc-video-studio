@@ -23,7 +23,7 @@ Referencia del inventario: `video_studio/ui.py`, `timeline_view.py`, `settings_u
 | Pista | Acciones |
 | --- | --- |
 | Visual | Añadir imagen en el cursor; acceso adicional para vídeo. Selección y detalles del bloque. |
-| Audio vídeo | Ojo de visibilidad y silencio, volumen general y audio del clip mediante doble clic o menú contextual. |
+| Audio vídeo | Ojo de visibilidad, volumen general con casilla de inclusión y audio del clip mediante doble clic o menú contextual. |
 | Narración | Ojo de visibilidad y silencio, volumen y enlace con el visual y los subtítulos. |
 | Subtítulos | Activar/desactivar, editar frases y estilo, muestra y enlaces con voz. |
 | Música | Ojo de visibilidad y silencio, volumen y añadir música. Doble clic abre el diálogo de música. |

@@ -1,0 +1,3 @@
+- [x] Conectar Abrir al selector y eliminar la ruta manual de la interfaz.
+- [x] Verificar selección, cancelación y archivo inválido.
+- [x] Actualizar ayuda y catálogo.

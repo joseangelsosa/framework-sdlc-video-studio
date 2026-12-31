@@ -1,0 +1,7 @@
+{
+  "change": "escala-regla-adaptable",
+  "number": 1,
+  "reason": "Actualizar el límite del fragmento usado por la prueba de audio tras introducir syncZoomControl.",
+  "candidate": "8050e0cf96d7580da84221381bbe3df96bbe6f714b59207128d35aae0ce21750",
+  "date": "2026-12-31T12:35:20.547424+00:00"
+}

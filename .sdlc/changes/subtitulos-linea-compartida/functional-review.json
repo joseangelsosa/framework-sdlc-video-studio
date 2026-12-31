@@ -1,0 +1,13 @@
+{
+  "huella": "567280ded0b72240b4cb1a3b5bf685ff6dac9e7fe88922c4686c7b2946c25506",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Posición en montaje y texto en modal.",
+    "reglas": "Contraste opuesto y tiempos sin solapamiento.",
+    "escenarios": "Audio largo, recortes y edición de textos.",
+    "excepciones": "Montaje vacío y frases recortadas.",
+    "coherencia": "Tiempos de origen compartidos entre recortes."
+  }
+}

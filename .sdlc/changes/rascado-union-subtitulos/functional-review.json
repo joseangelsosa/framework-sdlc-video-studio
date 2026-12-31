@@ -1,0 +1,13 @@
+{
+  "huella": "94af1a39f05460e78ded9ef9d8f139db52e03f31c2dcc4825a826c32164302d1",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Regla y frases del montaje.",
+    "reglas": "Pausa sin audio y texto repartido en S.",
+    "escenarios": "Arrastre, división, unión y deshacer.",
+    "excepciones": "Recortes, escenas y palabras únicas.",
+    "coherencia": "Vista previa y exportación comparten la composición."
+  }
+}

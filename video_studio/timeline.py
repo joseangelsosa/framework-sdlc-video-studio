@@ -73,6 +73,9 @@ def validate_clips(project):
         ordered = sorted(track, key=lambda clip: clip.start)
         if any(left.end > right.start for left, right in zip(ordered, ordered[1:])):
             raise ValueError("Los elementos de una pista no pueden solaparse")
+    if any(scene.subtitle_extensions or scene.subtitle_positions for scene in project.scenes):
+        from video_studio.subtitles import validate_display
+        validate_display(project)
 
 
 def append_scene(project, scene, duration=DEFAULT_FRAMES):

@@ -1,0 +1,3 @@
+- [x] Proteger la sustitución y liberar recursos.
+- [x] Mostrar actividad durante las operaciones y avance de exportación.
+- [x] Actualizar ayuda, catálogo y comprobar escenarios.

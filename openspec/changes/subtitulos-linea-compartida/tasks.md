@@ -1,0 +1,3 @@
+- [x] Ajustar muestra y colores de subtítulos.
+- [x] Posicionar frases en la pista del montaje y listar todos los textos en el modal.
+- [x] Verificar recortes, edición y persistencia y actualizar ayuda.

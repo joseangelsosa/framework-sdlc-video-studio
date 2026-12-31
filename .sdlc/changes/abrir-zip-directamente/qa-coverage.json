@@ -1,0 +1,32 @@
+{
+  "refinement": "667c1fe96e1576118cb745d194421761947e894ac7388a0ecf881505df7f4b8e",
+  "scenarios": {
+    "project-opening::Apertura directa de ZIP::Selección de ZIP": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_direct_project_picker"
+        }
+      ]
+    },
+    "project-opening::Apertura directa de ZIP::Cancelación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_direct_project_picker"
+        }
+      ]
+    },
+    "project-opening::Apertura directa de ZIP::ZIP inválido": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_replacement_requires_decision_and_preserves_failed_open"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "huella": "afc3b66514dcee7cbed2e9c4865220d6c9ac1fa0da41569a23ff8fac03a4676a",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Frases desvinculadas y reparto de texto.",
+    "reglas": "La posición cambia sin desplazar la voz.",
+    "escenarios": "División, unión, movimiento y reapertura.",
+    "excepciones": "Fragmentos antiguos y límites del montaje.",
+    "coherencia": "Vista previa y exportación usan la misma posición."
+  }
+}

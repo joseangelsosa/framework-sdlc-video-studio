@@ -1,0 +1,7 @@
+{
+  "change": "subtitulos-linea-compartida",
+  "number": 2,
+  "reason": "La verificación larga aún no confirma el gesto. Se comprobarán coordenadas visibles y eventos del puntero en Chrome.",
+  "candidate": "994266b03ac090a550ceef883ddadf2abb0f5d86c6f13b00d9092317e693ff75",
+  "date": "2026-12-31T12:59:56.213569+00:00"
+}

@@ -1,0 +1,41 @@
+{
+  "refinement": "afc3b66514dcee7cbed2e9c4865220d6c9ac1fa0da41569a23ff8fac03a4676a",
+  "scenarios": {
+    "subtitle-position::Texto sin duplicación::División y unión": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_gestures.SubtitleGestureTests.test_repeated_words_survive_every_split_and_join_once"
+        }
+      ]
+    },
+    "subtitle-position::Texto sin duplicación::Fragmentos antiguos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_gestures.SubtitleGestureTests.test_legacy_split_join_does_not_duplicate_source_text"
+        }
+      ]
+    },
+    "subtitle-position::Posición independiente::Mover fuera del audio": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_gestures.SubtitleGestureTests.test_unlinked_phrase_moves_outside_voice_and_roundtrips"
+        }
+      ]
+    },
+    "subtitle-position::Posición independiente::Persistencia y límites": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_unlinked_subtitle_move_undo_and_reopen"
+        }
+      ]
+    }
+  }
+}

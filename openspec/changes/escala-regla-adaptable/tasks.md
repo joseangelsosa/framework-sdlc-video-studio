@@ -1,0 +1,3 @@
+- [x] Ampliar controles y conservar la escala.
+- [x] Adaptar marcas y etiquetas.
+- [x] Actualizar ayuda y verificar límites.

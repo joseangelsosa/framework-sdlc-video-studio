@@ -1,0 +1,50 @@
+{
+  "refinement": "94af1a39f05460e78ded9ef9d8f139db52e03f31c2dcc4825a826c32164302d1",
+  "scenarios": {
+    "subtitle-editing::Recorrido de la regla::Clic y arrastre en pausa": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_ruler_scrub_is_silent_and_local_until_release"
+        }
+      ]
+    },
+    "subtitle-editing::División y unión de frases::División de texto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_gestures.SubtitleGestureTests.test_split_and_join_phrase_preserves_text_and_interval"
+        }
+      ]
+    },
+    "subtitle-editing::División y unión de frases::Unión magnética": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_subtitle_split_join_and_undo"
+        }
+      ]
+    },
+    "subtitle-editing::División y unión de frases::Unión entre escenas": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_subtitle_gestures.SubtitleGestureTests.test_voice_split_and_cross_scene_join_roundtrip"
+        }
+      ]
+    },
+    "subtitle-editing::División y unión de frases::Deshacer": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_subtitle_split_join_and_undo"
+        }
+      ]
+    }
+  }
+}

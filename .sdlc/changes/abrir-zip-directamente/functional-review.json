@@ -1,0 +1,13 @@
+{
+  "huella": "667c1fe96e1576118cb745d194421761947e894ac7388a0ecf881505df7f4b8e",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Selector ZIP del editor.",
+    "reglas": "Selección inicia el flujo seguro existente.",
+    "escenarios": "Selección, cancelación y archivo inválido.",
+    "excepciones": "El servidor conserva el proyecto si falla la validación.",
+    "coherencia": "El selector usa el transporte y la protección de reemplazo existentes."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Posicionar cada frase en el montaje y ver la escala relativa del texto.",
+    "alcance": "Pista de subtítulos del montaje, modal de texto y estilo y muestras de proyecto nuevo.",
+    "actores": "Persona que edita.",
+    "reglas": "Fondo opuesto al texto con opacidad; tiempos de origen conservados.",
+    "datos": "Clips de voz, desplazamientos y frases de escena.",
+    "excepciones": "Montaje vacío, clips recortados y divididos conservan datos.",
+    "escenarios": "Contraste, audio largo y varios clips.",
+    "fuentes": "Petición, captura y código de subtítulos y render."
+  },
+  "preguntas": []
+}
