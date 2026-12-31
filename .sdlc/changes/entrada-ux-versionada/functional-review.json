@@ -1,0 +1,13 @@
+{
+  "huella": "2cbd18f6b2dc5270f027add51fde160d4d40165225478d1035fcf0b09486e91f",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Selección de entrada sin rediseño.",
+    "reglas": "Recursos idénticos al prototipo de original-ux y HEAD.",
+    "escenarios": "Arranque habitual, menú Nuevo y entradas anteriores.",
+    "excepciones": "Los editores anteriores permanecen accesibles explícitamente.",
+    "coherencia": "El menú original sitúa Abrir proyecto en Nuevo."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "huella": "d752ab6aa543f53cead00280665137a2f8029034070b7868d799bc3af9ae91b6",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "La entrada principal reutiliza la presentación validada.",
+    "reglas": "Se conservan formatos y operaciones del dominio.",
+    "escenarios": "Inicio, edición, archivos y reproducción.",
+    "excepciones": "Errores de medios y ausencia de proyecto.",
+    "coherencia": "La interfaz anterior queda disponible como alternativa."
+  }
+}

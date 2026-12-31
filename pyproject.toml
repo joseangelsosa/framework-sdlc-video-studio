@@ -7,7 +7,7 @@ name = "video-studio"
 version = "1.5.0"
 description = "Montaje local de vídeo por escenas"
 requires-python = ">=3.11"
-dependencies = ["nicegui>=3,<4", "Pillow>=10.1,<13"]
+dependencies = ["nicegui>=3,<4", "Pillow>=10.1,<13", "fastapi>=0.110,<1", "uvicorn>=0.23,<1"]
 license = "MIT"
 authors = [{name = "José Ángel Sosa"}]
 
@@ -33,3 +33,4 @@ include = ["video_studio*"]
 
 [tool.setuptools.package-data]
 video_studio = ["*.json", "*.js", "defaults/*.json", "defaults/languages/*.json"]
+"video_studio.web_editor" = ["*.html", "*.css", "*.js", "*.svg", "*.md"]

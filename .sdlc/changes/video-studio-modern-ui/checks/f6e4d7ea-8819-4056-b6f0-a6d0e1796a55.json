@@ -1,0 +1,19 @@
+{
+  "change": "video-studio-modern-ui",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-30T14:19:45.010300+00:00",
+  "duration_seconds": 0.599,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "889fdc6d9475ba9330942538e148eb06eef006f0775c4dc25622d961db7484ac",
+  "candidate_after": "889fdc6d9475ba9330942538e148eb06eef006f0775c4dc25622d961db7484ac",
+  "local_log": ".sdlc/local/f6e4d7ea-8819-4056-b6f0-a6d0e1796a55.log",
+  "type": "generic"
+}

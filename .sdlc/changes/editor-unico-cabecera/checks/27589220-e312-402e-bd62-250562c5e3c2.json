@@ -1,0 +1,19 @@
+{
+  "change": "editor-unico-cabecera",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T10:05:31.448492+00:00",
+  "duration_seconds": 0.33,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "2f032bd71aed44590edb4fd809ef8ddf39076258df3329dc0a823ec859d9b2dd",
+  "candidate_after": "2f032bd71aed44590edb4fd809ef8ddf39076258df3329dc0a823ec859d9b2dd",
+  "local_log": ".sdlc/local/27589220-e312-402e-bd62-250562c5e3c2.log",
+  "type": "generic"
+}

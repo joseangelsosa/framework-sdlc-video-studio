@@ -1,0 +1,6 @@
+{
+  "candidate": "2252130c3b746faf273328a5e70dfeb0f57a86f84c141507cd1185ab1fc00cc2",
+  "findings": [],
+  "qa_coverage": "d834f14203c46edc51d17f64ad32763389c537ab4c12b198af483e1a4623aae3",
+  "qa_notes": "Registro y sintaxis comprobados en unitarias. La suite completa pasó en Chrome local y en el visor registrado con imagen visible. El visor cerró el vídeo al terminar."
+}

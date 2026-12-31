@@ -1,0 +1,7 @@
+{
+  "change": "editor-unico-cabecera",
+  "number": 2,
+  "reason": "La prueba de Chrome necesita acotar el icono Subtítulos a la cabecera frente al clip del mismo nombre.",
+  "candidate": "495cb8c879b819bb621ed3839e28383b8313178ccfb8f7bf86cd526a8274d435",
+  "date": "2026-12-31T10:02:35.203994+00:00"
+}

@@ -1,0 +1,73 @@
+{
+  "refinement": "d752ab6aa543f53cead00280665137a2f8029034070b7868d799bc3af9ae91b6",
+  "scenarios": {
+    "primary-editor::Editor principal::Inicio": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_primary_shell_and_local_origin"
+        },
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_launcher_opens_local_browser_when_ready"
+        },
+        {
+          "check": "unit",
+          "id": "test_startup.StartupTests.test_entrypoint_imports_without_package_context"
+        }
+      ]
+    },
+    "primary-editor::Editor principal::Edición": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_settings_and_invalid_operations"
+        },
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_invalid_resize_and_image_leave_project_unchanged"
+        },
+        {
+          "check": "unit",
+          "id": "test_modern_session.ModernSessionTests.test_create_select_and_history"
+        }
+      ]
+    },
+    "primary-editor::Editor principal::Archivos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_edit_media_history_and_archive"
+        },
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_export_and_missing_project"
+        },
+        {
+          "check": "unit",
+          "id": "test_project_files.ProjectFilesTests.test_invalid_archive_cannot_extract_or_replace"
+        }
+      ]
+    },
+    "primary-editor::Editor principal::Reproducción": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_track_visibility_and_activation_are_independent"
+        },
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_dissolve_between_visuals"
+        },
+        {
+          "check": "unit",
+          "id": "test_validated_editor.ValidatedEditorTests.test_preview_preparation_is_scoped_to_session"
+        }
+      ]
+    }
+  }
+}

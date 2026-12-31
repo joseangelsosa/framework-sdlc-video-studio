@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-modern-ui",
+  "number": 1,
+  "reason": "Arranque de NiceGUI detectó un método de cierre incompatible con la versión instalada.",
+  "candidate": "6f0dc8be5806c8e604ed190aacc29c8e1bfb8add4ae774047eefa20ca51647c6",
+  "date": "2026-12-30T14:08:26.391192+00:00"
+}

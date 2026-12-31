@@ -1,0 +1,19 @@
+{
+  "change": "entrada-ux-versionada",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T09:52:32.819169+00:00",
+  "duration_seconds": 0.326,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "e0656378c65cb969dddf9a1858c950612e6137d9144d6afb0ad69d0dc1cd809b",
+  "candidate_after": "e0656378c65cb969dddf9a1858c950612e6137d9144d6afb0ad69d0dc1cd809b",
+  "local_log": ".sdlc/local/526120f0-21dd-446b-90be-8b363352132f.log",
+  "type": "generic"
+}

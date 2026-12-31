@@ -1,0 +1,32 @@
+{
+  "refinement": "f43b7f77aaf958566dee39071b6ece93659d7c36b51adbaa8080033bb70f4cfd",
+  "scenarios": {
+    "mobile-review::Suite visible desde el móvil::Vista móvil": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_suite.ViewerSuiteTests.test_adapter_has_valid_javascript"
+        }
+      ]
+    },
+    "mobile-review::Suite visible desde el móvil::Navegación del editor": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_suite.ViewerSuiteTests.test_mobile_suite_is_registered_with_local_adapter"
+        }
+      ]
+    },
+    "mobile-review::Suite visible desde el móvil::Aislamiento": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_visor_suite.ViewerSuiteTests.test_mobile_suite_is_registered_with_local_adapter"
+        }
+      ]
+    }
+  }
+}

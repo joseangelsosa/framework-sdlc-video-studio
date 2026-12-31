@@ -1,0 +1,6 @@
+{
+  "candidate": "d72c5af3eb58039b2990de4b5c0cec05d605d37aaed2ec07d1991119c8ded968",
+  "findings": [],
+  "qa_coverage": "cba31073b49316df424f39fac4663230d5384d06452c7099f58de713a0f54e7c",
+  "qa_notes": "Revisión de los cinco tests vigentes, identidad byte a byte con HEAD, verificación original en Chrome y solicitudes HTTP GET/HEAD. Apertura automática comprobada mediante mock."
+}

@@ -1,0 +1,19 @@
+{
+  "change": "visor-editor-movil",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T10:12:03.037646+00:00",
+  "duration_seconds": 0.388,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "2252130c3b746faf273328a5e70dfeb0f57a86f84c141507cd1185ab1fc00cc2",
+  "candidate_after": "2252130c3b746faf273328a5e70dfeb0f57a86f84c141507cd1185ab1fc00cc2",
+  "local_log": ".sdlc/local/29a41f2b-2b19-4682-9ba7-a31939dbb781.log",
+  "type": "generic"
+}

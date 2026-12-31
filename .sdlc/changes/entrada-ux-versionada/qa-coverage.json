@@ -1,0 +1,36 @@
+{
+  "refinement": "2cbd18f6b2dc5270f027add51fde160d4d40165225478d1035fcf0b09486e91f",
+  "scenarios": {
+    "branch-entry::Entrada de interfaz versionada::Arranque habitual": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ui_rama.MainEntryTests.test_default_uses_versioned_interface"
+        }
+      ]
+    },
+    "branch-entry::Entrada de interfaz versionada::Compatibilidad": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ui_rama.MainEntryTests.test_legacy_entry_remains_available"
+        },
+        {
+          "check": "unit",
+          "id": "test_ui_rama.MainEntryTests.test_connected_entry_remains_available"
+        }
+      ]
+    },
+    "branch-entry::Entrada de interfaz versionada::Menú Abrir": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ui_rama.MainEntryTests.test_open_project_is_in_original_new_menu"
+        }
+      ]
+    }
+  }
+}

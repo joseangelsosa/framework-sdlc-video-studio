@@ -1,0 +1,32 @@
+{
+  "refinement": "996afbf43ab441197838f1b0910cb5b354e7b84186a2e33e5874a69bccd99782",
+  "scenarios": {
+    "editor-header::Cabecera del editor único::Nuevo y Abrir": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_entry.EditorEntryTests.test_header_has_direct_open_and_project_icons"
+        }
+      ]
+    },
+    "editor-header::Entrada única::Arranque único": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_entry.EditorEntryTests.test_main_starts_connected_editor"
+        }
+      ]
+    },
+    "editor-header::Cabecera del editor único::Acciones por iconos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_editor_entry.EditorEntryTests.test_header_has_direct_open_and_project_icons"
+        }
+      ]
+    }
+  }
+}

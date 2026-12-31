@@ -1,0 +1,6 @@
+{
+  "candidate": "e0656378c65cb969dddf9a1858c950612e6137d9144d6afb0ad69d0dc1cd809b",
+  "findings": [],
+  "qa_coverage": "a7246f2bd6c8df0da68f087bae46bad6a817c4cba5312b5384f042c92b169727",
+  "qa_notes": "Pruebas de entrada y menú superadas. Chrome verificó Nuevo → Abrir proyecto y Proyecto → Subtítulos. Los nueve recursos coinciden con original-ux y HEAD."
+}

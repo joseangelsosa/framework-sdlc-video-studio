@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Conectar la distribución validada con el editor real.",
+    "alcance": "Primer hito de integración de espacio de trabajo; motores y formatos conservados.",
+    "actores": "Persona que edita vídeos.",
+    "reglas": "Reutilizar selección, detalles y operaciones existentes.",
+    "datos": "Proyecto y clips de sesión.",
+    "excepciones": "Sin proyecto, ventana estrecha y selección sin escena.",
+    "escenarios": "Seleccionar recursos, editar propiedades y adaptar el espacio.",
+    "fuentes": "Petición original, aprobación visual y código del editor."
+  },
+  "preguntas": []
+}

@@ -2585,12 +2585,10 @@ def build_editor():
         operation_bar.set_visibility(False)
 
 
+
 def main():
-    from video_studio.platform_tools import refresh_tool_path
-    refresh_tool_path()
-    ui.page("/")(build_editor)
-    ui.run(host="127.0.0.1", port=int(os.environ.get("VIDEO_STUDIO_PORT", "8080")),
-           title="Video Studio", reload=False)
+    from video_studio.web_editor.app import main as editor_main
+    return editor_main()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Abrir directamente la interfaz versionada desde el comando habitual.",
+    "alcance": "Selección del lanzador y verificación del menú original.",
+    "actores": "Persona que inicia Video Studio.",
+    "reglas": "Conservar los recursos visuales y la ubicación original de Abrir proyecto.",
+    "datos": "Recursos versionados de prototypes/ux-modernization.",
+    "excepciones": "Los editores anteriores siguen disponibles explícitamente.",
+    "escenarios": "Arranque, menú Nuevo y compatibilidad.",
+    "fuentes": "Petición de la persona, rama original-ux y HEAD, AGENTS.md."
+  },
+  "preguntas": []
+}

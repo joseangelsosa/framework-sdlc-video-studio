@@ -1,0 +1,13 @@
+{
+  "huella": "6c71382260719775a843b977a6cad44a4693aff6a3725ed781e7596bee5df15e",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Primer hito de integración en editor NiceGUI real.",
+    "reglas": "Selección y detalles usan el estado y operaciones existentes.",
+    "escenarios": "Proyecto activo, sin proyecto, ventana estrecha y edición contextual.",
+    "excepciones": "Selecciones de música, subtítulos y audio de vídeo tienen acciones específicas.",
+    "coherencia": "Se preservan formatos, reproducción y operaciones de negocio."
+  }
+}

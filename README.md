@@ -67,9 +67,19 @@ Para instalar sin que el script invoque el gestor del sistema, prepara FFmpeg en
 
 ## Inicio
 
-Abrir la dirección local indicada en la terminal. La pantalla inicial permite crear un proyecto desde un ZIP. Para reabrir un proyecto, pulsa el icono de carpeta y elige su ZIP. Los proyectos anteriores pueden recuperarse indicando la ruta de su `project.json`.
+El comando habitual abre directamente la interfaz versionada de la rama en el navegador.
 
-Si el puerto 8080 está ocupado, en macOS usa `VIDEO_STUDIO_PORT=8765 .venv/bin/python -m video_studio.ui`. En PowerShell usa `$env:VIDEO_STUDIO_PORT=8765` antes de iniciar.
+```sh
+.venv/bin/python -m video_studio.ui
+```
+
+En Windows usa `./.venv/Scripts/python.exe -m video_studio.ui`.
+La dirección local aparece en la terminal. **Nuevo** reúne las opciones de
+creación. **Abrir** abre directamente el diálogo para seleccionar un proyecto.
+Las acciones del proyecto están disponibles mediante los iconos de la cabecera.
+
+`VIDEO_STUDIO_NO_BROWSER=1` evita abrir el navegador automáticamente.
+`VIDEO_STUDIO_PORT` permite elegir otro puerto.
 
 El icono de ayuda junto al tema visual abre un índice buscable de las funciones. Está disponible incluso sin proyecto.
 
@@ -187,3 +197,15 @@ En Configuración también se editan rutas de herramientas y carpetas, perfiles 
 Los archivos personales se guardan en `~/Library/Application Support/Video Studio` en macOS y en `$XDG_CONFIG_HOME/video-studio` (o `~/.config/video-studio`) en otros sistemas. Se puede elegir otra carpeta con `VIDEO_STUDIO_CONFIG_DIR`. Contiene `settings.json`, `prompts.json`, `prompt-profiles.json` y `languages/es.json` y `languages/en.json`. Los catálogos de idioma incluyen etiquetas y ayuda. Las etiquetas con `{0}`, `{1}` y similares conservan sus parámetros al traducirse.
 
 Al iniciar, la aplicación copia únicamente los archivos ausentes desde `video_studio/defaults/`. Si existe el antiguo `.video-studio/prompt-profiles.json` y aún no hay catálogo personal, se importa ese archivo. Los archivos personales existentes se conservan al actualizar. Las claves nuevas ausentes usan los valores incluidos. Si un archivo es inválido, corrígelo en la ruta indicada; la aplicación avisa y conserva su contenido. Reinicia la aplicación para recargar cambios externos en preferencias o perfiles.
+
+## Editor principal
+
+Inicia Video Studio con el comando habitual.
+
+```sh
+.venv/bin/python -m video_studio.ui
+```
+
+También funciona el comando instalado `video-studio`. La terminal indica la
+dirección local. Guarda el proyecto con el icono **Guardar proyecto** antes de
+cerrar el servidor.

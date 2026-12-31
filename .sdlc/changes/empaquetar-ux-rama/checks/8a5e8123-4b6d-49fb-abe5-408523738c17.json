@@ -1,0 +1,19 @@
+{
+  "change": "empaquetar-ux-rama",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T09:35:42.842208+00:00",
+  "duration_seconds": 0.381,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "d72c5af3eb58039b2990de4b5c0cec05d605d37aaed2ec07d1991119c8ded968",
+  "candidate_after": "d72c5af3eb58039b2990de4b5c0cec05d605d37aaed2ec07d1991119c8ded968",
+  "local_log": ".sdlc/local/8a5e8123-4b6d-49fb-abe5-408523738c17.log",
+  "type": "generic"
+}

@@ -1,0 +1,47 @@
+{
+  "refinement": "b1c34b93dca9661a1e30fb3793f60028408bb4dd18f752d4564a3be53f4dc29e",
+  "candidate": "889fdc6d9475ba9330942538e148eb06eef006f0775c4dc25622d961db7484ac",
+  "scenarios": {
+    "modern-ui::Interfaz moderna independiente::Iniciar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_modern_session.ModernSessionTests.test_archive_roundtrip_and_original_entrypoint"
+        }
+      ]
+    },
+    "modern-ui::Interfaz moderna independiente::Editar proyecto": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_modern_session.ModernSessionTests.test_create_select_and_history"
+        }
+      ]
+    },
+    "modern-ui::Interfaz moderna independiente::Reproducir y guardar": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_live_preview.LivePreviewTests.test_full_montage_sources_gains_cues_and_fades"
+        },
+        {
+          "check": "unit",
+          "id": "test_modern_session.ModernSessionTests.test_archive_roundtrip_and_original_entrypoint"
+        }
+      ]
+    },
+    "modern-ui::Interfaz moderna independiente::Adaptar espacio": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_settings_ui.SettingsUITests.test_responsive_styles_and_accessible_labels"
+        }
+      ]
+    }
+  },
+  "browser_evidence": "tests/browser/verify_modern_ui.cjs: ejecutado con Chromium, proyecto, inspector, configuración, ZIP y ventana estrecha."
+}

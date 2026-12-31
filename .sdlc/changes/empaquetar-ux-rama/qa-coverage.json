@@ -1,0 +1,40 @@
+{
+  "refinement": "3b9c60f2c299e045326189ad75e5437d0b861f14bfcae0551ab1af5428e27a28",
+  "scenarios": {
+    "branch-ui::Interfaz versionada de la rama::Arranque local": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ui_rama.BranchUITests.test_launcher_opens_after_binding"
+        },
+        {
+          "check": "unit",
+          "id": "test_ui_rama.BranchUITests.test_occupied_port_does_not_open_browser"
+        },
+        {
+          "check": "unit",
+          "id": "test_ui_rama.BranchUITests.test_no_browser_option"
+        }
+      ]
+    },
+    "branch-ui::Interfaz versionada de la rama::Fidelidad de recursos": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ui_rama.BranchUITests.test_assets_match_branch_prototype"
+        }
+      ]
+    },
+    "branch-ui::Interfaz versionada de la rama::Recursos no publicados": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_ui_rama.BranchUITests.test_only_interface_resources_are_public"
+        }
+      ]
+    }
+  }
+}

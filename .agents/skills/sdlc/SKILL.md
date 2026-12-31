@@ -1,9 +1,25 @@
 ---
 name: sdlc
-description: Dirige un cambio de software desde una necesidad hasta su cierre usando las fases del framework y OpenSpec.
+description: Usa esta skill para cualquier cambio del proyecto, incluidos ajustes pequeños de código, documentación o configuración. Dirige las fases del framework y OpenSpec hasta el cierre.
 ---
 
 # Entrada al ciclo SDLC
+
+## Comprobación de versión al iniciar
+
+Al comenzar una tarea, la primera skill SDLC ejecuta desde la raíz `python3 -B tools/sdlc/sync.py ensure`. Hazlo una vez por tarea, también si se invoca directamente una fase. La autorización del proyecto para este flujo permite aplicar automáticamente un plan completo sin conflictos ni preguntas pendientes.
+
+Si el resultado incluye `visor_update`, comunica las versiones anterior y nueva, las rutas afectadas y si la skill está habilitada.
+
+Comunica la versión instalada o actualizada. Si se aplicó una actualización, vuelve a leer las instrucciones de la skill y de la fase antes de continuar. Si el origen no está disponible y existe un registro válido, informa de que no se pudo comprobar la versión y continúa con la instalada. Si hay conflictos, falta configuración o no existe un registro verificable, informa del bloqueo y usa `sync` para resolverlo. Si cambió la configuración del modelo de Codex, puede ser necesario abrir un hilo nuevo.
+
+Si `ensure` devuelve `action: unavailable`, consulta `reason`. Ante `dns` y una posible restricción de red de la sesión, intenta una sola consulta de lectura con `python3 -B tools/sdlc/sync.py plan` usando el mecanismo de permisos de red admitido por la herramienta. Si funciona, repite `ensure` con los mismos permisos autorizados. Si se deniega el permiso o falla la consulta, conserva la instalación y comunica la causa disponible. No cambies credenciales ni la configuración de red. Un fallo de resolución no demuestra que el servidor esté caído.
+
+## Uso obligatorio
+
+Dirige todo cambio del proyecto mediante OpenSpec y las fases SDLC, incluidos ajustes pequeños de código, documentación o configuración. No decidas omitir el framework por el tamaño o la importancia aparente. Ajusta el detalle de los artefactos al alcance y registra las decisiones y evidencias en `.sdlc/changes/ID/`.
+
+Si consideras que un cambio concreto debe quedar fuera del flujo, presenta su alcance, la omisión propuesta y el motivo. Espera autorización expresa de la persona y registra su respuesta, alcance y motivo en `.sdlc/` antes de actuar fuera del flujo. Sin autorización expresa, sigue el SDLC. Una respuesta ambigua o el silencio no autorizan la omisión y una excepción no cubre cambios posteriores. Commit, publicación y despliegue conservan sus autorizaciones específicas.
 
 En los proyectos consumidores del framework, mantén las personalizaciones fuera de los componentes gestionados por sync, incluidos los archivos de las skills SDLC. Consulta `tools/sdlc/framework-manifest.json` y el registro `.sdlc/framework.lock.json` para identificar esos archivos. No los edites para adaptar el flujo a un proyecto concreto. Las modificaciones locales pueden provocar conflictos y perderse al sustituir el componente durante una actualización. Registra las reglas propias en el `AGENTS.md` del proyecto o en una skill propia con nombre distinto y archivos ajenos al inventario gestionado. Las mejoras generales del framework deben realizarse en su repositorio de origen para distribuirlas mediante sync.
 
@@ -22,6 +38,8 @@ Antes del primer mensaje funcional, ejecuta `python3 -B tools/sdlc/sdlc.py phase
 Al iniciar una especificación nueva, consulta los límites de uso con la herramienta de Codex disponible para la cuenta de la sesión, como `get_usage_limits`. En el primer mensaje funcional, indica el porcentaje restante de «5 h» y «semanal». Usa el bloque general de Codex (`rateLimitsByLimitId.codex` o su formato anterior en `rateLimits`) y distingue las ventanas de 300 y 10080 minutos. Si la herramienta devuelve porcentaje consumido, calcula 100 menos ese valor y acota el resultado entre 0 y 100. Si una ventana carece de dato válido o la herramienta no está disponible, indica «no disponible» para la ventana correspondiente y continúa. Para las 5 h, usa resetsAt de la ventana de 300 minutos cuando sea una marca Unix futura en segundos y convertible. Consulta la zona horaria local del usuario con codex_apps_client_time_context si está disponible. Muestra la hora en esa zona e identifícala junto al porcentaje de 5 h, por ejemplo «5 h: 60 %, reinicio a las 16:30 (Madrid)». Incluye la fecha si es otro día local. Si falta el porcentaje, indica «no disponible» y muestra el reinicio válido. Si la marca falta, no es numérica y finita, queda fuera de rango, ya pasó o se desconoce la zona del usuario, omite la hora y conserva los datos disponibles. La cuota semanal se muestra sin hora de reinicio. Comunica los porcentajes en el hilo y evita guardar datos de cuenta en el proyecto. Omite este aviso al retomar una especificación existente.
 
 Repite el aviso al cambiar de fase y comunica su resultado al terminar. Identifica al agente activo en las actualizaciones de progreso. Cuando exista el cambio OpenSpec, registra el inicio y fin de las fases realizadas por la sesión principal mediante `worklog` con el nombre `principal`. Si empezó antes de existir el cambio, registra el inicio al tener el identificador y trata la fecha como fecha de registro.
+
+Para evitar omitir el reinicio válido, usa `python3 -B tools/sdlc/usage_notice.py` para preparar el aviso inicial. Pasa únicamente los valores numéricos disponibles con `--five-used`, `--weekly-used` y `--reset`, y la zona IANA con `--timezone`. Omite los argumentos ausentes y comunica la salida completa en el primer mensaje funcional. No guardes los valores de cuenta en los archivos del proyecto.
 
 ## Preguntas en Codex
 

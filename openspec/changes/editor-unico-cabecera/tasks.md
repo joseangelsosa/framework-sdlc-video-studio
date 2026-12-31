@@ -1,0 +1,4 @@
+- [x] Unificar la entrada y retirar los lanzadores duplicados.
+- [x] Cambiar la cabecera y conectar los iconos a los paneles.
+- [x] Actualizar ayuda, catálogo y documentación.
+- [x] Verificar arranque, navegación y pruebas.

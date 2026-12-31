@@ -1,0 +1,3 @@
+- [x] Registrar la suite y preparar el servidor aislado.
+- [x] Verificar navegación y vista móvil.
+- [x] Documentar y comprobar SDLC.

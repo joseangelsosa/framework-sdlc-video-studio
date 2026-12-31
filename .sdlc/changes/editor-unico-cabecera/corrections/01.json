@@ -1,0 +1,7 @@
+{
+  "change": "editor-unico-cabecera",
+  "number": 1,
+  "reason": "La prueba de navegador encuentra dos etiquetas Título del vídeo al incorporar el icono.",
+  "candidate": "b5e9a6fc7b721523dee110597b35870da3639ae8e972b79ca548c1c9d1932168",
+  "date": "2026-12-31T10:00:09.355580+00:00"
+}

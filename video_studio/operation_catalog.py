@@ -54,8 +54,8 @@ OPERATIONS = {
     "video_auto": Operation("movie", "Intervalo del vídeo"),
     "video_colors": Operation("gradient", "Colores de fundido del vídeo"),
     "subtitles": Operation("subtitles", "Subtítulos · estilo o visibilidad"),
-    "subtitles_toggle": Operation("visibility", "Subtítulos · {target}"),
-    "music_toggle": Operation("visibility", "Música · {target}"),
+    "subtitles_toggle": Operation("visibility", "Activación de subtítulos · {target}"),
+    "music_toggle": Operation("visibility", "Activación de música · {target}"),
 }
 
 # Las operaciones de archivo pertenecen a la sesión y no al historial reversible.
@@ -99,6 +99,12 @@ PANEL_OPERATIONS = {
     "subtitles": Operation("subtitles", "Subtítulos"),
     "music": Operation("music_note", "Música de fondo"),
     "volumes": Operation("tune", "Configurar volúmenes del proyecto"),
+}
+
+HEADER_OPERATIONS = {
+    "title": OPERATIONS["title"],
+    **{key: PANEL_OPERATIONS[key] for key in
+       ("save", "voice", "pronunciation", "fades", "subtitles", "music", "volumes")},
 }
 
 CLIP_NAMES = {"video": "Vídeo", "video_audio": "Audio de vídeo", "image": "Imagen", "audio": "Voz", "subtitle": "Subtítulos", "music": "Música"}
@@ -147,6 +153,8 @@ def markdown():
     lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in APPLICATION_OPERATIONS.items())
     lines.extend(["", "## Acciones de los paneles de proyecto", "", "| Acción | Icono | Texto |", "|---|---|---|"])
     lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in PANEL_OPERATIONS.items())
+    lines.extend(["", "## Iconos de la cabecera", "", "| Acción | Icono | Texto |", "|---|---|---|"])
+    lines.extend(f"| {key} | {spec.icon} | {spec.template} |" for key, spec in HEADER_OPERATIONS.items())
     return "\n".join(lines) + "\n"
 
 

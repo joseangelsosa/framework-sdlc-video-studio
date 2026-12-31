@@ -1,0 +1,7 @@
+{
+  "change": "validated-ux-primary",
+  "number": 1,
+  "reason": "Revisión técnica y QA detectan escape de identificadores, pérdida de subtítulos, reproducción y gestos sin correspondencia con el dominio.",
+  "candidate": "71253b8dae6d3981a8ad6ee5f25c3100a100d56b464dbf7111cf171675d9cc45",
+  "date": "2026-12-31T08:50:35.600689+00:00"
+}

@@ -1,0 +1,27 @@
+{
+  "candidate": "c29ac2c6b6f84a65bf5722ec226b20f1a9fc9b520644f886826fc5d4c45d3c99",
+  "findings": [
+    {
+      "description": "El arranque solicitaba abrir el navegador por sondeo del puerto. Se corrigió para esperar al servidor propio.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Los recortes inválidos podían modificar enlaces, cursor y selección. Se conserva el estado anterior al rechazo.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "El visor podía conservar medios de otra sesión o revisión. Se corrigieron la transición, la búsqueda y la preparación vinculada a la revisión.",
+      "blocking": true,
+      "resolved": true
+    },
+    {
+      "description": "Las imágenes dañadas se rechazaban tarde y las sustituciones conservaban la URL. Se valida la imagen y se identifica cada recurso.",
+      "blocking": true,
+      "resolved": true
+    }
+  ],
+  "qa_coverage": "8ee54c29249983d34b0a88efcd169161bdfd582f2993b8d5f34d551a8fac2fa6",
+  "qa_notes": "Matriz contrastada con los cuatro escenarios y las pruebas efectivas. Chrome verificó imagen, WAV, vídeo con audio, búsqueda, disolución y cambio de proyecto. Safari y Windows pendientes de comprobación en sus plataformas."
+}

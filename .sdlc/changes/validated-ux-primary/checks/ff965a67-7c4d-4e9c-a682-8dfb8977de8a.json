@@ -1,0 +1,19 @@
+{
+  "change": "validated-ux-primary",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2026-12-31T08:50:57.928876+00:00",
+  "duration_seconds": 0.729,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "71253b8dae6d3981a8ad6ee5f25c3100a100d56b464dbf7111cf171675d9cc45",
+  "candidate_after": "71253b8dae6d3981a8ad6ee5f25c3100a100d56b464dbf7111cf171675d9cc45",
+  "local_log": ".sdlc/local/ff965a67-7c4d-4e9c-a682-8dfb8977de8a.log",
+  "type": "generic"
+}

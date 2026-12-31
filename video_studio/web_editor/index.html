@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Studio · Editor</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 9a4 4 0 0 1 0 6m2.5-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.5 3h5l.7 2.5 2 .9 2.3-1.2 2.5 4.3-1.8 1.8v2.4l1.8 1.8-2.5 4.3-2.3-1.2-2 .9-.7 2.5h-5l-.7-2.5-2-.9-2.3 1.2L2 15.5l1.8-1.8v-2.4L2 9.5l2.5-4.3 2.3 1.2 2-.9z"/><circle cx="12" cy="12.5" r="3.2"/></symbol>
+    <symbol id="i-language" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 0 1 5.5.7c0 2-2.8 2.4-2.8 4.4m0 3h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></symbol>
+    <symbol id="i-guide" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 9h8m-8 4h8m-8 3h5"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 4-5 5 7"/></symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-start" viewBox="0 0 24 24"><path d="M5 5v14m14-14L8 12l11 7z"/></symbol>
+    <symbol id="i-end" viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+    <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 12 11M8 16 20 5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 14 4-4m-6 7-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m0 10a4 4 0 0 0 6 0l5-5a4 4 0 0 0-6-6l-1 1" transform="translate(1 0) scale(.93)"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 5-6 6 6 6M3 11h11a6 6 0 0 1 6 6"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-title" viewBox="0 0 24 24"><path d="M4 19l4-1 11-11-3-3L5 15zM13 7l3 3"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v6h8V4M8 20v-7h8v7"/></symbol>
+    <symbol id="i-voice" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4m-4 0h8"/></symbol>
+    <symbol id="i-spell" viewBox="0 0 24 24"><path d="m3 16 4-10 4 10M5 12h4m4 3 3 3 5-7"/></symbol>
+    <symbol id="i-fades" viewBox="0 0 24 24"><path d="M3 19 12 5l9 14zM8 19l4-7 4 7"/></symbol>
+    <symbol id="i-subtitles" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6 11h4m3 0h5M6 15h7m3 0h2"/></symbol>
+  </svg>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><div class="brandmark"><i></i><i></i><i></i></div><strong>Video Studio</strong></div>
+      <span class="divider"></span>
+      <div class="project-name"><span class="eyebrow">PROYECTO</span><strong>Horizontes <span class="muted">/</span> Episodio 01</strong></div>
+      <nav class="main-nav" aria-label="Acciones de proyecto">
+        <details class="menu"><summary>Nuevo</summary><div class="menu-pop">
+          <button data-panel="session">Editar vídeo con IA</button>
+          <button data-panel="images">Crear desde imágenes y guion</button>
+          <button data-command="new">Edición manual</button>
+        </div></details>
+        <button class="open-project" data-panel="open">Abrir</button>
+      </nav>
+      <div class="top-actions">
+        <div class="project-actions" role="group" aria-label="Acciones del proyecto">
+          <button class="header-action" data-project-action data-panel="title" data-tooltip="Título del vídeo" aria-label="Título del vídeo" disabled><svg aria-hidden="true"><use href="#i-title"/></svg></button>
+          <button class="header-action" data-project-action data-panel="save" data-tooltip="Guardar proyecto" aria-label="Guardar proyecto" disabled><svg aria-hidden="true"><use href="#i-save"/></svg></button>
+          <button class="header-action" data-project-action data-panel="voice" data-tooltip="Voz del proyecto" aria-label="Voz del proyecto" disabled><svg aria-hidden="true"><use href="#i-voice"/></svg></button>
+          <button class="header-action" data-project-action data-panel="pronunciation" data-tooltip="Pronunciación" aria-label="Pronunciación" disabled><svg aria-hidden="true"><use href="#i-spell"/></svg></button>
+          <button class="header-action" data-project-action data-panel="fades" data-tooltip="Fundidos" aria-label="Fundidos" disabled><svg aria-hidden="true"><use href="#i-fades"/></svg></button>
+          <button class="header-action" data-project-action data-panel="subtitles" data-tooltip="Subtítulos" aria-label="Subtítulos" disabled><svg aria-hidden="true"><use href="#i-subtitles"/></svg></button>
+          <button class="header-action" data-project-action data-panel="music" data-tooltip="Música" aria-label="Música" disabled><svg aria-hidden="true"><use href="#i-music"/></svg></button>
+          <button class="header-action" data-project-action data-panel="volumes" data-tooltip="Volúmenes" aria-label="Volúmenes" disabled><svg aria-hidden="true"><use href="#i-sliders"/></svg></button>
+        </div>
+        <span class="saved" id="saved"><span class="dot"></span> Editor local</span>
+        <button class="header-action" id="theme" data-tooltip="Cambiar tema" aria-label="Cambiar tema"><svg><use href="#i-sun"/></svg></button>
+        <button class="header-action" data-panel="settings" data-tooltip="Configuración de aplicación" aria-label="Configuración de aplicación"><svg aria-hidden="true"><use href="#i-settings"/></svg></button>
+        <button class="header-action" data-panel="language" data-tooltip="Idioma" aria-label="Idioma"><svg aria-hidden="true"><use href="#i-language"/></svg></button>
+        <button class="header-action" data-panel="help" data-tooltip="Ayuda" aria-label="Ayuda"><svg aria-hidden="true"><use href="#i-help"/></svg></button>
+        <button class="header-action" data-panel="about" data-tooltip="Información" aria-label="Información"><svg aria-hidden="true"><use href="#i-info"/></svg></button>
+        <button class="header-action" data-panel="coverage" data-tooltip="Guía de controles" aria-label="Guía de controles"><svg aria-hidden="true"><use href="#i-guide"/></svg></button>
+      </div>
+    </header>
+    <main>
+      <section class="workspace" id="workspace">
+        <aside class="library panel" id="library">
+          <div class="panel-head"><div class="heading"><svg><use href="#i-folder"/></svg> Recursos</div><button class="icon-btn small" id="toggleLibrary" title="Plegar recursos" aria-label="Plegar recursos">‹</button></div>
+          <div class="library-body">
+            <label class="search"><svg><use href="#i-search"/></svg><input id="search" placeholder="Buscar recurso…" aria-label="Buscar recurso"></label>
+            <div class="tabs" id="assetTabs"><button class="active" data-filter="all">Todos</button><button data-filter="image">Imagen</button><button data-filter="audio">Audio</button></div>
+            <div class="asset-label">BIBLIOTECA <span id="assetCount"></span></div>
+            <div class="asset-grid" id="assets"></div>
+          </div>
+        </aside>
+        <div class="gutter vertical" id="leftGutter" role="separator" aria-label="Ancho de recursos" tabindex="0"></div>
+        <section class="monitor panel">
+          <div class="panel-head"><div class="heading"><svg><use href="#i-eye"/></svg> Vista previa</div><span class="badge">16:9</span></div>
+          <div class="stage-wrap"><div class="stage"><img id="frame" src="landscape.svg" alt="Paisaje ilustrado del montaje"><span class="stage-tag">VISTA PREVIA</span><span id="stageSubtitle" class="stage-subtitle"></span></div></div>
+          <div class="transport">
+            <div class="transport-buttons">
+              <button class="icon-btn" id="toStart" title="Ir al inicio" aria-label="Ir al inicio"><svg><use href="#i-start"/></svg></button>
+              <button class="play-btn" id="play" title="Reproducir o pausar (Espacio)" aria-label="Reproducir"><svg><use href="#i-play"/></svg></button>
+              <button class="icon-btn" id="toEnd" title="Ir al fin" aria-label="Ir al fin"><svg><use href="#i-end"/></svg></button>
+            </div>
+            <div class="time"><strong id="current">00:00:00</strong><span> / </span><span id="duration">00:18:00</span></div>
+            <div class="preview-volume"><button class="icon-btn" id="mutePreview" title="Silenciar vista previa" aria-label="Silenciar vista previa"><svg><use href="#i-audio"/></svg></button><input id="previewVolume" type="range" min="0" max="100" value="100" aria-label="Volumen de vista previa"></div>
+              <button class="primary" id="export"><svg><use href="#i-download"/></svg> Exportar</button>
+          </div>
+        </section>
+        <div class="gutter vertical" id="rightGutter" role="separator" aria-label="Ancho del inspector" tabindex="0"></div>
+        <aside class="inspector panel">
+          <div class="panel-head"><div class="heading"><svg><use href="#i-sliders"/></svg> Inspector</div></div>
+          <div class="tabs inspector-tabs"><button class="active" data-inspect="properties">Propiedades</button></div>
+          <div id="inspectorBody"></div>
+        </aside>
+      </section>
+      <div class="gutter horizontal" id="heightGutter" role="separator" aria-label="Altura de la línea temporal" tabindex="0"></div>
+      <section class="timeline panel">
+        <div class="timeline-head">
+          <div class="timeline-heading"><div class="heading"><svg><use href="#i-film"/></svg> Línea temporal <span class="badge" id="fps">30 fps</span></div>
+          <div class="timeline-tools zoom-tools">
+            <button class="icon-btn" id="zoomOut" title="Reducir zoom" aria-label="Reducir zoom"><svg><use href="#i-minus"/></svg></button>
+            <input id="zoom" type="range" min="24" max="120" value="42" aria-label="Zoom temporal">
+            <button class="icon-btn" id="zoomIn" title="Ampliar zoom" aria-label="Ampliar zoom"><svg><use href="#i-plus"/></svg></button></div></div>
+          <div class="timeline-tools">
+            <button class="icon-btn" data-panel="capture" title="Capturar pantalla" aria-label="Capturar pantalla">▣</button>
+            <button class="icon-btn" data-command="addBlock" title="Añadir bloque" aria-label="Añadir bloque"><svg><use href="#i-plus"/></svg></button>
+            <button class="icon-btn" data-command="retry" title="Reintentar narraciones pendientes" aria-label="Reintentar narraciones pendientes">↻</button>
+            <button class="icon-btn" data-command="dissolve" title="Activar o desactivar disolución en la frontera" aria-label="Disolución entre clips">◇</button>
+            <span class="divider"></span>
+            <button class="icon-btn" id="undo" title="Deshacer (Ctrl/⌘ Z)" aria-label="Deshacer"><svg><use href="#i-undo"/></svg></button>
+            <button class="icon-btn" id="redo" title="Rehacer (Ctrl/⌘ Y)" aria-label="Rehacer"><svg><use href="#i-redo"/></svg></button>
+            <span class="divider"></span>
+            <button class="icon-btn" id="split" title="Dividir en el cursor (S)" aria-label="Dividir"><svg><use href="#i-cut"/></svg></button>
+            <button class="icon-btn" id="link" title="Vincular o desvincular" aria-label="Vincular o desvincular"><svg><use href="#i-link"/></svg></button>
+            <span class="divider"></span>
+            <button class="icon-btn" id="markIn" title="Marcar inicio en el cursor (I)" aria-label="Marcar inicio"><svg><use href="#i-start"/></svg></button>
+            <button class="icon-btn" id="markOut" title="Marcar fin en el cursor (O)" aria-label="Marcar fin"><svg><use href="#i-end"/></svg></button>
+            <button class="icon-btn" id="autoRange" title="Intervalo automático" aria-label="Intervalo automático">↔</button>
+
+          </div>
+        </div>
+        <div class="timeline-body">
+          <div class="timeline-scroll" id="timelineScroll">
+            <div class="timeline-canvas" id="canvas"></div>
+          </div>
+          <section class="timeline-history" aria-label="Historial de edición">
+            <div class="history-heading"><strong>Historial</strong><span>Inicio → Actual</span></div>
+            <div id="historyList" class="history-list"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer><span><span class="dot"></span> Editor local</span><span id="status">Selecciona un clip para inspeccionarlo</span><span class="keys">Espacio reproducción · S dividir · Supr eliminar</span></footer>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="context" class="context" hidden></div>
+  <dialog id="panelDialog" class="panel-dialog">
+    <div class="dialog-header"><div><span class="eyebrow" id="panelKicker">VIDEO STUDIO</span><h2 id="panelTitle"></h2></div>
+      <button class="icon-btn" id="closePanel" aria-label="Cerrar diálogo">×</button></div>
+    <div class="dialog-layout"><nav id="panelNav" aria-label="Secciones"></nav><div id="panelContent"></div></div>
+    <div class="dialog-footer"><span id="panelMessage" role="status"></span><button class="icon-btn" id="cancelPanel">Cancelar</button><button class="primary" id="savePanel">Guardar</button></div>
+  </dialog>
+  <dialog id="confirmDialog">
+    <h2 id="confirmTitle"></h2><p id="confirmText"></p>
+    <div class="dialog-actions"><button class="icon-btn" id="confirmCancel">Cancelar</button>
+      <button class="primary" id="confirmAccept">Continuar</button></div>
+  </dialog>
+  <script src="bridge.js"></script>
+  <script src="studio.js"></script>
+  <script src="panels.js"></script>
+</body>
+</html>

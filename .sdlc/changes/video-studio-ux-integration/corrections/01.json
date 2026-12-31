@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-ux-integration",
+  "number": 1,
+  "reason": "La prueba de navegador detectó que Añadir bloque abre el modal y tapa el inspector integrado.",
+  "candidate": "2a9c48137e17ce8c0e51b2b1bdf07f2e4c20a7ae0915129ac93b6df2e8422c78",
+  "date": "2026-12-30T14:02:55.896857+00:00"
+}

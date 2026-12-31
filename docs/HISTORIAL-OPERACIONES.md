@@ -41,8 +41,8 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | video_auto | movie | Intervalo del vídeo |
 | video_colors | gradient | Colores de fundido del vídeo |
 | subtitles | subtitles | Subtítulos · estilo o visibilidad |
-| subtitles_toggle | visibility | Subtítulos · {target} |
-| music_toggle | visibility | Música · {target} |
+| subtitles_toggle | visibility | Activación de subtítulos · {target} |
+| music_toggle | visibility | Activación de música · {target} |
 
 ## Operaciones de archivo
 
@@ -86,6 +86,19 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | create_images | collections | Crear vídeo desde imágenes y guion |
 | create_manual | movie_edit | Crear un proyecto de edición de vídeo |
 | open | folder_open | Abrir proyecto |
+| save | save | Guardar proyecto |
+| voice | record_voice_over | Configurar voz del proyecto |
+| pronunciation | spellcheck | Configurar pronunciación del proyecto |
+| fades | gradient | Configurar colores de inicio y final |
+| subtitles | subtitles | Subtítulos |
+| music | music_note | Música de fondo |
+| volumes | tune | Configurar volúmenes del proyecto |
+
+## Iconos de la cabecera
+
+| Acción | Icono | Texto |
+|---|---|---|
+| title | edit | Título del proyecto |
 | save | save | Guardar proyecto |
 | voice | record_voice_over | Configurar voz del proyecto |
 | pronunciation | spellcheck | Configurar pronunciación del proyecto |

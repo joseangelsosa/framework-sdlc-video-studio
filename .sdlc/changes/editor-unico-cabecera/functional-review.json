@@ -1,0 +1,13 @@
+{
+  "huella": "996afbf43ab441197838f1b0910cb5b354e7b84186a2e33e5874a69bccd99782",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Un editor conectado y cabecera sin menú Proyecto.",
+    "reglas": "Abrir directo; Nuevo solo creación; paneles existentes mediante iconos.",
+    "escenarios": "Entrada, navegación y acciones de proyecto.",
+    "excepciones": "Sin proyecto las acciones de proyecto quedan desactivadas.",
+    "coherencia": "Se preservan servicios y formatos del editor conectado."
+  }
+}

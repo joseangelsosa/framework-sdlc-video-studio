@@ -5,6 +5,8 @@ description: Inicializa, adopta y sincroniza los componentes del Framework SDLC 
 
 # Sincronizar el Framework SDLC
 
+La entrada SDLC ejecuta `sync.py ensure` al comenzar una tarea. Esta operación aplica automáticamente planes completos sin conflictos según la autorización del proyecto. Usa esta skill para resolver conflictos, adopciones o decisiones pendientes y para sincronizaciones manuales.
+
 En los proyectos consumidores del framework, mantén las personalizaciones fuera de los componentes gestionados por sync, incluidos los archivos de las skills SDLC. Consulta `tools/sdlc/framework-manifest.json` y el registro `.sdlc/framework.lock.json` para identificar esos archivos. No los edites para adaptar el flujo a un proyecto concreto. Las modificaciones locales pueden provocar conflictos y perderse al sustituir el componente durante una actualización. Registra las reglas propias en el `AGENTS.md` del proyecto o en una skill propia con nombre distinto y archivos ajenos al inventario gestionado. Las mejoras generales del framework deben realizarse en su repositorio de origen para distribuirlas mediante sync.
 
 Al informar del resultado de la incorporación, adopción o actualización, recuerda esta regla al proyecto consumidor.
@@ -17,6 +19,8 @@ Al informar del resultado de la incorporación, adopción o actualización, recu
 6. Si el plan quedó obsoleto, presenta uno nuevo para autorización. Tras adoptar, consulta el plan de actualización por separado. Informa del resultado y del registro verificado.
 
 No actives hooks, instales dependencias ni ejecutes commits, publicaciones o despliegues.
+
+Comunica `visor_update` cuando aparezca en el plan o en el resultado de `ensure`. Sync instala la skill del visor por defecto. Usa `--visor disable` antes de `plan` para excluirla y conserva la opción al aplicar. `--visor enable` revierte la exclusión. Después de actualizar desde un sync anterior a esta integración, ejecuta `sync.py ensure` con la utilidad nueva para completar la migración si queda pendiente. Consulta `$sdlc-framework-update` para el diagnóstico y los conflictos.
 
 Para completar una migración hecha con una utilidad anterior, vuelve a ejecutar sync con la utilidad nueva. Si cambió el modelo principal, informa que un nuevo hilo de Codex puede ser necesario para cargarlo.
 

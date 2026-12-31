@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Unificar el editor y aplicar la cabecera acordada.",
+    "alcance": "Entrada habitual, menú Nuevo, botón Abrir e iconos de acciones del proyecto.",
+    "actores": "Persona que crea, abre y edita proyectos.",
+    "reglas": "Abrir abre directamente el diálogo. No existe menú Proyecto. Los iconos invocan paneles existentes.",
+    "datos": "Proyectos ZIP y sesiones del editor conectado.",
+    "excepciones": "Sin proyecto, desactivar acciones que requieren un proyecto. Abrir y Nuevo siguen disponibles.",
+    "escenarios": "Creación, apertura, acciones por iconos y arranque.",
+    "fuentes": "Petición explícita, editor web conectado y AGENTS.md."
+  },
+  "preguntas": []
+}

@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Publicar en un módulo Python nuevo la interfaz refinada versionada en la rama.",
+    "alcance": "Lanzador local y recursos literales del prototipo de la rama. Se conservan las entradas existentes.",
+    "actores": "Persona que abre Video Studio en el navegador.",
+    "reglas": "La fuente visual es prototypes/ux-modernization de HEAD. No rediseñar controles ni conectar servicios nuevos.",
+    "datos": "Recursos HTML, CSS, JavaScript, SVG y WAV de la rama.",
+    "excepciones": "Puerto ocupado y rutas no publicadas. El prototipo conserva sus datos de ejemplo.",
+    "escenarios": "Arranque local, identidad de recursos y rechazo de rutas ajenas.",
+    "fuentes": "Petición actual, prototipo y README versionados en HEAD, pyproject.toml de la rama."
+  },
+  "preguntas": []
+}

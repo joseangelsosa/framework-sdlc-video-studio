@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "editor-movil",
+      "description": "Cabecera, subtítulos, configuración y vista móvil del editor",
+      "adapter": "./tests/visor/editor-movil.mjs"
+    }
+  ]
+}

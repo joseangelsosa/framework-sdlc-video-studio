@@ -1,0 +1,13 @@
+{
+  "huella": "3b9c60f2c299e045326189ad75e5437d0b861f14bfcae0551ab1af5428e27a28",
+  "revisor": "sdlc-revisor",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Lanzador independiente de los recursos versionados de la rama.",
+    "reglas": "Se conservan los bytes y controles del prototipo.",
+    "escenarios": "Arranque, identidad y rutas no publicadas.",
+    "excepciones": "Puerto ocupado impide el arranque.",
+    "coherencia": "El README del prototipo documenta sus datos de ejemplo."
+  }
+}

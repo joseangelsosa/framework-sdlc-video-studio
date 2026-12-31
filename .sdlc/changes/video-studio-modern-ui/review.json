@@ -1,0 +1,17 @@
+{
+  "candidate": "889fdc6d9475ba9330942538e148eb06eef006f0775c4dc25622d961db7484ac",
+  "qa_coverage": "dadac37c35749b42f8fe079caa63419fa3ad6ef6981dc1b877318ec52e2dc87b",
+  "qa_notes": "Revisión de la sesión principal de pruebas unitarias vigentes y recorrido Chromium. Las pruebas unitarias de diseño y reproducción comprueban servicios compartidos; el recorrido de navegador comprueba arranque, edición, guardado y tamaño estrecho. No se verificó reproducción audiovisual en navegador real. La revisión delegada de QA no entregó resultado.",
+  "findings": [
+    {
+      "description": "La entrada moderna aún no ofrece el flujo de preparación de vídeo con IA, la edición completa de tiempos de subtítulos ni la gestión completa de perfiles de prompts de la interfaz original.",
+      "blocking": true,
+      "resolved": false
+    },
+    {
+      "description": "Reproducción audiovisual en navegador real pendiente de validación con medios representativos.",
+      "blocking": false,
+      "resolved": false
+    }
+  ]
+}

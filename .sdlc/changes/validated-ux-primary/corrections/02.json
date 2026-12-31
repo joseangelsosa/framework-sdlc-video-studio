@@ -1,0 +1,7 @@
+{
+  "change": "validated-ux-primary",
+  "number": 2,
+  "reason": "Corregir configuración y sincronización de reproducción del editor principal, y verificar arranque del módulo.",
+  "candidate": "095ab83fbb18e73b21006b517c04e5850de550f23c25d1b0c82bb73c649fe956",
+  "date": "2026-12-31T09:00:28.517401+00:00"
+}

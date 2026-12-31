@@ -1,0 +1,3 @@
+- [x] Conectar la entrada habitual y conservar las anteriores.
+- [x] Comprobar el menú y la identidad de recursos.
+- [x] Actualizar ayuda y documentación y ejecutar pruebas.

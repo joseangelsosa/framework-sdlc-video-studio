@@ -1,0 +1,7 @@
+{
+  "change": "video-studio-modern-ui",
+  "number": 2,
+  "reason": "Revisión técnica detectó operaciones concurrentes, arrastre sin destino, importación ambigua e iconos del transporte.",
+  "candidate": "c8c2f21598d1cc38433e75b3ffbe5fe466678baca58259ba847488f2679a6ef1",
+  "date": "2026-12-30T14:11:14.732781+00:00"
+}

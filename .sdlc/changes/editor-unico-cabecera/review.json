@@ -1,0 +1,6 @@
+{
+  "candidate": "2f032bd71aed44590edb4fd809ef8ddf39076258df3329dc0a823ec859d9b2dd",
+  "findings": [],
+  "qa_coverage": "7c77c93c0918105febcc27bf437ef1d28fc89fb83e6d91294164913d148078d4",
+  "qa_notes": "301 pruebas unitarias y OpenSpec estricto superados. Chrome verificó Abrir directo aun con cambios pendientes, icono Subtítulos, guardado y reapertura de ZIP, reproducción y edición."
+}

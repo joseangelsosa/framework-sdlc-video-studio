@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Convertir UX validada en editor principal.",
+    "alcance": "Presentación validada, servicios reales y entrada principal; conservar acceso anterior.",
+    "actores": "Editor local de vídeo.",
+    "reglas": "Mantener contratos, proyectos y motores existentes.",
+    "datos": "Proyectos, clips, medios, preferencias.",
+    "excepciones": "Sin proyecto, medios inválidos y errores de exportación.",
+    "escenarios": "Inicio, edición, archivos y reproducción.",
+    "fuentes": "Petición actual, prototipo validado y editor existente."
+  },
+  "preguntas": []
+}

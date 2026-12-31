@@ -1,0 +1,13 @@
+{
+  "huella": "f43b7f77aaf958566dee39071b6ece93659d7c36b51adbaa8080033bb70f4cfd",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Suite registrada y servidor aislado.",
+    "reglas": "El visor inicia run al presentar el primer fotograma.",
+    "escenarios": "Navegación, viewport móvil y limpieza.",
+    "excepciones": "Preparación fallida o abandonada libera el servidor mediante plazo de seguridad.",
+    "coherencia": "El adaptador sigue el contrato 1 del visor."
+  }
+}

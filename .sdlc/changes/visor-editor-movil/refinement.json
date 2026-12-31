@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Mostrar una suite del editor desde el móvil con el visor privado.",
+    "alcance": "Registro y adaptador de pruebas visuales con servidor temporal.",
+    "actores": "Persona que abre la invitación en el móvil.",
+    "reglas": "La prueba empieza al verse el primer fotograma y usa datos aislados.",
+    "datos": "Proyecto de prueba local sin datos personales.",
+    "excepciones": "Liberar el servidor al finalizar o al vencer la preparación.",
+    "escenarios": "Cabecera, paneles, vista móvil y limpieza.",
+    "fuentes": "Petición de la persona, skill ver-prueba-en-directo y contrato 1 del visor."
+  },
+  "preguntas": []
+}

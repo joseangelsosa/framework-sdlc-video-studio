@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Crear interfaz moderna limpia e independiente.",
+    "alcance": "Nueva entrada NiceGUI con servicios de edición existentes; conservar la original.",
+    "actores": "Editor de vídeo.",
+    "reglas": "Selección y operaciones conectadas al proyecto real.",
+    "datos": "Proyectos, clips, recursos y preferencias existentes.",
+    "excepciones": "Sin proyecto, errores de medios, ventanas estrechas.",
+    "escenarios": "Iniciar, seleccionar, editar, reproducir, guardar y exportar.",
+    "fuentes": "Petición actual y UX validada en feature."
+  },
+  "preguntas": []
+}
