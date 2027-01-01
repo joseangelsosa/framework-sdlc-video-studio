@@ -1,0 +1,19 @@
+{
+  "change": "silenciar-pistas-ocultas",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2027-01-01T02:58:47.564480+00:00",
+  "duration_seconds": 0.427,
+  "exit_code": 1,
+  "result": "failed",
+  "candidate": "6a65b7decc9aa53cbc8e165bab4d68a16bc94583d8deffcd8d5c361e0f2a9a94",
+  "candidate_after": "6a65b7decc9aa53cbc8e165bab4d68a16bc94583d8deffcd8d5c361e0f2a9a94",
+  "local_log": ".sdlc/local/f1264a12-51ac-4c7e-a104-a8f0ff7efd46.log",
+  "type": "generic"
+}

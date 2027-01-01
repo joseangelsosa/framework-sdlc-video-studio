@@ -59,6 +59,7 @@ OPERATIONS = {
     "subtitle_move": Operation("open_with", "Desplazar frase de subtítulo · {target}"),
     "subtitle_timing": Operation("schedule", "Ajustar tiempo de subtítulo · {target}"),
     "subtitles_toggle": Operation("visibility", "Activación de subtítulos · {target}"),
+    "audio_visibility": Operation("visibility", "Visibilidad y sonido de pista · {target}"),
     "music_toggle": Operation("check_box", "Activación de música · {target}"),
 }
 

@@ -46,6 +46,7 @@ Fuente de los iconos y textos del editor. Los elementos sustituyen a {target}.
 | subtitle_move | open_with | Desplazar frase de subtítulo · {target} |
 | subtitle_timing | schedule | Ajustar tiempo de subtítulo · {target} |
 | subtitles_toggle | visibility | Activación de subtítulos · {target} |
+| audio_visibility | visibility | Visibilidad y sonido de pista · {target} |
 | music_toggle | check_box | Activación de música · {target} |
 
 ## Operaciones de archivo

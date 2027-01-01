@@ -1,0 +1,13 @@
+{
+  "huella": "587ad99817e8b32c494ac415ffdd9bf52e3652b45b2a855176aa19876c9ea3e1",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Vista previa web de narración, música y audio de vídeo.",
+    "reglas": "Visibilidad condiciona sonido y conserva activación y volumen.",
+    "escenarios": "Ocultar, mostrar y carga asíncrona durante reproducción.",
+    "excepciones": "Pista desactivada permanece muda; una carga oculta no inicia sonido.",
+    "coherencia": "El mezclador actual filtra activación; se añade visibilidad sin alterar datos del proyecto."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Silenciar pistas de audio ocultas en la vista previa.",
+    "alcance": "Mezclador web de narración, música y audio de vídeo; ayuda y catálogo.",
+    "actores": "Persona que edita.",
+    "reglas": "Ocultar silencia inmediatamente; mostrar restaura si está activada, desde el cursor y al volumen configurado.",
+    "datos": "Visibilidad, activación, posición y volumen de pista.",
+    "excepciones": "Una carga pendiente no debe iniciar audio oculto. Una pista desactivada sigue muda.",
+    "escenarios": "Ocultar y mostrar durante reproducción, carga pendiente y pista desactivada.",
+    "fuentes": "Petición de la persona, studio.js y especificación live-editor-preview."
+  },
+  "preguntas": []
+}

@@ -1,0 +1,41 @@
+{
+  "refinement": "587ad99817e8b32c494ac415ffdd9bf52e3652b45b2a855176aa19876c9ea3e1",
+  "scenarios": {
+    "live-editor-preview::Silencio de pistas ocultas::Carga pendiente": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_track_thumbnails.TrackAudioTests.test_audio_continues_across_clip_boundary"
+        }
+      ]
+    },
+    "live-editor-preview::Silencio de pistas ocultas::Pista desactivada": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_track_thumbnails.TrackAudioTests.test_audio_continues_across_clip_boundary"
+        }
+      ]
+    },
+    "live-editor-preview::Silencio de pistas ocultas::Mostrar una pista": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_track_thumbnails.TrackAudioTests.test_audio_continues_across_clip_boundary"
+        }
+      ]
+    },
+    "live-editor-preview::Silencio de pistas ocultas::Ocultar durante la reproducción": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_track_thumbnails.TrackAudioTests.test_audio_continues_across_clip_boundary"
+        }
+      ]
+    }
+  }
+}

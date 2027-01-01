@@ -33,7 +33,7 @@
     "sdlc-revisor": "gpt-6.2-sol"
   },
   "publication": {
-    "branch": "feature/video-studio-ux-integration",
+    "branch": "main",
     "exclude": [],
     "owner": "joseangelsosa",
     "prefix": "",

@@ -1008,7 +1008,7 @@
   function syncMedia() {
     if(!playing||!audioContext) return;
     const audio=clips.filter(c=>['voice','music','video_audio'].includes(c.type)&&c.src&&
-      enabled[c.type]!==false&&c.enabled!==false);
+      visible[c.type]!==false&&enabled[c.type]!==false&&c.enabled!==false);
     const active=audio.filter(c=>c.start<=head&&head<c.end);
     const activeIds=new Set(active.map(c=>c.id));
     for(const [id,item] of audioSources) {
@@ -1026,7 +1026,8 @@
         c._loading=false;
         if(!result||!playing||token!==playbackToken||key!==audioKey(c)) return;
         const current=clips.find(x=>x.id===c.id);
-        if(!current||audioKey(current)!==key||head<current.start||head>=current.end||audioSources.has(c.id)) return;
+        if(!current||visible[current.type]===false||enabled[current.type]===false||current.enabled===false||
+          audioKey(current)!==key||head<current.start||head>=current.end||audioSources.has(c.id)) return;
         const offset=(current.source+head-current.start)/FPS-result.base;
         const duration=result.buffer.duration;
         if(duration<=0||offset<0||(current.type!=='music'&&offset>=duration)) return;

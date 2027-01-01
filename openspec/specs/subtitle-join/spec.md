@@ -1,7 +1,7 @@
 # subtitle-join Specification
 
 ## Purpose
-TBD - created by archiving change union-magnetica-clic. Update Purpose after archive.
+Permitir unir frases de subtítulos contiguas desde el montaje y recuperar sus tiempos al deshacer.
 
 ## Requirements
 

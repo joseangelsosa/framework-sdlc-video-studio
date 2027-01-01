@@ -1,5 +1,14 @@
 # Historial de versiones
 
+## 1.5.0
+
+- Editor web integrado con montaje, recursos, historial y vista previa.
+- Edición de subtítulos con división, unión y movimiento independiente.
+- Controles de pistas y volumen. Ocultar una pista de audio silencia su reproducción en la vista previa.
+- Mejoras de apertura de proyectos y seguimiento de operaciones.
+
+Se conservan los proyectos existentes.
+
 ## 1.4.0
 
 - Configuración personal de aplicación con tema, idioma ES/EN, valores para proyectos nuevos y prompts editables.

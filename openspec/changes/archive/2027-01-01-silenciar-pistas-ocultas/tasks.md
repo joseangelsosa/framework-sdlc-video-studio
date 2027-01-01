@@ -1,0 +1,3 @@
+- [x] 1. Aplicar visibilidad al mezclador y a cargas pendientes.
+- [x] 2. Cubrir los escenarios y actualizar la ayuda y el catálogo.
+- [x] 3. Verificar y revisar la candidata.

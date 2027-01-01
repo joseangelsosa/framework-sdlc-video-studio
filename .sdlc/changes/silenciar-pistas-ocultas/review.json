@@ -1,0 +1,6 @@
+{
+  "candidate": "591dd760f34eb44bab78b2568097822dae73b251e2deeb51d6a194f294c8c15d",
+  "findings": [],
+  "qa_coverage": "c95ded2763248e199c23a68797d5c44979596ae1c232c10b0660e9d3750f486b",
+  "qa_notes": "Revisión principal del filtro de pistas, parada de fuentes activas y comprobación de visibilidad al terminar la carga. La prueba del mezclador cubre ocultar y mostrar durante reproducción y cargas pendientes. Se comprueba también que una pista desactivada permanece muda."
+}
