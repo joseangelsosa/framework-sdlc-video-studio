@@ -1,0 +1,19 @@
+{
+  "change": "producto-bitacora-pages",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2027-01-01T12:15:09.830627+00:00",
+  "duration_seconds": 0.455,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "9367fc7bddffd3bed0fed5948f6ec182bcb3d9287ef07f9a5d9a28b2ca2a9df3",
+  "candidate_after": "9367fc7bddffd3bed0fed5948f6ec182bcb3d9287ef07f9a5d9a28b2ca2a9df3",
+  "local_log": ".sdlc/local/8e159175-69eb-444a-a4cf-7e66a9393e16.log",
+  "type": "generic"
+}

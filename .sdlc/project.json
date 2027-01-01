@@ -40,7 +40,7 @@
     "project_name": "framework-sdlc-video-studio",
     "provider": "github",
     "remote": "origin",
-    "visibility": "private"
+    "visibility": "public"
   },
   "responsibility_mode": "single",
   "schema_version": 1

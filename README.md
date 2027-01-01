@@ -6,7 +6,7 @@ Video Studio sirve también como proyecto de prueba del framework SDLC. Desarrol
 
 ## Producto y evolución
 
-[Página de producto](site/index.html) · [Bitácora de producto](docs/BITACORA-PRODUCTO.md) · [Inventario SDLC](docs/INVENTARIO-SDLC.md) · [Publicación del sitio](docs/PUBLICAR-PRODUCTO.md)
+[Página de producto publicada](https://joseangelsosa.github.io/framework-sdlc-video-studio/) · [HTML local](site/index.html) · [Bitácora de producto](docs/BITACORA-PRODUCTO.md) · [Inventario SDLC](docs/INVENTARIO-SDLC.md) · [Publicación del sitio](docs/PUBLICAR-PRODUCTO.md)
 
 ## Instalar desde GitHub
 
