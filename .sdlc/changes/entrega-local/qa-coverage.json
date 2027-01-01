@@ -1,0 +1,23 @@
+{
+  "refinement": "98b95586cd0b8d42671bbda1bbb0b85a400b58a6454d36208ce628e188b53bf6",
+  "scenarios": {
+    "entrega-local::Instalación desde Git::Primera instalación": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_installation_guide.InstallationGuideTests.test_clone_commands_use_project_installer"
+        }
+      ]
+    },
+    "entrega-local::Instalación desde Git::Actualización": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_installation_guide.InstallationGuideTests.test_updates_require_fast_forward"
+        }
+      ]
+    }
+  }
+}

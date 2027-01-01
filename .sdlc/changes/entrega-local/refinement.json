@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Instalar desde la última revisión Git con comandos copiables.",
+    "alcance": "Guía macOS y Windows, instalación existente y actualización Git.",
+    "actores": "Usuario final de Video Studio.",
+    "reglas": "Clonar la rama predeterminada; actualizar con git pull --ff-only.",
+    "datos": "Repositorio público indicado en README y herramientas locales.",
+    "excepciones": "Requisitos ausentes, carpeta existente y conflictos de actualización.",
+    "escenarios": "Primera instalación y actualización de una copia existente.",
+    "fuentes": "Aclaración del usuario, README y tools/install.py. SemVer patch de documentación."
+  },
+  "preguntas": []
+}

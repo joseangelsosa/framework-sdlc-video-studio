@@ -1,0 +1,3 @@
+- [x] 1. Documentar instalación y actualización desde Git.
+- [x] 2. Ajustar ayuda de instalación y retirar el empaquetador de esta entrega.
+- [x] 3. Revisar escenarios y registrar resultados.

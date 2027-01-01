@@ -1,0 +1,13 @@
+{
+  "huella": "98b95586cd0b8d42671bbda1bbb0b85a400b58a6454d36208ce628e188b53bf6",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Instalación desde Git en macOS y Windows.",
+    "reglas": "La clonación obtiene la rama predeterminada y el avance rápido protege cambios locales.",
+    "escenarios": "Primera instalación y actualización usan el instalador existente.",
+    "excepciones": "Documentar requisitos, carpeta existente y conflictos.",
+    "coherencia": "Se elimina la distribución ZIP añadida para esta entrega."
+  }
+}

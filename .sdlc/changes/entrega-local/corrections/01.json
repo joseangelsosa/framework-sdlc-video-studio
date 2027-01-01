@@ -1,0 +1,7 @@
+{
+  "change": "entrega-local",
+  "number": 1,
+  "reason": "Reorientar la entrega a instalación directa desde Git según la aclaración del usuario.",
+  "candidate": "286c879e43864218de818a9820f9b14aea07a8b89fcfaac14cb743f36ec2daa5",
+  "date": "2027-01-01T11:49:11.681323+00:00"
+}

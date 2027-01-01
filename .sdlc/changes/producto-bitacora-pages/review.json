@@ -1,0 +1,6 @@
+{
+  "candidate": "32ec5ed6b433b606c5caa7ab37be63b52173b31cc74f120af1dfe5c6d5e1cec7",
+  "qa_coverage": "f3945f9b29fdb6eb5e77408f2469df8ccff20402b83a36a172035729a97f0ab1",
+  "qa_notes": "Se verifican cobertura del plan, enlaces del sitio y apertura de los ZIP. La publicación se comprueba por separado en GitHub Actions y Pages.",
+  "findings": []
+}

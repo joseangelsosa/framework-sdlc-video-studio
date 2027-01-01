@@ -1,0 +1,4 @@
+- [x] 1. Inventariar especificaciones y cambios y redactar la bitácora.
+- [x] 2. Crear ejemplos sintéticos y capturar el editor real.
+- [x] 3. Crear el sitio y el flujo de GitHub Pages.
+- [x] 4. Verificar el sitio y preparar la publicación.

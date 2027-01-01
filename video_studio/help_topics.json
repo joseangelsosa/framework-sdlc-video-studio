@@ -3,7 +3,7 @@
     "id": "installation",
     "category": "Primeros pasos",
     "title": "Instalación e información del proyecto",
-    "body": "Consulta la sección de instalación del README para preparar Video Studio en macOS o Windows. El instalador crea el entorno Python, descarga Kokoro y comprueba las voces y las herramientas de vídeo. La primera preparación requiere conexión. Si falla, corrige el problema indicado y vuelve a ejecutar el instalador. Puedes importar narraciones mientras tanto.\n\nEl icono de información de la cabecera muestra el desarrollador, el repositorio y la licencia del código.\n\nPara iniciar Video Studio, ejecuta `python -m video_studio.ui` desde el entorno Python del proyecto. Se abre en el navegador local.",
+    "body": "Consulta **Instalar desde GitHub** en el README del repositorio. La guía incluye comandos para clonar e instalar la última revisión en macOS y Windows, y para actualizar una copia existente con Git. La primera preparación requiere conexión. Si falla, corrige el problema indicado y repite el comando desde la carpeta clonada. Puedes importar narraciones si instalas sin voz.\n\nEl icono de información muestra el desarrollador, el repositorio y la licencia.",
     "related": [
       "local-tools",
       "narration"

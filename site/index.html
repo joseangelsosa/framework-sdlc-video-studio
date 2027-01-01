@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Video Studio es un editor local para preparar, montar y exportar vídeos con imágenes, voz y subtítulos.">
+  <title>Video Studio · Del guion al vídeo</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span> Video Studio</a>
+    <nav aria-label="Navegación principal">
+      <a href="#capacidades">Capacidades</a><a href="#galeria">Galería</a><a href="bitacora.html">Bitácora</a><a class="nav-cta" href="#instalar">Instalar ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> EDITOR LOCAL <span class="sep">/</span> VERSIÓN 1.5</p>
+        <h1>Del guion al vídeo,<br><em>en un solo montaje.</em></h1>
+        <p class="lead">Prepara tus escenas, ajusta voz y subtítulos y revisa el resultado en una línea temporal local.</p>
+        <div class="actions"><a class="button primary" href="#galeria">Explorar el editor ↗</a><a class="button ghost" href="#instalar">Cómo instalar</a></div>
+      </div>
+      <figure class="screen hero-screen">
+        <div class="windowbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Video Studio · Editor local</span><span class="live">Captura real</span></div>
+        <button class="zoom" data-image="assets/atlas-mareas.webp" data-caption="Atlas de mareas · recursos, visor y línea temporal" aria-label="Ampliar captura de Atlas de mareas"><img src="assets/atlas-mareas.webp" alt="Editor de Video Studio con el proyecto Atlas de mareas, visor de pleamar y pistas de voz y subtítulos" width="1600" height="1000"></button>
+        <figcaption><span>01 / 04</span> Atlas de mareas <span class="hint">Pulsa para ampliar ↗</span></figcaption>
+      </figure>
+    </section>
+    <section id="capacidades" class="section light">
+      <div class="section-heading"><p class="eyebrow">01 / CAPACIDADES</p><h2>Un recorrido completo</h2><p>Desde los materiales de entrada hasta el MP4 final.</p></div>
+      <div class="features">
+        <article><span class="number">01</span><div class="feature-icon" aria-hidden="true">▤</div><h3>Preparar</h3><p>Usa perfiles y prompts para crear guiones y visuales con herramientas externas. Importa imágenes o prepara una sesión desde vídeo.</p></article>
+        <article><span class="number">02</span><div class="feature-icon" aria-hidden="true">▥</div><h3>Montar</h3><p>Selecciona, mueve, recorta y divide clips. Vincula pistas y consulta el historial mientras ajustas la línea temporal.</p></article>
+        <article><span class="number">03</span><div class="feature-icon" aria-hidden="true">≋</div><h3>Escuchar</h3><p>Importa narraciones o genera voz local con Kokoro. Ajusta música, audio de vídeo y subtítulos por separado.</p></article>
+        <article><span class="number">04</span><div class="feature-icon" aria-hidden="true">▷</div><h3>Revisar y exportar</h3><p>Reproduce la composición, define el intervalo de salida y exporta un MP4 con FFmpeg. Guarda el proyecto como ZIP.</p></article>
+      </div>
+    </section>
+    <section id="galeria" class="section gallery-section">
+      <div class="section-heading"><p class="eyebrow">02 / GALERÍA</p><h2>El editor en acción</h2><p>Capturas de la aplicación con proyectos sintéticos incluidos como ejemplos.</p></div>
+      <div class="gallery">
+        <article class="card"><button class="zoom" data-image="assets/energia-solar.webp" data-caption="Energía solar en casa · visor y pistas" aria-label="Ampliar captura de Energía solar"><img loading="lazy" src="assets/energia-solar.webp" alt="Proyecto de energía solar con subtítulos y formas de onda" width="1600" height="1000"></button><div class="card-copy"><p class="eyebrow">MONTAJE</p><h3>Energía solar en casa</h3><p>Cuatro escenas ilustradas con narración y subtítulos.</p><a href="examples/energia-solar.zip" download>Descargar proyecto ZIP ↗</a></div></article>
+        <article class="card"><button class="zoom" data-image="assets/creacion-guiada.webp" data-caption="Creación guiada · instrucciones de importación" aria-label="Ampliar captura de creación guiada"><img loading="lazy" src="assets/creacion-guiada.webp" alt="Diálogo de creación desde imágenes y guion" width="1600" height="1000"></button><div class="card-copy"><p class="eyebrow">PREPARACIÓN</p><h3>Creación guiada</h3><p>Consulta el prompt y prepara el paquete de imágenes y guion.</p><a href="examples/atlas-mareas.zip" download>Descargar Atlas de mareas ↗</a></div></article>
+        <article class="card"><button class="zoom" data-image="assets/preferencias.webp" data-caption="Preferencias de aplicación · configuración local" aria-label="Ampliar captura de preferencias"><img loading="lazy" src="assets/preferencias.webp" alt="Preferencias de la aplicación abiertas sobre el editor" width="1600" height="1000"></button><div class="card-copy"><p class="eyebrow">CONFIGURACIÓN</p><h3>Preferencias locales</h3><p>Personaliza valores de proyectos, herramientas y preparación.</p></div></article>
+      </div>
+    </section>
+    <section class="section light install" id="instalar">
+      <div class="section-heading"><p class="eyebrow">03 / INSTALACIÓN</p><h2>Empieza en tu equipo</h2><p>Instala Git y Python 3.11 de 64 bits. En macOS necesitas Homebrew y en Windows, winget. La guía incluye los pasos y opciones para instalar sin voz.</p></div>
+      <div class="install-grid">
+        <article><h3>macOS</h3><p>Desde Terminal, tras preparar los requisitos.</p><pre><code>git clone https://github.com/joseangelsosa/framework-sdlc-video-studio.git video-studio &amp;&amp; cd video-studio &amp;&amp; python3.11 tools/install.py --system</code></pre><button class="copy" type="button">Copiar comando</button></article>
+        <article><h3>Windows</h3><p>Desde PowerShell, tras preparar los requisitos.</p><pre><code>git clone https://github.com/joseangelsosa/framework-sdlc-video-studio.git video-studio; if ($LASTEXITCODE -ne 0) { throw "No se pudo clonar el repositorio" }; Set-Location video-studio; py -3.11 tools/install.py --system</code></pre><button class="copy" type="button">Copiar comando</button></article>
+      </div>
+      <p class="install-note">El repositorio requiere acceso. <a href="https://github.com/joseangelsosa/framework-sdlc-video-studio#instalar-desde-github">Consultar la guía completa en GitHub ↗</a></p>
+    </section>
+    <section class="section closing">
+      <div><p class="eyebrow">04 / PRODUCTO Y SDLC</p><h2>La evolución también cuenta</h2><p>Consulta los hitos, las decisiones y las próximas propuestas del producto.</p></div>
+      <a class="button primary" href="bitacora.html">Leer la bitácora ↗</a>
+    </section>
+  </main>
+  <footer><span>Video Studio · José Ángel Sosa</span><a href="bitacora.html">Bitácora de producto</a></footer>
+  <dialog id="viewer"><div class="viewer-head"><p id="viewer-caption"></p><button id="close-viewer" aria-label="Cerrar captura">Cerrar ×</button></div><img id="viewer-image" alt=""></dialog>
+</body>
+</html>

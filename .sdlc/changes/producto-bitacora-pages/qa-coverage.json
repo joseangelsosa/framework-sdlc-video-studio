@@ -1,0 +1,32 @@
+{
+  "refinement": "d7d8b42b96e5ef71ee947e0d4d9957ad225e8d27f31ce12721cae8fa3d5fd6fc",
+  "scenarios": {
+    "producto-bitacora-pages::Bitácora de producto::Consultar evolución": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_product_site.ProductSiteTests.test_product_plan_covers_current_specs"
+        }
+      ]
+    },
+    "producto-bitacora-pages::Sitio de producto::Explorar capacidades": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_product_site.ProductSiteTests.test_static_links_exist"
+        }
+      ]
+    },
+    "producto-bitacora-pages::Sitio de producto::Publicar sitio": {
+      "decisions": [],
+      "tests": [
+        {
+          "check": "unit",
+          "id": "test_product_site.ProductSiteTests.test_examples_open_as_real_projects"
+        }
+      ]
+    }
+  }
+}

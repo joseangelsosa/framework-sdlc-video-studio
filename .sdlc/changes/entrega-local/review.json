@@ -1,0 +1,6 @@
+{
+  "candidate": "2720316da5dc83a11793bf0379d93356cd6560e7fb7909e1ca217f4fd9f906c0",
+  "qa_coverage": "9c9161b3bf77d139bfc494105430772cb5d07bd6b543243b8d32ffcb588ca7a2",
+  "qa_notes": "Las pruebas verifican los comandos documentados para clonar, instalar y actualizar con avance rápido. No ejecutan una instalación remota.",
+  "findings": []
+}

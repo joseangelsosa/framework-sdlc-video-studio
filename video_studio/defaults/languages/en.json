@@ -688,7 +688,7 @@
     "installation": {
       "title": "Installation and project information",
       "category": "Getting started",
-      "body": "See the README installation section for macOS and Windows. The installer prepares Python, downloads Kokoro and checks voices and video tools. Internet is required for setup. If it fails, correct the problem and rerun the installer. You can import narration in the meantime.\n\nThe information icon in the header shows the developer, repository and code license."
+      "body": "See **Install from GitHub** in the README for commands to clone and install the latest revision on macOS and Windows and update an existing copy with Git. Setup requires Internet access. If it fails, correct the problem and rerun the command from the cloned folder. You can import narration when installing without voice.\n\nThe information icon shows the developer, repository and license."
     },
     "screen-capture": {
       "title": "Capture a screen region",

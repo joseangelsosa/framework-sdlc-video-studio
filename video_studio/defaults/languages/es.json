@@ -563,7 +563,7 @@
     "installation": {
       "title": "Instalación e información del proyecto",
       "category": "Primeros pasos",
-      "body": "Consulta la sección de instalación del README para macOS y Windows. El instalador prepara Python, descarga Kokoro y comprueba las voces y las herramientas de vídeo. Si falla, corrige el problema y repite la instalación. Puedes importar narraciones mientras tanto.\n\nEl icono de información muestra el desarrollador, el repositorio y la licencia."
+      "body": "Consulta **Instalar desde GitHub** en el README. Encontrarás comandos para clonar e instalar la última revisión en macOS y Windows y para actualizar una copia con Git. La preparación requiere conexión. Si falla, corrige el problema indicado y repite el comando desde la carpeta clonada. Puedes importar narraciones si instalas sin voz.\n\nEl icono de información muestra el desarrollador, el repositorio y la licencia."
     },
     "getting-started": {
       "title": "Empezar un vídeo",

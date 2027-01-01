@@ -1,0 +1,13 @@
+{
+  "huella": "d7d8b42b96e5ef71ee947e0d4d9957ad225e8d27f31ce12721cae8fa3d5fd6fc",
+  "revisor": "principal",
+  "resultado": "sin_dudas",
+  "dudas": [],
+  "evidencias": {
+    "alcance": "Bitácora de producto, demostraciones sintéticas y sitio Pages.",
+    "reglas": "Se distinguen especificaciones vigentes, cambios históricos y propuestas.",
+    "escenarios": "Consulta del plan, galería ampliable y publicación del sitio.",
+    "excepciones": "El repositorio privado conserva su visibilidad y no se publican montajes privados.",
+    "coherencia": "El sitio usa capturas del editor local y archivos estáticos."
+  }
+}

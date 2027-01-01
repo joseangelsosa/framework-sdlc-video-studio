@@ -4,70 +4,90 @@ Aplicación local para montar vídeos con pistas de imagen y audio, guiones y na
 
 Video Studio sirve también como proyecto de prueba del framework SDLC. Desarrollador: José Ángel Sosa. [Repositorio](https://github.com/joseangelsosa/framework-sdlc-video-studio) · [Licencia MIT](LICENSE) del código propio. Los recursos y dependencias de terceros conservan sus licencias respectivas.
 
-## Instalación en macOS y Windows
+## Producto y evolución
 
-Necesitas Python de 64 bits 3.11 o 3.12, conexión a Internet durante la instalación y espacio para PyTorch, Kokoro y sus voces. La instalación de voz está dirigida a Mac con Apple Silicon y Windows x64. En Mac Intel y Windows ARM puedes instalar la aplicación sin Kokoro con `--without-voice` e importar narraciones. El instalador comprueba las herramientas y la síntesis antes de indicar que está listo.
+[Página de producto](site/index.html) · [Bitácora de producto](docs/BITACORA-PRODUCTO.md) · [Inventario SDLC](docs/INVENTARIO-SDLC.md) · [Publicación del sitio](docs/PUBLICAR-PRODUCTO.md)
 
-Descarga el ZIP del [repositorio](https://github.com/joseangelsosa/framework-sdlc-video-studio) y descomprímelo, o clónalo con Git. Abre una terminal en la carpeta que contiene `pyproject.toml`.
+## Instalar desde GitHub
+
+La instalación obtiene la última revisión de la rama predeterminada del [repositorio](https://github.com/joseangelsosa/framework-sdlc-video-studio). Necesitas conexión a Internet para descargar las fuentes, las dependencias y las voces. La primera instalación puede tardar varios minutos y requiere espacio para PyTorch y Kokoro.
 
 ### macOS
 
-Instala [Homebrew](https://brew.sh/) si no está disponible. Sigue sus instrucciones para añadir `brew` al PATH. Después:
+Instala [Homebrew](https://brew.sh/) si aún no lo tienes y sigue sus instrucciones para añadirlo al PATH. En Terminal, prepara Git y Python de 64 bits 3.11.
 
 ```sh
-brew install python@3.11
-python3.11 tools/install.py --system
+brew install git python@3.11
 ```
 
-El instalador usa Homebrew para instalar FFmpeg si falta. También puedes abrir `instalar.command` desde Finder. Para iniciar, abre `iniciar.command` o ejecuta:
+Desde la carpeta donde quieras guardar Video Studio, copia y pega este comando.
+
+```sh
+git clone https://github.com/joseangelsosa/framework-sdlc-video-studio.git video-studio && cd video-studio && python3.11 tools/install.py --system
+```
+
+El instalador prepara el entorno y usa Homebrew para instalar FFmpeg si falta. Cuando termine, inicia la aplicación desde esa carpeta.
 
 ```sh
 .venv/bin/python -m video_studio.ui
 ```
 
-Si macOS bloquea la apertura de los archivos `.command`, utiliza los comandos de Terminal.
+La voz automática está preparada para Apple Silicon. En Mac Intel añade `--without-voice` al comando de instalación e importa narraciones.
 
 ### Windows
 
-Instala [App Installer](https://learn.microsoft.com/windows/package-manager/winget/) si no tienes `winget`. En PowerShell:
+Instala [App Installer](https://learn.microsoft.com/windows/package-manager/winget/) si no tienes `winget`. En PowerShell, prepara Git y Python de 64 bits 3.11.
 
 ```powershell
+winget install --id Git.Git --exact
 winget install --id Python.Python.3.11 --exact
 ```
 
-Cierra y abre la terminal para que reconozca Python. Desde la carpeta del proyecto:
+Cierra y abre PowerShell para reconocer las herramientas. Desde la carpeta donde quieras guardar Video Studio, copia y pega este comando.
 
 ```powershell
-py -3.11 tools/install.py --system
+git clone https://github.com/joseangelsosa/framework-sdlc-video-studio.git video-studio; if ($LASTEXITCODE -ne 0) { throw "No se pudo clonar el repositorio" }; Set-Location video-studio; py -3.11 tools/install.py --system
+```
+
+El instalador usa winget para instalar FFmpeg si falta. Cuando termine, inicia la aplicación desde esa carpeta.
+
+```powershell
 .\.venv\Scripts\python.exe -m video_studio.ui
 ```
 
-También puedes ejecutar `instalar.cmd` y después `iniciar.cmd`. El instalador usa winget para instalar FFmpeg si falta. Si usas Python 3.12, ejecuta `py -3.12 tools/install.py --system` directamente.
+La voz automática está preparada para Windows x64. En Windows ARM añade `--without-voice` al comando de instalación e importa narraciones. Si usas Python 3.12, sustituye 3.11 por 3.12 en los comandos.
 
-### Qué prepara y cómo recuperar una instalación
+### Actualizar una instalación existente
 
-El instalador crea `.venv`, instala el proyecto en modo editable y sus dependencias de voz, prepara el modelo de pronunciación de inglés y descarga [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) y sus voces. eSpeak NG llega mediante `espeakng-loader` en el entorno Python. Se comprueban FFmpeg, FFprobe, los codificadores H.264 y AAC y las seis voces en modo sin conexión. La caché se guarda en `~/Library/Caches/Video Studio` en macOS o en `%LOCALAPPDATA%\Video Studio` en Windows. Después de preparar los recursos, la síntesis es local.
+Abre una terminal en la carpeta `video-studio` que clonaste. Los comandos descargan los cambios de la rama y vuelven a preparar las dependencias. Si Git informa de cambios locales incompatibles, resuélvelos antes de repetir.
 
-- Si falla una descarga, comprueba la conexión, el espacio y los permisos y repite el comando de instalación. Se reutilizan las descargas disponibles.
-- Si faltan FFmpeg o FFprobe, instala FFmpeg con `brew install ffmpeg` en Mac o `winget install --id Gyan.FFmpeg --exact` en Windows. Abre otra terminal y comprueba `ffmpeg -version` y `ffprobe -version`. También puedes indicar sus rutas en Configuración.
-- Si pip indica que no hay una distribución compatible, comprueba que usas Python de 64 bits 3.11 o 3.12 y la arquitectura indicada. Para instalar solo el editor, añade `--without-voice` al comando de instalación. Podrás importar audio por bloque. Para habilitar la voz después, ejecuta el instalador normal en un equipo compatible.
-- Para volver a comprobar la voz sin descargar, ejecuta `.venv/bin/python -m video_studio.voice_setup --verify` en Mac o `.\.venv\Scripts\python.exe -m video_studio.voice_setup --verify` en Windows. Si faltan recursos, repite el instalador con conexión.
-- En Configuración, el intérprete de Kokoro `auto` usa el Python de la aplicación. Una ruta personalizada sigue utilizando su propio entorno y caché. Si vienes de una instalación antigua, cambia la ruta de `tts-evaluation` a `auto` después de instalar.
-
-### Desde Git y actualizaciones
+En macOS
 
 ```sh
-git clone https://github.com/joseangelsosa/framework-sdlc-video-studio.git
-cd framework-sdlc-video-studio
+git pull --ff-only && python3.11 tools/install.py --system
 ```
 
-Si el repositorio es privado, necesitas acceso de GitHub. Ejecuta el instalador de tu sistema desde esa carpeta. Para actualizar una copia Git, guarda tus cambios, ejecuta `git pull` y repite la instalación. Tus preferencias personales se conservan. Si usaste un ZIP, descomprime la versión nueva en otra carpeta e instala allí.
+En Windows
 
-Para instalar sin que el script invoque el gestor del sistema, prepara FFmpeg en el PATH y ejecuta `python3.11 tools/install.py` en Mac o `py -3.11 tools/install.py` en Windows. Las dependencias se declaran en `pyproject.toml`.
+```powershell
+git pull --ff-only; if ($LASTEXITCODE -ne 0) { throw "No se pudo actualizar" }; py -3.11 tools/install.py --system
+```
+
+Si instalaste sin voz, añade `--without-voice` también al actualizar. Tus preferencias y proyectos guardados se conservan.
+
+### Qué instala y cómo recuperarse
+
+El instalador crea `.venv`, instala la aplicación y prepara el modelo de pronunciación de inglés, [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) y sus voces. Comprueba FFmpeg, FFprobe, H.264, AAC y las seis voces sin conexión. eSpeak NG llega mediante `espeakng-loader`. La caché de voz queda en `~/Library/Caches/Video Studio` o `%LOCALAPPDATA%\Video Studio`. Después la síntesis es local.
+
+- Si falla una descarga, revisa conexión, espacio y permisos y repite el comando de instalación desde la carpeta clonada.
+- Si faltan herramientas, instala FFmpeg con `brew install ffmpeg` o `winget install --id Gyan.FFmpeg --exact`. Abre otra terminal y comprueba `ffmpeg -version` y `ffprobe -version`.
+- Para instalar sin voz, añade `--without-voice` al comando de instalación. Para usar FFmpeg ya instalado sin invocar el gestor del sistema, omite `--system`.
+- Para comprobar la voz sin descargar, ejecuta `.venv/bin/python -m video_studio.voice_setup --verify` en Mac o `.\.venv\Scripts\python.exe -m video_studio.voice_setup --verify` en Windows.
+- En Configuración, `auto` usa el Python de la aplicación. Si venías de `tts-evaluation`, cambia su ruta a `auto` después de instalar.
 
 ## Inicio
 
-El comando habitual abre directamente la interfaz versionada de la rama en el navegador.
+El comando habitual abre la interfaz local en el navegador.
 
 ```sh
 .venv/bin/python -m video_studio.ui

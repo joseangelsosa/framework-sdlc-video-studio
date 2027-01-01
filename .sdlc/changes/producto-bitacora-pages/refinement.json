@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "ficha": {
+    "objetivo": "Crear una bitácora de producto y una demostración pública.",
+    "alcance": "Plan trazable, inventario SDLC, ejemplos propios, capturas reales, sitio estático y publicación en GitHub Pages.",
+    "actores": "Responsable de producto, desarrolladores y visitantes del sitio.",
+    "reglas": "Distinguir entregado de propuesto y prototipos. Publicar solo ejemplos sintéticos y archivos del sitio.",
+    "datos": "Especificaciones vigentes, propuestas archivadas, resúmenes SDLC, versiones y editor local.",
+    "excepciones": "No publicar proyectos privados ni cambiar la visibilidad del repositorio. Registrar límites de publicación.",
+    "escenarios": "Consultar evolución, explorar capturas y servir el sitio mediante Pages.",
+    "fuentes": "Petición del usuario, AGENTS.md, README, CHANGELOG, OpenSpec y .sdlc. SemVer patch documental."
+  },
+  "preguntas": []
+}

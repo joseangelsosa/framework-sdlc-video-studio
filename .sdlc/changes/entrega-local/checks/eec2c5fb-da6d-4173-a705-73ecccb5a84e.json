@@ -1,0 +1,19 @@
+{
+  "change": "entrega-local",
+  "check": "openspec",
+  "argv": [
+    "openspec",
+    "validate",
+    "--all",
+    "--strict",
+    "--no-interactive"
+  ],
+  "date": "2027-01-01T11:46:58.194287+00:00",
+  "duration_seconds": 0.366,
+  "exit_code": 0,
+  "result": "passed",
+  "candidate": "286c879e43864218de818a9820f9b14aea07a8b89fcfaac14cb743f36ec2daa5",
+  "candidate_after": "286c879e43864218de818a9820f9b14aea07a8b89fcfaac14cb743f36ec2daa5",
+  "local_log": ".sdlc/local/eec2c5fb-da6d-4173-a705-73ecccb5a84e.log",
+  "type": "generic"
+}
